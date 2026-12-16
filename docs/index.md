@@ -15,9 +15,10 @@ and the evaluation of models against people that a methods section needs.
 ## Installation
 
 ```bash
-pip install git+https://github.com/pablosancheznunez/scicomm-py
-pip install "scicomm[models] @ git+https://github.com/pablosancheznunez/scicomm-py"   # Claude
-pip install "scicomm[video] @ git+https://github.com/pablosancheznunez/scicomm-py"    # frames and transcripts
+pip install scicomm
+pip install "scicomm[models]"   # Claude
+pip install "scicomm[video]"    # frames and transcripts
+pip install git+https://github.com/pablosancheznunez/scicomm-py   # development version
 ```
 
 ## What it does
@@ -53,4 +54,8 @@ local = sc.code_texts(posts, book, coder="qwen", ask=sc.openai_asker("qwen2.5:14
 
 ## Citation
 
-See [`CITATION.cff`](https://github.com/pablosancheznunez/scicomm-py/blob/main/CITATION.cff).
+Sánchez-Núñez, P. (2026). *scicomm: Science communication on social media and the web, studied with
+people and language models* (Python package). Zenodo. <https://doi.org/10.5281/zenodo.25276703>
+
+This DOI resolves to the latest version; each release has its own (see
+[`CITATION.cff`](https://github.com/pablosancheznunez/scicomm-py/blob/main/CITATION.cff)).

@@ -1,7 +1,9 @@
 # scicomm (Python)
 
 [![CI](https://github.com/pablosancheznunez/scicomm-py/actions/workflows/ci.yml/badge.svg)](https://github.com/pablosancheznunez/scicomm-py/actions/workflows/ci.yml)
+[![PyPI](https://img.shields.io/pypi/v/scicomm)](https://pypi.org/project/scicomm/)
 [![Docs](https://img.shields.io/badge/docs-online-blue)](https://pablosancheznunez.com/scicomm-py/)
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25276703.svg)](https://doi.org/10.5281/zenodo.25276703)
 
 **Science communication on social media and the web, studied with people and language models.**
 
@@ -31,9 +33,10 @@ and whether those papers were later corrected or retracted.
 ## Installation
 
 ```bash
-pip install git+https://github.com/pablosancheznunez/scicomm-py
-pip install "scicomm[models] @ git+https://github.com/pablosancheznunez/scicomm-py"   # Claude
-pip install "scicomm[video] @ git+https://github.com/pablosancheznunez/scicomm-py"    # frames and transcripts
+pip install scicomm
+pip install "scicomm[models]"   # Claude
+pip install "scicomm[video]"    # frames and transcripts
+pip install git+https://github.com/pablosancheznunez/scicomm-py   # development version
 ```
 
 ## Example: how is mRNA research framed on YouTube and Bluesky?
@@ -89,7 +92,10 @@ methods section. See the [guide](https://pablosancheznunez.com/scicomm-py/valida
 
 ## Citation
 
-See [`CITATION.cff`](CITATION.cff); each release is archived in Zenodo with a DOI.
+Sánchez-Núñez, P. (2026). *scicomm: Science communication on social media and the web, studied with people
+and language models* (Python package). Zenodo. https://doi.org/10.5281/zenodo.25276703
+
+This DOI always resolves to the latest version; each release has its own (see [`CITATION.cff`](CITATION.cff)).
 
 ## Licence
 

@@ -18,6 +18,10 @@ redes sociales y en la web, con personas y con modelos de lenguaje.
   acuerdo de cada modelo con las personas y su estabilidad al repetir.
 * **Protege** a las personas: seudónimos estables para cuentas y menciones.
 
+```bash
+pip install scicomm
+```
+
 ```python
 import scicomm as sc
 
@@ -29,3 +33,5 @@ afirmaciones = sc.claims(posts, lang="es")
 
 La guía completa está en inglés; el [estudio de validación](validation.md)
 explica cómo comparar modelos con codificadores humanos paso a paso.
+
+Para citarlo: <https://doi.org/10.5281/zenodo.25276703>.
