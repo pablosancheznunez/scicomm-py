@@ -20,10 +20,16 @@ theme:
 
 nav:
   - Home: index.md
+  - Tutorial: tutorial.md
   - Guide:
       - Collecting posts: collect.md
-      - Research, style and claims: research.md
+      - The research posts cite: cited.md
+      - Fidelity to the research: fidelity.md
+      - Style, claims and fact-checks: research.md
+      - Language processing: nlp.md
+      - Institutions and funders: institutions.md
       - Codebooks, people and models: coding.md
+      - Models as assistants: assistants.md
       - Images and video: media.md
       - Engagement and comparisons: analysis.md
       - Responsible use: responsible.md

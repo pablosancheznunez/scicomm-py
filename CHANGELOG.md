@@ -1,5 +1,34 @@
 # Changelog
 
+## 0.2.0 (2026-12-16)
+
+* **The research posts cite**: `cited_research()` looks DOIs, arXiv and
+  PubMed identifiers up in OpenAlex (journal, field, open access, citations,
+  funders and awards) and Crossref (retractions, corrections, expressions of
+  concern), with the days from publication to post and posts made after a
+  retraction; `diffusion()` summarises each work; `papers()`,
+  `paper_updates()`. `expand_links()` follows short links (`go.nature.com`,
+  `bit.ly`...), and DOIs are read from `nature.com`, PLOS and Frontiers addresses.
+* **Fidelity**: `codebooks.fidelity()` and `code_fidelity()` compare each post
+  with the abstract of the work it cites.
+* **Mastodon**: `mastodon_hashtag()`, `mastodon_account()`, `mastodon_search()`.
+* **Language processing**: text embeddings (sentence-transformers, Ollama or
+  TF-IDF), `topics()` with class-based TF-IDF keywords and model labels,
+  `semantic_search()`, `claim_support()`, `extract()`; `codebooks.stance()`.
+* **Institutions**: `INSTITUTIONS` (SINC, ERC, Horizon Europe, CSIC, ISCIII,
+  SMC España, MSCA and AEI as funders), `institution_posts()`,
+  `funded_works()` with CORDIS projects, `funded_by()`,
+  `codebooks.institutional()`.
+* **Coding**: worked examples in codebooks, instructions in Spanish
+  (`language="es"`) or your own, an answer cache, `estimate()` of size and
+  cost; `code_video()` and `contact_sheet()` code whole videos from frames and
+  speech; `suggest_codebook()` drafts codebooks and `review_queue()` ranks
+  units for human review.
+* **Fact-checks**: `fact_checks()` and `match_claims()` (Google Fact Check Tools).
+* Tests replay real responses of OpenAlex, Crossref, Mastodon and Bluesky
+  (`tests/fixtures/record.py` records them again). A tutorial without keys
+  (`examples/tutorial.py`).
+
 ## 0.1.0 (2026-12-16)
 
 * First version: one post table for every platform; YouTube Data API,

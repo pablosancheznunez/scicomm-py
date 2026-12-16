@@ -35,6 +35,7 @@ CODEBOOKS = {
     "sentiment": sc.codebooks.sentiment,
     "purpose": sc.codebooks.purpose,
     "generic_frames": sc.codebooks.generic_frames,
+    "institutional": sc.codebooks.institutional,
 }
 
 

@@ -2,15 +2,12 @@ cff-version: 1.2.0
 message: "If you use scicomm, please cite it as below."
 type: software
 title: "scicomm: Science communication on social media and the web, studied with people and language models"
-version: 0.1.0
+version: 0.2.0
 doi: 10.5281/zenodo.25276703
 identifiers:
   - type: doi
     value: 10.5281/zenodo.25276703
     description: All versions
-  - type: doi
-    value: 10.5281/zenodo.25276704
-    description: Version 0.1.0
 date-released: 2026-12-16
 authors:
   - family-names: "Sánchez-Núñez"

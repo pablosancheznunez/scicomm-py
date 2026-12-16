@@ -1,0 +1,1076 @@
+{
+ "https://api.openalex.org/works?filter=funders.id%3AF4320334678%7CF4320338352%7CF4320338335%7CF4320338453%2Cfrom_publication_date%3A2025-01-01%2Cto_publication_date%3A2025-12-31%2Cauthorships.countries%3AES&sort=publication_date%3Adesc&per_page=3&cursor=%2A": {
+  "meta": {
+   "notice": "No API key, so this request shares one free daily budget ($0.10) with everyone on your network's IP address. Get a free key with its own $1/day at https://openalex.org/settings/api and add api_key=YOUR_KEY to your requests. An AI agent can get one for its user in one call: POST https://api.openalex.org/api-keys with {\"email\": \"<your user's email>\"}; we email them a link, and the key works once they click it. Docs for agents: https://help.openalex.org/llms.txt",
+   "count": 4136,
+   "db_response_time_ms": 90,
+   "page": null,
+   "per_page": 3,
+   "next_cursor": "IlsxNzY3MTM5MjAwMDAwLCA4Ny4wLCAzLCAnaHR0cHM6Ly9vcGVuYWxleC5vcmcvVzcxMTc3ODMwNzgnXSI=",
+   "groups_count": null,
+   "x_query": {
+    "oql": "get [Spain](ES)'s works from 2025-01-01 through 2025-12-31 funded by (F4320334678) or (F4320338335) or (F4320338352) or (F4320338453), newest first",
+    "x_new_oql": "get [Spain](ES)'s works from 2025-01-01 through 2025-12-31 funded by (F4320334678) or (F4320338335) or (F4320338352) or (F4320338453), newest first",
+    "oqo": {
+     "get_rows": "works",
+     "filter_rows": [
+      {
+       "column_id": "authorships.countries",
+       "value": "ES"
+      },
+      {
+       "column_id": "from_publication_date",
+       "value": "2025-01-01"
+      },
+      {
+       "column_id": "to_publication_date",
+       "value": "2025-12-31"
+      },
+      {
+       "join": "or",
+       "filters": [
+        {
+         "column_id": "funders.id",
+         "value": "F4320334678"
+        },
+        {
+         "column_id": "funders.id",
+         "value": "F4320338335"
+        },
+        {
+         "column_id": "funders.id",
+         "value": "F4320338352"
+        },
+        {
+         "column_id": "funders.id",
+         "value": "F4320338453"
+        }
+       ]
+      }
+     ],
+     "sort_by": [
+      {
+       "column_id": "publication_date",
+       "direction": "desc"
+      }
+     ]
+    },
+    "url": "/works?filter=authorships.countries:ES,from_publication_date:2025-01-01,to_publication_date:2025-12-31,funders.id:F4320334678|F4320338335|F4320338352|F4320338453&sort=publication_date:desc&per_page=3&cursor=%2A",
+    "order": "newest first",
+    "order_default": false
+   },
+   "cost_usd": 0.0001
+  },
+  "results": [
+   {
+    "id": "https://openalex.org/W7117750581",
+    "doi": "https://doi.org/10.1016/j.renene.2025.125136",
+    "title": "Market-oriented flow allocation for thermal solar plants: An auction-based methodology with artificial intelligence",
+    "display_name": "Market-oriented flow allocation for thermal solar plants: An auction-based methodology with artificial intelligence",
+    "publication_year": 2025,
+    "publication_date": "2025-12-31",
+    "ids": {
+     "openalex": "https://openalex.org/W7117750581",
+     "doi": "https://doi.org/10.1016/j.renene.2025.125136",
+     "arxiv": "https://arxiv.org/abs/2504.01652"
+    },
+    "language": "en",
+    "primary_location": {
+     "id": "doi:10.1016/j.renene.2025.125136",
+     "doi": "https://doi.org/10.1016/j.renene.2025.125136",
+     "is_oa": true,
+     "landing_page_url": "https://doi.org/10.1016/j.renene.2025.125136",
+     "pdf_url": null,
+     "source": {
+      "id": "https://openalex.org/S815301",
+      "display_name": "Renewable Energy",
+      "issn_l": "0960-1481",
+      "issn": [
+       "0960-1481",
+       "1879-0682"
+      ],
+      "is_oa": false,
+      "is_in_doaj": false,
+      "is_core": true,
+      "is_suspected_hijacked": false,
+      "listed_in": [
+       "anvur-class-a",
+       "anvur-scientific",
+       "cwts-core",
+       "dongbi-b",
+       "jufo-2",
+       "norway-1",
+       "poland-140",
+       "russia-white-list-1",
+       "vabb-shw"
+      ],
+      "host_organization": "https://openalex.org/P4310320990",
+      "host_organization_name": "Elsevier BV",
+      "host_organization_lineage": [
+       "https://openalex.org/P4310320990"
+      ],
+      "host_organization_lineage_names": [
+       "Elsevier BV"
+      ],
+      "type": "journal"
+     },
+     "license": "cc-by",
+     "license_id": "https://openalex.org/licenses/cc-by",
+     "version": "publishedVersion",
+     "is_accepted": true,
+     "is_published": true,
+     "raw_source_name": "Renewable Energy",
+     "raw_type": "journal-article"
+    },
+    "type": "article",
+    "open_access": {
+     "is_oa": true,
+     "oa_status": "hybrid",
+     "oa_url": "https://doi.org/10.1016/j.renene.2025.125136",
+     "any_repository_has_fulltext": true
+    },
+    "authorships": [
+     {
+      "countries": [
+       "ES"
+      ]
+     },
+     {
+      "countries": [
+       "ES"
+      ]
+     },
+     {
+      "countries": [
+       "ES"
+      ]
+     },
+     {
+      "countries": [
+       "ES"
+      ]
+     }
+    ],
+    "fwci": 0.6719,
+    "cited_by_count": 6,
+    "is_retracted": false,
+    "primary_topic": {
+     "id": "https://openalex.org/T10905",
+     "display_name": "Solar Thermal and Photovoltaic Systems",
+     "score": 0.9970999956130981,
+     "subfield": {
+      "id": "https://openalex.org/subfields/2105",
+      "display_name": "Renewable Energy, Sustainability and the Environment"
+     },
+     "field": {
+      "id": "https://openalex.org/fields/21",
+      "display_name": "Energy"
+     },
+     "domain": {
+      "id": "https://openalex.org/domains/3",
+      "display_name": "Physical Sciences"
+     }
+    },
+    "awards": [
+     {
+      "id": "https://openalex.org/G1366504779",
+      "display_name": null,
+      "funder_award_id": "PID2023-152876OB-I00",
+      "funder_id": "https://openalex.org/F4320315062",
+      "funder_display_name": "Ministerio de Ciencia, Innovación y Universidades"
+     },
+     {
+      "id": "https://openalex.org/G3984148533",
+      "display_name": null,
+      "funder_award_id": "FPU20/01958",
+      "funder_id": "https://openalex.org/F4320315062",
+      "funder_display_name": "Ministerio de Ciencia, Innovación y Universidades"
+     }
+    ],
+    "funders": [
+     {
+      "id": "https://openalex.org/F4320315062",
+      "display_name": "Ministerio de Ciencia, Innovación y Universidades",
+      "ror": null
+     },
+     {
+      "id": "https://openalex.org/F4320334678",
+      "display_name": "European Research Council",
+      "ror": "https://ror.org/0472cxd90"
+     }
+    ],
+    "abstract_inverted_index": {
+     "This": [
+      0,
+      39
+     ],
+     "paper": [
+      1
+     ],
+     "presents": [
+      2
+     ],
+     "a": [
+      3,
+      18
+     ],
+     "novel": [
+      4
+     ],
+     "method": [
+      5
+     ],
+     "to": [
+      6,
+      21,
+      33
+     ],
+     "optimize": [
+      7
+     ],
+     "thermal": [
+      8,
+      47,
+      55
+     ],
+     "balance": [
+      9
+     ],
+     "in": [
+      10
+     ],
+     "parabolic": [
+      11
+     ],
+     "trough": [
+      12
+     ],
+     "collector": [
+      13,
+      50
+     ],
+     "(PTC)": [
+      14
+     ],
+     "plants.": [
+      15
+     ],
+     "It": [
+      16
+     ],
+     "uses": [
+      17
+     ],
+     "market-based": [
+      19
+     ],
+     "system": [
+      20
+     ],
+     "distribute": [
+      22
+     ],
+     "flow": [
+      23
+     ],
+     "among": [
+      24
+     ],
+     "loops": [
+      25
+     ],
+     "combined": [
+      26
+     ],
+     "with": [
+      27
+     ],
+     "an": [
+      28
+     ],
+     "artificial": [
+      29
+     ],
+     "neural": [
+      30
+     ],
+     "network": [
+      31
+     ],
+     "(ANN)": [
+      32
+     ],
+     "reduce": [
+      34
+     ],
+     "computation": [
+      35
+     ],
+     "and": [
+      36,
+      49,
+      59
+     ],
+     "data": [
+      37
+     ],
+     "requirements.": [
+      38
+     ],
+     "auction-based": [
+      40
+     ],
+     "approach": [
+      41
+     ],
+     "balances": [
+      42
+     ],
+     "loop": [
+      43
+     ],
+     "temperatures,": [
+      44
+     ],
+     "accommodating": [
+      45
+     ],
+     "varying": [
+      46
+     ],
+     "losses": [
+      48
+     ],
+     "efficiencies.": [
+      51
+     ],
+     "Validation": [
+      52
+     ],
+     "across": [
+      53
+     ],
+     "different": [
+      54
+     ],
+     "losses,": [
+      56
+     ],
+     "optical": [
+      57
+     ],
+     "efficiencies,": [
+      58
+     ]
+    }
+   },
+   {
+    "id": "https://openalex.org/W7117688609",
+    "doi": "https://doi.org/10.1002/jcc.70300",
+    "title": "Accuracy and Scaling Factors of Non‐Empirical Double‐Hybrid Density Functionals for Harmonic and Fundamental Frequencies (And ZPVE)",
+    "display_name": "Accuracy and Scaling Factors of Non‐Empirical Double‐Hybrid Density Functionals for Harmonic and Fundamental Frequencies (And ZPVE)",
+    "publication_year": 2025,
+    "publication_date": "2025-12-31",
+    "ids": {
+     "openalex": "https://openalex.org/W7117688609",
+     "doi": "https://doi.org/10.1002/jcc.70300",
+     "pmid": "https://pubmed.ncbi.nlm.nih.gov/41472543",
+     "pmcid": "https://www.ncbi.nlm.nih.gov/pmc/articles/12754641"
+    },
+    "language": "en",
+    "primary_location": {
+     "id": "doi:10.1002/jcc.70300",
+     "doi": "https://doi.org/10.1002/jcc.70300",
+     "is_oa": true,
+     "landing_page_url": "https://doi.org/10.1002/jcc.70300",
+     "pdf_url": "https://onlinelibrary.wiley.com/doi/pdfdirect/10.1002/jcc.70300",
+     "source": {
+      "id": "https://openalex.org/S21117631",
+      "display_name": "Journal of Computational Chemistry",
+      "issn_l": "0192-8651",
+      "issn": [
+       "0192-8651",
+       "1096-987X"
+      ],
+      "is_oa": false,
+      "is_in_doaj": false,
+      "is_core": true,
+      "is_suspected_hijacked": false,
+      "listed_in": [
+       "anvur-scientific",
+       "cwts-core",
+       "dongbi-b",
+       "jufo-1",
+       "medline",
+       "norway-1",
+       "poland-100",
+       "russia-white-list-1",
+       "vabb-shw"
+      ],
+      "host_organization": "https://openalex.org/P4310320595",
+      "host_organization_name": "Wiley",
+      "host_organization_lineage": [
+       "https://openalex.org/P4310320595"
+      ],
+      "host_organization_lineage_names": [
+       "Wiley"
+      ],
+      "type": "journal"
+     },
+     "license": "cc-by-nc-nd",
+     "license_id": "https://openalex.org/licenses/cc-by-nc-nd",
+     "version": "publishedVersion",
+     "is_accepted": true,
+     "is_published": true,
+     "raw_source_name": "Journal of Computational Chemistry",
+     "raw_type": "journal-article"
+    },
+    "type": "article",
+    "open_access": {
+     "is_oa": true,
+     "oa_status": "hybrid",
+     "oa_url": "https://onlinelibrary.wiley.com/doi/pdfdirect/10.1002/jcc.70300",
+     "any_repository_has_fulltext": true
+    },
+    "authorships": [
+     {
+      "countries": [
+       "ES"
+      ]
+     },
+     {
+      "countries": [
+       "FR"
+      ]
+     },
+     {
+      "countries": [
+       "ES"
+      ]
+     },
+     {
+      "countries": [
+       "FR"
+      ]
+     },
+     {
+      "countries": [
+       "ES"
+      ]
+     }
+    ],
+    "fwci": 0.5501,
+    "cited_by_count": 3,
+    "is_retracted": false,
+    "primary_topic": {
+     "id": "https://openalex.org/T10002",
+     "display_name": "Advanced Chemical Physics Studies",
+     "score": 0.9984999895095825,
+     "subfield": {
+      "id": "https://openalex.org/subfields/3107",
+      "display_name": "Atomic and Molecular Physics, and Optics"
+     },
+     "field": {
+      "id": "https://openalex.org/fields/31",
+      "display_name": "Physics and Astronomy"
+     },
+     "domain": {
+      "id": "https://openalex.org/domains/3",
+      "display_name": "Physical Sciences"
+     }
+    },
+    "awards": [
+     {
+      "id": "https://openalex.org/G1523488774",
+      "display_name": null,
+      "funder_award_id": "ANR-10-LABX-096",
+      "funder_id": "https://openalex.org/F4320317138",
+      "funder_display_name": "Laboratoire d'Excellence SEAM"
+     },
+     {
+      "id": "https://openalex.org/G1614860294",
+      "display_name": "Modeling the Molecule-Plasmon Coupling with Electronic Structure Method",
+      "funder_award_id": "ANR-21-CE29-0003",
+      "funder_id": "https://openalex.org/F4320320883",
+      "funder_display_name": "Agence Nationale de la Recherche"
+     },
+     {
+      "id": "https://openalex.org/G277089799",
+      "display_name": null,
+      "funder_award_id": "ANR‐10‐LABX‐096",
+      "funder_id": "https://openalex.org/F4320320883",
+      "funder_display_name": "Agence Nationale de la Recherche"
+     },
+     {
+      "id": "https://openalex.org/G4268814097",
+      "display_name": null,
+      "funder_award_id": "PID2023-152372NB-I00",
+      "funder_id": "https://openalex.org/F4320335598",
+      "funder_display_name": "Agencia Estatal de Investigación"
+     },
+     {
+      "id": "https://openalex.org/G7933344367",
+      "display_name": "In-silico Models for the Design of  Mechanochromic Functionalized Polymers",
+      "funder_award_id": "101097351",
+      "funder_id": "https://openalex.org/F4320338453",
+      "funder_display_name": "HORIZON EUROPE European Research Council"
+     },
+     {
+      "id": "https://openalex.org/G8538166538",
+      "display_name": "Université de Paris",
+      "funder_award_id": "ANR-18-IDEX-0001",
+      "funder_id": "https://openalex.org/F4320320883",
+      "funder_display_name": "Agence Nationale de la Recherche"
+     }
+    ],
+    "funders": [
+     {
+      "id": "https://openalex.org/F4320317138",
+      "display_name": "Laboratoire d'Excellence SEAM",
+      "ror": null
+     },
+     {
+      "id": "https://openalex.org/F4320320300",
+      "display_name": "European Commission",
+      "ror": "https://ror.org/00k4n6c32"
+     },
+     {
+      "id": "https://openalex.org/F4320320883",
+      "display_name": "Agence Nationale de la Recherche",
+      "ror": "https://ror.org/00rbzpz17"
+     },
+     {
+      "id": "https://openalex.org/F4320320946",
+      "display_name": "Weizmann Institute of Science",
+      "ror": "https://ror.org/0316ej306"
+     },
+     {
+      "id": "https://openalex.org/F4320334678",
+      "display_name": "European Research Council",
+      "ror": "https://ror.org/0472cxd90"
+     },
+     {
+      "id": "https://openalex.org/F4320335598",
+      "display_name": "Agencia Estatal de Investigación",
+      "ror": "https://ror.org/003x0zc53"
+     },
+     {
+      "id": "https://openalex.org/F4320338453",
+      "display_name": "HORIZON EUROPE European Research Council",
+      "ror": null
+     }
+    ],
+    "abstract_inverted_index": {
+     "We": [
+      0,
+      26,
+      47
+     ],
+     "obtain": [
+      1
+     ],
+     "here": [
+      2
+     ],
+     "scaling": [
+      3
+     ],
+     "factors": [
+      4
+     ],
+     "for": [
+      5,
+      14
+     ],
+     "harmonic": [
+      6
+     ],
+     "and": [
+      7,
+      38,
+      45
+     ],
+     "fundamental": [
+      8
+     ],
+     "vibrational": [
+      9
+     ],
+     "frequencies,": [
+      10
+     ],
+     "as": [
+      11,
+      13
+     ],
+     "well": [
+      12
+     ],
+     "Zero-Point": [
+      15
+     ],
+     "Vibrational": [
+      16
+     ],
+     "Energies": [
+      17
+     ],
+     "(ZPVE),": [
+      18
+     ],
+     "using": [
+      19
+     ],
+     "the": [
+      20,
+      50,
+      53,
+      58
+     ],
+     "HFREQ2014": [
+      21
+     ],
+     "dataset": [
+      22
+     ],
+     "of": [
+      23,
+      30,
+      52
+     ],
+     "reference": [
+      24
+     ],
+     "values.": [
+      25
+     ],
+     "consider": [
+      27
+     ],
+     "a": [
+      28
+     ],
+     "set": [
+      29
+     ],
+     "(non-empirical)": [
+      31
+     ],
+     "double-hybrid": [
+      32
+     ],
+     "density": [
+      33
+     ],
+     "functionals,": [
+      34
+     ],
+     "also": [
+      35,
+      48
+     ],
+     "including": [
+      36
+     ],
+     "spin-scaled": [
+      37
+     ],
+     "range-separated": [
+      39
+     ],
+     "versions,": [
+      40
+     ],
+     "namely": [
+      41
+     ],
+     "PBE-QIDH,": [
+      42
+     ],
+     "RSX-PBE-QIDH,": [
+      43
+     ],
+     "SOS1-PBE-QIDH,": [
+      44
+     ],
+     "SOS1-RSX-PBE-QIDH.": [
+      46
+     ],
+     "analyze": [
+      49
+     ],
+     "dependence": [
+      51
+     ],
+     "results": [
+      54
+     ],
+     "with": [
+      55
+     ],
+     "respect": [
+      56
+     ],
+     "to": [
+      57
+     ],
+     "size": [
+      59
+     ]
+    }
+   },
+   {
+    "id": "https://openalex.org/W7117783078",
+    "doi": "https://doi.org/10.1111/mec.70231",
+    "title": "Parallel Genomic Remodelling Associated With Independent Terrestrialization Events in Arthropods",
+    "display_name": "Parallel Genomic Remodelling Associated With Independent Terrestrialization Events in Arthropods",
+    "publication_year": 2025,
+    "publication_date": "2025-12-31",
+    "ids": {
+     "openalex": "https://openalex.org/W7117783078",
+     "doi": "https://doi.org/10.1111/mec.70231",
+     "pmid": "https://pubmed.ncbi.nlm.nih.gov/41473942"
+    },
+    "language": "en",
+    "primary_location": {
+     "id": "doi:10.1111/mec.70231",
+     "doi": "https://doi.org/10.1111/mec.70231",
+     "is_oa": true,
+     "landing_page_url": "https://doi.org/10.1111/mec.70231",
+     "pdf_url": "https://onlinelibrary.wiley.com/doi/pdfdirect/10.1111/mec.70231",
+     "source": {
+      "id": "https://openalex.org/S22454499",
+      "display_name": "Molecular Ecology",
+      "issn_l": "0962-1083",
+      "issn": [
+       "0962-1083",
+       "1365-294X"
+      ],
+      "is_oa": false,
+      "is_in_doaj": false,
+      "is_core": true,
+      "is_suspected_hijacked": false,
+      "listed_in": [
+       "cwts-core",
+       "dongbi-d",
+       "jufo-3",
+       "ki-jl-2",
+       "medline",
+       "norway-2",
+       "poland-140",
+       "russia-white-list-1",
+       "vabb-shw"
+      ],
+      "host_organization": "https://openalex.org/P4310320595",
+      "host_organization_name": "Wiley",
+      "host_organization_lineage": [
+       "https://openalex.org/P4310320595"
+      ],
+      "host_organization_lineage_names": [
+       "Wiley"
+      ],
+      "type": "journal"
+     },
+     "license": "cc-by-nc-nd",
+     "license_id": "https://openalex.org/licenses/cc-by-nc-nd",
+     "version": "publishedVersion",
+     "is_accepted": true,
+     "is_published": true,
+     "raw_source_name": "Molecular Ecology",
+     "raw_type": "journal-article"
+    },
+    "type": "article",
+    "open_access": {
+     "is_oa": true,
+     "oa_status": "hybrid",
+     "oa_url": "https://onlinelibrary.wiley.com/doi/pdfdirect/10.1111/mec.70231",
+     "any_repository_has_fulltext": true
+    },
+    "authorships": [
+     {
+      "countries": [
+       "ES"
+      ]
+     },
+     {
+      "countries": [
+       "ES"
+      ]
+     },
+     {
+      "countries": [
+       "ES"
+      ]
+     },
+     {
+      "countries": [
+       "ES"
+      ]
+     }
+    ],
+    "fwci": 0.525,
+    "cited_by_count": 3,
+    "is_retracted": false,
+    "primary_topic": {
+     "id": "https://openalex.org/T10015",
+     "display_name": "Genomics and Phylogenetic Studies",
+     "score": 0.8184000253677368,
+     "subfield": {
+      "id": "https://openalex.org/subfields/1312",
+      "display_name": "Molecular Biology"
+     },
+     "field": {
+      "id": "https://openalex.org/fields/13",
+      "display_name": "Biochemistry, Genetics and Molecular Biology"
+     },
+     "domain": {
+      "id": "https://openalex.org/domains/1",
+      "display_name": "Life Sciences"
+     }
+    },
+    "awards": [
+     {
+      "id": "https://openalex.org/G1599646647",
+      "display_name": null,
+      "funder_award_id": "PID2019",
+      "funder_id": "https://openalex.org/F4320338080",
+      "funder_display_name": "European Social Fund"
+     },
+     {
+      "id": "https://openalex.org/G5175525644",
+      "display_name": null,
+      "funder_award_id": "PID2019",
+      "funder_id": "https://openalex.org/F4320332999",
+      "funder_display_name": "Horizon 2020 Framework Programme"
+     },
+     {
+      "id": "https://openalex.org/G5783601166",
+      "display_name": null,
+      "funder_award_id": "Horizon 2020",
+      "funder_id": "https://openalex.org/F4320338335",
+      "funder_display_name": "H2020 European Research Council"
+     },
+     {
+      "id": "https://openalex.org/G6182854739",
+      "display_name": "Land animal evolution: genomic landmarks on the path to terrestrial life",
+      "funder_award_id": "948281",
+      "funder_id": "https://openalex.org/F4320338335",
+      "funder_display_name": "H2020 European Research Council"
+     },
+     {
+      "id": "https://openalex.org/G7944295140",
+      "display_name": null,
+      "funder_award_id": "H2020",
+      "funder_id": "https://openalex.org/F4320338335",
+      "funder_display_name": "H2020 European Research Council"
+     },
+     {
+      "id": "https://openalex.org/G8955913765",
+      "display_name": "EVOLUCION DE ARTROPODOS TERRESTRES: HITOS GENOMICOS EN EL CAMINO HACIA LA VIDA EN TIERRA",
+      "funder_award_id": "PID2019-108824GA-I00",
+      "funder_id": "https://openalex.org/F4320335598",
+      "funder_display_name": "Agencia Estatal de Investigación"
+     },
+     {
+      "id": "https://openalex.org/G9002260635",
+      "display_name": "A PHYLOGENOMIC APPROACH TO THE METAZOA TREE OF LIFE",
+      "funder_award_id": "RYC-2017-22492",
+      "funder_id": "https://openalex.org/F4320335598",
+      "funder_display_name": "Agencia Estatal de Investigación"
+     }
+    ],
+    "funders": [
+     {
+      "id": "https://openalex.org/F4320332999",
+      "display_name": "Horizon 2020 Framework Programme",
+      "ror": "https://ror.org/00k4n6c32"
+     },
+     {
+      "id": "https://openalex.org/F4320335598",
+      "display_name": "Agencia Estatal de Investigación",
+      "ror": "https://ror.org/003x0zc53"
+     },
+     {
+      "id": "https://openalex.org/F4320338080",
+      "display_name": "European Social Fund",
+      "ror": "https://ror.org/00k4n6c32"
+     },
+     {
+      "id": "https://openalex.org/F4320338335",
+      "display_name": "H2020 European Research Council",
+      "ror": "https://ror.org/0472cxd90"
+     }
+    ],
+    "abstract_inverted_index": {
+     "The": [
+      0
+     ],
+     "repeated": [
+      1
+     ],
+     "transition": [
+      2
+     ],
+     "from": [
+      3
+     ],
+     "aquatic": [
+      4
+     ],
+     "to": [
+      5,
+      39,
+      47
+     ],
+     "terrestrial": [
+      6
+     ],
+     "environments": [
+      7
+     ],
+     "(terrestrialization)": [
+      8
+     ],
+     "has": [
+      9
+     ],
+     "shaped": [
+      10
+     ],
+     "the": [
+      11,
+      19
+     ],
+     "evolutionary": [
+      12
+     ],
+     "trajectory": [
+      13
+     ],
+     "of": [
+      14,
+      22,
+      57
+     ],
+     "many": [
+      15
+     ],
+     "animal": [
+      16
+     ],
+     "lineages,": [
+      17
+     ],
+     "yet": [
+      18
+     ],
+     "genomic": [
+      20,
+      43
+     ],
+     "basis": [
+      21
+     ],
+     "this": [
+      23
+     ],
+     "ecological": [
+      24
+     ],
+     "shift": [
+      25
+     ],
+     "remains": [
+      26
+     ],
+     "incompletely": [
+      27
+     ],
+     "understood.": [
+      28
+     ],
+     "Arthropods,": [
+      29
+     ],
+     "with": [
+      30
+     ],
+     "multiple": [
+      31
+     ],
+     "independent": [
+      32
+     ],
+     "terrestrialization": [
+      33
+     ],
+     "events,": [
+      34
+     ],
+     "provide": [
+      35
+     ],
+     "a": [
+      36,
+      52
+     ],
+     "powerful": [
+      37
+     ],
+     "system": [
+      38
+     ],
+     "investigate": [
+      40
+     ],
+     "whether": [
+      41
+     ],
+     "parallel": [
+      42
+     ],
+     "changes": [
+      44
+     ],
+     "underlie": [
+      45
+     ],
+     "adaptation": [
+      46
+     ],
+     "land.": [
+      48
+     ],
+     "Here,": [
+      49
+     ],
+     "we": [
+      50
+     ],
+     "present": [
+      51
+     ],
+     "phylum-wide": [
+      53
+     ],
+     "comparative": [
+      54
+     ],
+     "phylogenomic": [
+      55
+     ],
+     "analysis": [
+      56
+     ],
+     "309": [
+      58
+     ],
+     "arthropod": [
+      59
+     ]
+    }
+   }
+  ],
+  "group_by": []
+ }
+}

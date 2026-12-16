@@ -532,7 +532,7 @@ def _keywords(docs: list[list[str]], labels: np.ndarray, top: int) -> dict[int, 
     per = {
         t: Counter(w for d, lab in zip(docs, labels, strict=True) if lab == t for w in d) for t in set(labels)
     }
-    total = Counter()
+    total: Counter[str] = Counter()
     for c in per.values():
         total.update(c)
     avg = sum(total.values()) / max(1, len(per))

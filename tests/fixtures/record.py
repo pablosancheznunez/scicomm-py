@@ -90,4 +90,9 @@ if __name__ == "__main__":
     record("research", lambda: sc.cited_research(POSTS))
     record("mastodon", lambda: sc.mastodon_account("ec_euclid", max_results=3))
     record("bluesky", lambda: sc.bluesky_author("newscientist.com", max_results=3))
+    record(
+        "funded",
+        lambda: sc.funded_works("erc", since="2025-01-01", until="2025-12-31", country="ES", max_results=3),
+    )
+    record("sinc", lambda: sc.institution_posts("sinc", max_results=3))
     POSTS.to_csv(HERE / "research_posts.csv", index=False)

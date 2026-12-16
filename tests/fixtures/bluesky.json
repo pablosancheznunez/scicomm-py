@@ -3,8 +3,8 @@
   "feed": [
    {
     "post": {
-     "uri": "at://did:plc:546qgaw5whiyfktyiyzv4z3p/app.bsky.feed.post/3n4rixt3cfx2k",
-     "cid": "bafyreigf7quyelhrmjb4je6ce2yjfalukrkjgrrlmjxdaxrj3dmdijmr3m",
+     "uri": "at://did:plc:546qgaw5whiyfktyiyzv4z3p/app.bsky.feed.post/3n4roda7nwl2k",
+     "cid": "bafyreicp5o4hi3ntrggeh26cnqyzztevhs3ncjqqbnvehleu53cpwyei2y",
      "author": {
       "did": "did:plc:546qgaw5whiyfktyiyzv4z3p",
       "handle": "newscientist.com",
@@ -35,7 +35,7 @@
      },
      "record": {
       "$type": "app.bsky.feed.post",
-      "createdAt": "2026-12-16T08:05:05.235Z",
+      "createdAt": "2026-12-16T09:40:56.693Z",
       "embed": {
        "$type": "app.bsky.embed.external",
        "external": {
@@ -43,40 +43,40 @@
         "thumb": {
          "$type": "blob",
          "ref": {
-          "$link": "bafkreicdqpsyv6sobbjmr7ilu4qrgtslqtf4lm7teuvrxc6upzusp7k4x4"
+          "$link": "bafkreig57qxehl4fczeygvq4oaxtjbdck7nrbyv3h3fso6fgsohymrwgam"
          },
          "mimeType": "image/jpeg",
-         "size": 161470
+         "size": 167630
         },
-        "title": "Non-drug approaches to preventing dementia now demonstrably effective | New Scientist",
-        "uri": "https://www.newscientist.com/article/2596579-non-drug-approaches-to-preventing-dementia-now-demonstrably-effective/?utm_term=Autofeed&utm_medium=SOC&utm_source=Bluesky#Echobox=1797408035"
+        "title": "What is recursive self-improvement – and is AI already doing it? | New Scientist",
+        "uri": "https://www.newscientist.com/article/2602440-what-is-recursive-self-improvement-and-is-ai-already-doing-it/?utm_term=Autofeed&utm_medium=SOC&utm_source=Bluesky#Echobox=1797413515"
        }
       },
       "facets": [],
-      "text": "We are still struggling to treat dementia with drugs, but this year brought promising news about strategies for delaying the onset and development of the condition"
+      "text": "An old idea in the tech world has come to forefront recently – even the UK’s prime minister chimed in on whether AI is dangerously improving. Columnist Jacob Aron explains recursive self-improvement and cuts through the hype on how advanced AI really is"
      },
      "embed": {
       "external": {
-       "uri": "https://www.newscientist.com/article/2596579-non-drug-approaches-to-preventing-dementia-now-demonstrably-effective/?utm_term=Autofeed&utm_medium=SOC&utm_source=Bluesky#Echobox=1797408035",
-       "title": "Non-drug approaches to preventing dementia now demonstrably effective | New Scientist",
+       "uri": "https://www.newscientist.com/article/2602440-what-is-recursive-self-improvement-and-is-ai-already-doing-it/?utm_term=Autofeed&utm_medium=SOC&utm_source=Bluesky#Echobox=1797413515",
+       "title": "What is recursive self-improvement – and is AI already doing it? | New Scientist",
        "description": "",
-       "thumb": "https://cdn.bsky.app/img/feed_thumbnail/plain/did:plc:546qgaw5whiyfktyiyzv4z3p/bafkreicdqpsyv6sobbjmr7ilu4qrgtslqtf4lm7teuvrxc6upzusp7k4x4"
+       "thumb": "https://cdn.bsky.app/img/feed_thumbnail/plain/did:plc:546qgaw5whiyfktyiyzv4z3p/bafkreig57qxehl4fczeygvq4oaxtjbdck7nrbyv3h3fso6fgsohymrwgam"
       },
       "$type": "app.bsky.embed.external#view"
      },
-     "bookmarkCount": 1,
+     "bookmarkCount": 0,
      "replyCount": 0,
      "repostCount": 0,
-     "likeCount": 1,
+     "likeCount": 0,
      "quoteCount": 0,
-     "indexedAt": "2026-12-16T08:05:05.945Z",
+     "indexedAt": "2026-12-16T09:40:57.442Z",
      "labels": []
     }
    },
    {
     "post": {
-     "uri": "at://did:plc:546qgaw5whiyfktyiyzv4z3p/app.bsky.feed.post/3n4rg4mrhq323",
-     "cid": "bafyreid3jj4ohf5pgci2wkhygi6qi6b7hwjsixthg3lzqr5cr5dneqh3cy",
+     "uri": "at://did:plc:546qgaw5whiyfktyiyzv4z3p/app.bsky.feed.post/3n4rl3pjsad2m",
+     "cid": "bafyreia3vszc4dqwdfwz5xik4q5dtbhaqrgprekpjmu6ja6kfu6mvfimsy",
      "author": {
       "did": "did:plc:546qgaw5whiyfktyiyzv4z3p",
       "handle": "newscientist.com",
@@ -107,7 +107,7 @@
      },
      "record": {
       "$type": "app.bsky.feed.post",
-      "createdAt": "2026-12-16T07:14:05.137Z",
+      "createdAt": "2026-12-16T08:43:03.099Z",
       "embed": {
        "$type": "app.bsky.embed.external",
        "external": {
@@ -115,24 +115,24 @@
         "thumb": {
          "$type": "blob",
          "ref": {
-          "$link": "bafkreieamrrvrb2uxnbxxg24y6yrzsqlx7rmcgngx6vn57pr2apdjk6lzi"
+          "$link": "bafkreic25ghgffswj2cuutl7pkncdy3x5ne37btazrp4k2tsfsg26n2nju"
          },
          "mimeType": "image/jpeg",
-         "size": 112713
+         "size": 235159
         },
-        "title": "Last Word: Why don’t dogs look up when a low-flying plane passes overhead? part 8 | New Scientist",
-        "uri": "https://www.newscientist.com/article/2601232-why-dont-dogs-look-up-when-a-low-flying-plane-passes-overhead-part-8/?utm_term=Autofeed&utm_medium=SOC&utm_source=Bluesky#Echobox=1797404711"
+        "title": "Ancient predator with tiny arms tears up the rules of dinosaur evolution | New Scientist",
+        "uri": "https://www.newscientist.com/article/2604190-ancient-predator-with-tiny-arms-tears-up-the-rules-of-dinosaur-evolution/?utm_term=Autofeed&utm_medium=SOC&utm_source=Bluesky#Echobox=1797410015"
        }
       },
       "facets": [],
-      "text": "This question was posed as part of New Scientist’s Last Word series, in which readers give scientific answers to each other’s questions. Here’s what our readers had to say"
+      "text": "A new species of dinosaur named Vividavenatrix pandonyx, found in Mongolia, challenges established views about how limb length evolved in dinosaurs closely related to birds"
      },
      "embed": {
       "external": {
-       "uri": "https://www.newscientist.com/article/2601232-why-dont-dogs-look-up-when-a-low-flying-plane-passes-overhead-part-8/?utm_term=Autofeed&utm_medium=SOC&utm_source=Bluesky#Echobox=1797404711",
-       "title": "Last Word: Why don’t dogs look up when a low-flying plane passes overhead? part 8 | New Scientist",
+       "uri": "https://www.newscientist.com/article/2604190-ancient-predator-with-tiny-arms-tears-up-the-rules-of-dinosaur-evolution/?utm_term=Autofeed&utm_medium=SOC&utm_source=Bluesky#Echobox=1797410015",
+       "title": "Ancient predator with tiny arms tears up the rules of dinosaur evolution | New Scientist",
        "description": "",
-       "thumb": "https://cdn.bsky.app/img/feed_thumbnail/plain/did:plc:546qgaw5whiyfktyiyzv4z3p/bafkreieamrrvrb2uxnbxxg24y6yrzsqlx7rmcgngx6vn57pr2apdjk6lzi"
+       "thumb": "https://cdn.bsky.app/img/feed_thumbnail/plain/did:plc:546qgaw5whiyfktyiyzv4z3p/bafkreic25ghgffswj2cuutl7pkncdy3x5ne37btazrp4k2tsfsg26n2nju"
       },
       "$type": "app.bsky.embed.external#view"
      },
@@ -141,14 +141,14 @@
      "repostCount": 0,
      "likeCount": 1,
      "quoteCount": 0,
-     "indexedAt": "2026-12-16T07:14:05.546Z",
+     "indexedAt": "2026-12-16T08:43:03.742Z",
      "labels": []
     }
    },
    {
     "post": {
-     "uri": "at://did:plc:546qgaw5whiyfktyiyzv4z3p/app.bsky.feed.post/3n4rf5at2tc2u",
-     "cid": "bafyreiakrx3gggxmjkwzlts6fwvyqqs2hbsvfqwbiojhv7f7l6ooxwsema",
+     "uri": "at://did:plc:546qgaw5whiyfktyiyzv4z3p/app.bsky.feed.post/3n4rk42to7n2u",
+     "cid": "bafyreicj6ln3ps664wbq7sltuvd5nd7mkyh4roaa7ket5usld5t3dwlcom",
      "author": {
       "did": "did:plc:546qgaw5whiyfktyiyzv4z3p",
       "handle": "newscientist.com",
@@ -179,7 +179,7 @@
      },
      "record": {
       "$type": "app.bsky.feed.post",
-      "createdAt": "2026-12-16T06:56:32.113Z",
+      "createdAt": "2026-12-16T08:25:21.194Z",
       "embed": {
        "$type": "app.bsky.embed.external",
        "external": {
@@ -187,37 +187,37 @@
         "thumb": {
          "$type": "blob",
          "ref": {
-          "$link": "bafkreidhlos5nw77at2cdctwm24ct6rjf27bsuviig3hrfhycu4543a64u"
+          "$link": "bafkreib34yki6qbu2ltnoqd47s2fjd2xppeutx2kutgh7w5x2pdn73jkhi"
          },
          "mimeType": "image/jpeg",
-         "size": 137029
+         "size": 96334
         },
-        "title": "We've long sought a way to control genes. We may have finally found it | New Scientist",
-        "uri": "https://www.newscientist.com/article/2601671-weve-long-sought-a-way-to-control-genes-we-may-have-finally-found-it/?utm_term=Autofeed&utm_medium=SOC&utm_source=Bluesky#Echobox=1797402692"
+        "title": "AI has completely turned mathematics on its head | New Scientist",
+        "uri": "https://www.newscientist.com/article/2593905-ai-has-completely-turned-mathematics-on-its-head/?utm_term=Autofeed&utm_medium=SOC&utm_source=Bluesky#Echobox=1797408472"
        }
       },
       "facets": [],
-      "text": "A new way of using CRISPR could allow us to turn genes on and off, rather than simply deleting them – with big implications for treating diseases and understanding biology"
+      "text": "Mathematical problems of increasing difficulty fell to AI during 2026, with the pace picking up until the field was overwhelmed – and even more upheaval may be on the way"
      },
      "embed": {
       "external": {
-       "uri": "https://www.newscientist.com/article/2601671-weve-long-sought-a-way-to-control-genes-we-may-have-finally-found-it/?utm_term=Autofeed&utm_medium=SOC&utm_source=Bluesky#Echobox=1797402692",
-       "title": "We've long sought a way to control genes. We may have finally found it | New Scientist",
+       "uri": "https://www.newscientist.com/article/2593905-ai-has-completely-turned-mathematics-on-its-head/?utm_term=Autofeed&utm_medium=SOC&utm_source=Bluesky#Echobox=1797408472",
+       "title": "AI has completely turned mathematics on its head | New Scientist",
        "description": "",
-       "thumb": "https://cdn.bsky.app/img/feed_thumbnail/plain/did:plc:546qgaw5whiyfktyiyzv4z3p/bafkreidhlos5nw77at2cdctwm24ct6rjf27bsuviig3hrfhycu4543a64u"
+       "thumb": "https://cdn.bsky.app/img/feed_thumbnail/plain/did:plc:546qgaw5whiyfktyiyzv4z3p/bafkreib34yki6qbu2ltnoqd47s2fjd2xppeutx2kutgh7w5x2pdn73jkhi"
       },
       "$type": "app.bsky.embed.external#view"
      },
      "bookmarkCount": 0,
      "replyCount": 0,
-     "repostCount": 1,
-     "likeCount": 5,
+     "repostCount": 0,
+     "likeCount": 0,
      "quoteCount": 0,
-     "indexedAt": "2026-12-16T06:56:33.042Z",
+     "indexedAt": "2026-12-16T08:25:22.542Z",
      "labels": []
     }
    }
   ],
-  "cursor": "2026-12-16T06:56:32.113Z"
+  "cursor": "2026-12-16T08:25:21.194Z"
  }
 }

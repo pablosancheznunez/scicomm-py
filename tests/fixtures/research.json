@@ -3,7 +3,7 @@
   "meta": {
    "notice": "No API key, so this request shares one free daily budget ($0.10) with everyone on your network's IP address. Get a free key with its own $1/day at https://openalex.org/settings/api and add api_key=YOUR_KEY to your requests. An AI agent can get one for its user in one call: POST https://api.openalex.org/api-keys with {\"email\": \"<your user's email>\"}; we email them a link, and the key works once they click it. Docs for agents: https://help.openalex.org/llms.txt",
    "count": 3,
-   "db_response_time_ms": 83,
+   "db_response_time_ms": 40,
    "page": 1,
    "per_page": 3,
    "groups_count": null,
@@ -146,6 +146,174 @@
       "display_name": "Physical Sciences"
      }
     },
+    "awards": [
+     {
+      "id": "https://openalex.org/G1064054313",
+      "display_name": null,
+      "funder_award_id": "12274396",
+      "funder_id": "https://openalex.org/F4320321001",
+      "funder_display_name": "National Natural Science Foundation of China"
+     },
+     {
+      "id": "https://openalex.org/G12500569",
+      "display_name": null,
+      "funder_award_id": "CZ.02.1.01/0.0",
+      "funder_id": "https://openalex.org/F4320321006",
+      "funder_display_name": "Grantová Agentura České Republiky"
+     },
+     {
+      "id": "https://openalex.org/G1397601627",
+      "display_name": "Artificial Intelligence for Large-Scale Computer-Assisted Reasoning",
+      "funder_award_id": "649043",
+      "funder_id": "https://openalex.org/F4320338335",
+      "funder_display_name": "H2020 European Research Council"
+     },
+     {
+      "id": "https://openalex.org/G1670524484",
+      "display_name": null,
+      "funder_award_id": "CZ.02.1.01/0.0/0.0/15 003/0000466",
+      "funder_id": "https://openalex.org/F4320335322",
+      "funder_display_name": "European Regional Development Fund"
+     },
+     {
+      "id": "https://openalex.org/G176604203",
+      "display_name": null,
+      "funder_award_id": "02.1.01/0.0/0.0",
+      "funder_id": "https://openalex.org/F4320335322",
+      "funder_display_name": "European Regional Development Fund"
+     },
+     {
+      "id": "https://openalex.org/G2045293885",
+      "display_name": null,
+      "funder_award_id": "YSBR‐068",
+      "funder_id": "https://openalex.org/F4320321133",
+      "funder_display_name": "Chinese Academy of Sciences"
+     },
+     {
+      "id": "https://openalex.org/G2628364946",
+      "display_name": null,
+      "funder_award_id": "H2020",
+      "funder_id": "https://openalex.org/F4320335322",
+      "funder_display_name": "European Regional Development Fund"
+     },
+     {
+      "id": "https://openalex.org/G3244141788",
+      "display_name": null,
+      "funder_award_id": "50014",
+      "funder_id": "https://openalex.org/F4320334779",
+      "funder_display_name": "Fundação para a Ciência e a Tecnologia"
+     },
+     {
+      "id": "https://openalex.org/G4131035492",
+      "display_name": null,
+      "funder_award_id": "CZ.02.1.01",
+      "funder_id": "https://openalex.org/F4320321006",
+      "funder_display_name": "Grantová Agentura České Republiky"
+     },
+     {
+      "id": "https://openalex.org/G462722414",
+      "display_name": null,
+      "funder_award_id": "2021M703110",
+      "funder_id": "https://openalex.org/F4320321543",
+      "funder_display_name": "China Postdoctoral Science Foundation"
+     },
+     {
+      "id": "https://openalex.org/G5000946853",
+      "display_name": null,
+      "funder_award_id": "2022T150631",
+      "funder_id": "https://openalex.org/F4320321543",
+      "funder_display_name": "China Postdoctoral Science Foundation"
+     },
+     {
+      "id": "https://openalex.org/G5498814432",
+      "display_name": null,
+      "funder_award_id": "2021ZD0303204",
+      "funder_id": "https://openalex.org/F4320321001",
+      "funder_display_name": "National Natural Science Foundation of China"
+     },
+     {
+      "id": "https://openalex.org/G5749720569",
+      "display_name": "Strong Modular proof Assistance: Reasoning across Theories",
+      "funder_award_id": "714034",
+      "funder_id": "https://openalex.org/F4320338335",
+      "funder_display_name": "H2020 European Research Council"
+     },
+     {
+      "id": "https://openalex.org/G6995041158",
+      "display_name": null,
+      "funder_award_id": "2021ZD0302200",
+      "funder_id": "https://openalex.org/F4320321001",
+      "funder_display_name": "National Natural Science Foundation of China"
+     },
+     {
+      "id": "https://openalex.org/G7646203718",
+      "display_name": "INESC TEC – Instituto de Engenharia de Sistemas e Computadores, Tecnologia e Ciência",
+      "funder_award_id": "UID/50014/2025",
+      "funder_id": "https://openalex.org/F4320334779",
+      "funder_display_name": "Fundação para a Ciência e a Tecnologia"
+     },
+     {
+      "id": "https://openalex.org/G8079567275",
+      "display_name": "Foundations of Trustworthy AI - Integrating Reasoning, Learning and Optimization",
+      "funder_award_id": "952215",
+      "funder_id": "https://openalex.org/F4320320300",
+      "funder_display_name": "European Commission"
+     },
+     {
+      "id": "https://openalex.org/G8343064509",
+      "display_name": "Research and Innovation Centre on Advanced Industrial Production",
+      "funder_award_id": "857306",
+      "funder_id": "https://openalex.org/F4320320300",
+      "funder_display_name": "European Commission"
+     }
+    ],
+    "funders": [
+     {
+      "id": "https://openalex.org/F4320320300",
+      "display_name": "European Commission",
+      "ror": "https://ror.org/00k4n6c32"
+     },
+     {
+      "id": "https://openalex.org/F4320321001",
+      "display_name": "National Natural Science Foundation of China",
+      "ror": "https://ror.org/01h0zpd94"
+     },
+     {
+      "id": "https://openalex.org/F4320321006",
+      "display_name": "Grantová Agentura České Republiky",
+      "ror": "https://ror.org/01pv73b02"
+     },
+     {
+      "id": "https://openalex.org/F4320321133",
+      "display_name": "Chinese Academy of Sciences",
+      "ror": "https://ror.org/034t30j35"
+     },
+     {
+      "id": "https://openalex.org/F4320321543",
+      "display_name": "China Postdoctoral Science Foundation",
+      "ror": "https://ror.org/0426zh255"
+     },
+     {
+      "id": "https://openalex.org/F4320332999",
+      "display_name": "Horizon 2020 Framework Programme",
+      "ror": "https://ror.org/00k4n6c32"
+     },
+     {
+      "id": "https://openalex.org/F4320334779",
+      "display_name": "Fundação para a Ciência e a Tecnologia",
+      "ror": "https://ror.org/00snfqn58"
+     },
+     {
+      "id": "https://openalex.org/F4320335322",
+      "display_name": "European Regional Development Fund",
+      "ror": "https://ror.org/00k4n6c32"
+     },
+     {
+      "id": "https://openalex.org/F4320338335",
+      "display_name": "H2020 European Research Council",
+      "ror": "https://ror.org/0472cxd90"
+     }
+    ],
     "abstract_inverted_index": {
      "The": [
       0,
@@ -433,6 +601,39 @@
       "display_name": "Life Sciences"
      }
     },
+    "awards": [
+     {
+      "id": "https://openalex.org/G294536448",
+      "display_name": null,
+      "funder_award_id": "2020M3‐A9G7‐103933",
+      "funder_id": "https://openalex.org/F4320322120",
+      "funder_display_name": "National Research Foundation of Korea"
+     },
+     {
+      "id": "https://openalex.org/G586508345",
+      "display_name": null,
+      "funder_award_id": "2019R1-A6A1-A10073437",
+      "funder_id": "https://openalex.org/F4320322120",
+      "funder_display_name": "National Research Foundation of Korea"
+     }
+    ],
+    "funders": [
+     {
+      "id": "https://openalex.org/F4320317153",
+      "display_name": "DeepMind",
+      "ror": "https://ror.org/00971b260"
+     },
+     {
+      "id": "https://openalex.org/F4320321292",
+      "display_name": "Seoul National University",
+      "ror": "https://ror.org/04h9pn542"
+     },
+     {
+      "id": "https://openalex.org/F4320322120",
+      "display_name": "National Research Foundation of Korea",
+      "ror": "https://ror.org/013aysd81"
+     }
+    ],
     "abstract_inverted_index": {
      "Proteins": [
       0
@@ -713,6 +914,14 @@
       "display_name": "Life Sciences"
      }
     },
+    "awards": [],
+    "funders": [
+     {
+      "id": "https://openalex.org/F4320315702",
+      "display_name": "Royal Free London NHS Foundation Trust",
+      "ror": "https://ror.org/04rtdp853"
+     }
+    ],
     "abstract_inverted_index": null
    }
   ],
@@ -722,7 +931,7 @@
   "meta": {
    "notice": "No API key, so this request shares one free daily budget ($0.10) with everyone on your network's IP address. Get a free key with its own $1/day at https://openalex.org/settings/api and add api_key=YOUR_KEY to your requests. An AI agent can get one for its user in one call: POST https://api.openalex.org/api-keys with {\"email\": \"<your user's email>\"}; we email them a link, and the key works once they click it. Docs for agents: https://help.openalex.org/llms.txt",
    "count": 1,
-   "db_response_time_ms": 150,
+   "db_response_time_ms": 11,
    "page": 1,
    "per_page": 1,
    "groups_count": null,
@@ -868,6 +1077,34 @@
       "display_name": "Health Sciences"
      }
     },
+    "awards": [
+     {
+      "id": "https://openalex.org/G2145264900",
+      "display_name": null,
+      "funder_award_id": "2016YFD0500301",
+      "funder_id": "https://openalex.org/F4320335777",
+      "funder_display_name": "National Key Research and Development Program of China"
+     },
+     {
+      "id": "https://openalex.org/G3802177439",
+      "display_name": null,
+      "funder_award_id": "2016YFD0500301",
+      "funder_id": "https://openalex.org/F4320322662",
+      "funder_display_name": "Chinese Center for Disease Control and Prevention"
+     }
+    ],
+    "funders": [
+     {
+      "id": "https://openalex.org/F4320322662",
+      "display_name": "Chinese Center for Disease Control and Prevention",
+      "ror": "https://ror.org/04wktzw65"
+     },
+     {
+      "id": "https://openalex.org/F4320335777",
+      "display_name": "National Key Research and Development Program of China",
+      "ror": null
+     }
+    ],
     "abstract_inverted_index": {
      "In": [
       0

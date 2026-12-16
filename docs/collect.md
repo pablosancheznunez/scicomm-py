@@ -41,6 +41,23 @@ feed = sc.bluesky_author("agenciasinc.es")  # no session needed
 thread = sc.bluesky_thread(posts.loc[0, "post_id"])
 ```
 
+## Mastodon
+
+Hashtag timelines and account posts are open; each instance only knows the
+posts that reached it, so record the instance you used.
+
+```python
+tag = sc.mastodon_hashtag("science", instance="fediscience.org", since="2025-01-01")
+acct = sc.mastodon_account("ec_euclid", instance="mastodon.social")
+found = sc.mastodon_search("vacunas", instance="mastodon.social")  # needs MASTODON_TOKEN
+```
+
+## Short links
+
+Outlets post `go.nature.com`, `bit.ly` or `buff.ly` links, which hide the
+research they point to. `sc.expand_links(posts)` follows them (one request a
+second per host) and keeps the originals in `links_short`.
+
 ## Exports of research tools
 
 TikTok (Research API), Meta (Content Library: Instagram and Facebook), X and

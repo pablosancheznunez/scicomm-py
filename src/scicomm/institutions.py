@@ -129,6 +129,7 @@ def institution_posts(
     if unknown:
         raise KeyError(f"Unknown institutions {unknown}; known: {sorted(reg)}")
     tables = []
+    owners: list[tuple[str, str]] = []
     for k in wanted:
         for handle in reg[k].get("bluesky") or []:
             try:
@@ -136,10 +137,13 @@ def institution_posts(
             except Exception as e:  # an account that moved must not stop the others
                 warnings.warn(f"{k}: could not read Bluesky account {handle} ({e})", stacklevel=2)
                 continue
-            tables.append(t.assign(institution=k, institution_kind=reg[k]["kind"]))
-    if not tables:
-        return combine().assign(institution=None, institution_kind=None)
-    return combine(*tables)
+            tables.append(t)
+            owners += [(u, k) for u in t["unit_id"]]
+    out = combine(*tables)
+    who = dict(owners)
+    out["institution"] = out["unit_id"].map(who)
+    out["institution_kind"] = out["institution"].map(lambda k: reg[k]["kind"] if k in reg else None)
+    return out
 
 
 def _funder_ids(

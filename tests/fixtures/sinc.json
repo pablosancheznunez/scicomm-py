@@ -1,0 +1,184 @@
+{
+ "https://public.api.bsky.app/xrpc/app.bsky.feed.getAuthorFeed?actor=agenciasinc.es&limit=3": {
+  "feed": [
+   {
+    "post": {
+     "uri": "at://did:plc:qcd3dt2a7wsdwnwapio7y2xe/app.bsky.feed.post/3n4rp4pb4v227",
+     "cid": "bafyreibqb7vbfdxeewpoz4jsaprmblrf573uuc6p4hoi332iiodcz2r4eu",
+     "author": {
+      "did": "did:plc:qcd3dt2a7wsdwnwapio7y2xe",
+      "handle": "agenciasinc.es",
+      "avatar": "https://cdn.bsky.app/img/avatar/plain/did:plc:qcd3dt2a7wsdwnwapio7y2xe/bafkreiahacx7yomqhnirhswhhxvnjte7iofict5gkuh3hishodafx65e5m",
+      "banner": "https://cdn.bsky.app/img/banner/plain/did:plc:qcd3dt2a7wsdwnwapio7y2xe/bafkreibho4kmp4rk4oarqjknwdw6ceqi47wwdoxgplmfn2lpyhi4sg2l5q",
+      "associated": {
+       "activitySubscription": {
+        "allowSubscriptions": "followers"
+       }
+      },
+      "labels": [],
+      "createdAt": "2024-11-14T08:59:57.672Z"
+     },
+     "record": {
+      "$type": "app.bsky.feed.post",
+      "createdAt": "2026-12-16T09:55:11.709Z",
+      "embed": {
+       "$type": "app.bsky.embed.external",
+       "external": {
+        "description": "Hoy en día, las pruebas comerciales tienen escaso valor diagnóstico y no están validadas por un organismo oficial.  Además, dejan entrever un problema de fondo y es que todavía carecemos de suficiente...",
+        "thumb": {
+         "$type": "blob",
+         "ref": {
+          "$link": "bafkreibhqko245s2unm54a33gcpvfymbxpkjupmdorcc5bl5mztbdvm4o4"
+         },
+         "mimeType": "image/jpeg",
+         "size": 641387
+        },
+        "title": "¿Sirven para algo los test de microbiota?",
+        "uri": "https://www.agenciasinc.es/Opinion/sirven-para-algo-los-test-de-microbiota"
+       }
+      },
+      "langs": [
+       "es"
+      ],
+      "text": "Hoy en día, las pruebas comerciales tienen escaso valor diagnóstico y no están validadas por un organismo oficial\n\nAdemás, dejan entrever un problema de fondo y es que todavía carecemos de suficiente información como para saber lo que es una microbiota sana"
+     },
+     "embed": {
+      "external": {
+       "uri": "https://www.agenciasinc.es/Opinion/sirven-para-algo-los-test-de-microbiota",
+       "title": "¿Sirven para algo los test de microbiota?",
+       "description": "Hoy en día, las pruebas comerciales tienen escaso valor diagnóstico y no están validadas por un organismo oficial.  Además, dejan entrever un problema de fondo y es que todavía carecemos de suficiente...",
+       "thumb": "https://cdn.bsky.app/img/feed_thumbnail/plain/did:plc:qcd3dt2a7wsdwnwapio7y2xe/bafkreibhqko245s2unm54a33gcpvfymbxpkjupmdorcc5bl5mztbdvm4o4"
+      },
+      "$type": "app.bsky.embed.external#view"
+     },
+     "bookmarkCount": 0,
+     "replyCount": 0,
+     "repostCount": 0,
+     "likeCount": 0,
+     "quoteCount": 0,
+     "indexedAt": "2026-12-16T09:55:15.643Z",
+     "labels": []
+    }
+   },
+   {
+    "post": {
+     "uri": "at://did:plc:qcd3dt2a7wsdwnwapio7y2xe/app.bsky.feed.post/3n4rp25d7jc27",
+     "cid": "bafyreidan4mh4oo5xo7bkz2z6kopcae73ijunnhbj47lmdzm62rl4odrgq",
+     "author": {
+      "did": "did:plc:qcd3dt2a7wsdwnwapio7y2xe",
+      "handle": "agenciasinc.es",
+      "avatar": "https://cdn.bsky.app/img/avatar/plain/did:plc:qcd3dt2a7wsdwnwapio7y2xe/bafkreiahacx7yomqhnirhswhhxvnjte7iofict5gkuh3hishodafx65e5m",
+      "banner": "https://cdn.bsky.app/img/banner/plain/did:plc:qcd3dt2a7wsdwnwapio7y2xe/bafkreibho4kmp4rk4oarqjknwdw6ceqi47wwdoxgplmfn2lpyhi4sg2l5q",
+      "associated": {
+       "activitySubscription": {
+        "allowSubscriptions": "followers"
+       }
+      },
+      "labels": [],
+      "createdAt": "2024-11-14T08:59:57.672Z"
+     },
+     "record": {
+      "$type": "app.bsky.feed.post",
+      "createdAt": "2026-12-16T09:53:45.793Z",
+      "embed": {
+       "$type": "app.bsky.embed.external",
+       "external": {
+        "description": "El anfibio Diplocaulus siempre ha sido descrito como uno de los principales depredadores acuáticos del Pérmico, hace unos 290 millones de años. Sin embargo, un nuevo estudio revela que, en realidad, e...",
+        "thumb": {
+         "$type": "blob",
+         "ref": {
+          "$link": "bafkreifrrhittxsy26t74phsnzon7ohlqpb5ac5zinutkhhbrta636wr44"
+         },
+         "mimeType": "image/jpeg",
+         "size": 908566
+        },
+        "title": "‘Diplocaulus’, el anfibio con cabeza de bumerán que le servía para huir de sus depredadores",
+        "uri": "https://www.agenciasinc.es/Noticias/diplocaulus-el-anfibio-con-cabeza-de-bumeran-que-le-servia-para-huir-de-sus-depredadores"
+       }
+      },
+      "langs": [
+       "es"
+      ],
+      "text": "El anfibio Diplocaulus siempre ha sido descrito como uno de los principales depredadores acuáticos del Pérmico, hace unos 290 millones de años\n\nUn nuevo estudio revela que, en realidad, era presa"
+     },
+     "embed": {
+      "external": {
+       "uri": "https://www.agenciasinc.es/Noticias/diplocaulus-el-anfibio-con-cabeza-de-bumeran-que-le-servia-para-huir-de-sus-depredadores",
+       "title": "‘Diplocaulus’, el anfibio con cabeza de bumerán que le servía para huir de sus depredadores",
+       "description": "El anfibio Diplocaulus siempre ha sido descrito como uno de los principales depredadores acuáticos del Pérmico, hace unos 290 millones de años. Sin embargo, un nuevo estudio revela que, en realidad, e...",
+       "thumb": "https://cdn.bsky.app/img/feed_thumbnail/plain/did:plc:qcd3dt2a7wsdwnwapio7y2xe/bafkreifrrhittxsy26t74phsnzon7ohlqpb5ac5zinutkhhbrta636wr44"
+      },
+      "$type": "app.bsky.embed.external#view"
+     },
+     "bookmarkCount": 0,
+     "replyCount": 0,
+     "repostCount": 0,
+     "likeCount": 0,
+     "quoteCount": 0,
+     "indexedAt": "2026-12-16T09:53:50.742Z",
+     "labels": []
+    }
+   },
+   {
+    "post": {
+     "uri": "at://did:plc:qcd3dt2a7wsdwnwapio7y2xe/app.bsky.feed.post/3n4pkicgzjc2y",
+     "cid": "bafyreigiq5dht4dwtrvhpy4l3rgeiph2dtho24oderdiruh7hmrs2ojvom",
+     "author": {
+      "did": "did:plc:qcd3dt2a7wsdwnwapio7y2xe",
+      "handle": "agenciasinc.es",
+      "avatar": "https://cdn.bsky.app/img/avatar/plain/did:plc:qcd3dt2a7wsdwnwapio7y2xe/bafkreiahacx7yomqhnirhswhhxvnjte7iofict5gkuh3hishodafx65e5m",
+      "banner": "https://cdn.bsky.app/img/banner/plain/did:plc:qcd3dt2a7wsdwnwapio7y2xe/bafkreibho4kmp4rk4oarqjknwdw6ceqi47wwdoxgplmfn2lpyhi4sg2l5q",
+      "associated": {
+       "activitySubscription": {
+        "allowSubscriptions": "followers"
+       }
+      },
+      "labels": [],
+      "createdAt": "2024-11-14T08:59:57.672Z"
+     },
+     "record": {
+      "$type": "app.bsky.feed.post",
+      "createdAt": "2026-12-15T13:26:52.738Z",
+      "embed": {
+       "$type": "app.bsky.embed.external",
+       "external": {
+        "description": "El descubrimiento de un depredador que habitó la península hace más de ochenta millones de años aporta nuevas pistas sobre el origen de estas especies. Pese a su tamaño y su parentesco con las aves mo...",
+        "thumb": {
+         "$type": "blob",
+         "ref": {
+          "$link": "bafkreib4ehfopjfhoo3spwhpr5clusvwitgi2ztktjd2nie3dtahkc66de"
+         },
+         "mimeType": "image/jpeg",
+         "size": 339671
+        },
+        "title": "El hallazgo de un nuevo dinosaurio cuestiona la evolución lineal de las aves",
+        "uri": "https://www.agenciasinc.es/Noticias/el-hallazgo-de-un-nuevo-dinosaurio-cuestiona-la-evolucion-lineal-de-las-aves"
+       }
+      },
+      "langs": [
+       "es"
+      ],
+      "text": "🦖 El hallazgo de un nuevo dinosaurio cuestiona la evolución lineal de las aves\n\nEl descubrimiento de un depredador que habitó la península hace más de ochenta millones de años aporta nuevas pistas sobre el origen de estas especies"
+     },
+     "embed": {
+      "external": {
+       "uri": "https://www.agenciasinc.es/Noticias/el-hallazgo-de-un-nuevo-dinosaurio-cuestiona-la-evolucion-lineal-de-las-aves",
+       "title": "El hallazgo de un nuevo dinosaurio cuestiona la evolución lineal de las aves",
+       "description": "El descubrimiento de un depredador que habitó la península hace más de ochenta millones de años aporta nuevas pistas sobre el origen de estas especies. Pese a su tamaño y su parentesco con las aves mo...",
+       "thumb": "https://cdn.bsky.app/img/feed_thumbnail/plain/did:plc:qcd3dt2a7wsdwnwapio7y2xe/bafkreib4ehfopjfhoo3spwhpr5clusvwitgi2ztktjd2nie3dtahkc66de"
+      },
+      "$type": "app.bsky.embed.external#view"
+     },
+     "bookmarkCount": 1,
+     "replyCount": 1,
+     "repostCount": 1,
+     "likeCount": 2,
+     "quoteCount": 0,
+     "indexedAt": "2026-12-15T13:26:57.341Z",
+     "labels": []
+    }
+   }
+  ],
+  "cursor": "2026-12-15T13:26:52.738Z"
+ }
+}

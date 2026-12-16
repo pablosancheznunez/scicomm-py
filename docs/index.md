@@ -25,9 +25,15 @@ pip install git+https://github.com/pablosancheznunez/scicomm-py   # development 
 
 | Step | Guide |
 | --- | --- |
-| Collect posts from YouTube, Bluesky and research exports | [Collecting posts](collect.md) |
-| Find the research posts point to; measure style, certainty and claims | [Research, style and claims](research.md) |
+| A first study without keys | [Tutorial](tutorial.md) |
+| Collect posts from YouTube, Bluesky, Mastodon and research exports | [Collecting posts](collect.md) |
+| What the cited research is, whether it was retracted, how fast it travelled | [The research posts cite](cited.md) |
+| Whether posts report the research faithfully | [Fidelity](fidelity.md) |
+| Style, certainty, claims worth checking and published fact-checks | [Style, claims and fact-checks](research.md) |
+| Embeddings, topics, semantic search, claim support, extraction | [Language processing](nlp.md) |
+| SINC, ERC, MSCA, Horizon Europe, CSIC: their accounts and the research they fund | [Institutions and funders](institutions.md) |
 | Code with codebooks, by people and by models; reliability and model evaluation | [Codebooks, people and models](coding.md) |
+| Draft codebooks, review queues, cost and cache | [Models as assistants](assistants.md) |
 | Images of posts, video frames and transcripts | [Images and video](media.md) |
 | Engagement, change over time and comparisons | [Engagement and comparisons](analysis.md) |
 | Terms, privacy and what the measures mean | [Responsible use](responsible.md) |

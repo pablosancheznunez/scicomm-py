@@ -16,6 +16,16 @@ redes sociales y en la web, con personas y con modelos de lenguaje.
   (Ollama) o remotos (Claude, OpenAI).
 * **Evalúa** la fiabilidad entre codificadores (alfa de Krippendorff), el
   acuerdo de cada modelo con las personas y su estabilidad al repetir.
+* **Investiga** lo que se cita: OpenAlex y Crossref dicen qué artículo es,
+  quién lo financió (ERC, MSCA, AEI, con el proyecto de CORDIS), si se
+  retractó o corrigió y cuántos días tardó en llegar a las redes.
+* **Compara** cada post con el resumen del artículo que cita (fidelidad:
+  causalidad exagerada, de ratones a humanos, consejos que el estudio no da).
+* **Procesa el lenguaje**: embeddings multilingües (también locales con
+  Ollama), temas, búsqueda semántica, frases sin respaldo en el resumen y
+  extracción de científicos, instituciones y financiadores.
+* **Estudia instituciones**: SINC, el ERC, Horizon Europe, el CSIC, el ISCIII
+  y el SMC España, y la investigación que financian el ERC, las MSCA y la AEI.
 * **Protege** a las personas: seudónimos estables para cuentas y menciones.
 
 ```bash

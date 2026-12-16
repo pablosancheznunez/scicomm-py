@@ -21,14 +21,16 @@ and whether those papers were later corrected or retracted.
 
 | Step | Functions |
 | --- | --- |
-| **Collect** | `youtube_search()`, `youtube_videos()`, `youtube_comments()` (YouTube Data API); `bluesky_search()`, `bluesky_author()`, `bluesky_thread()`; `read_posts()` for exports of TikTok's Research API, Meta's Content Library (Instagram, Facebook), X, Reddit or any CSV/JSON (`PRESETS`); `combine()` |
+| **Collect** | `youtube_search()`, `youtube_videos()`, `youtube_comments()`; `bluesky_search()`, `bluesky_author()`, `bluesky_thread()`; `mastodon_hashtag()`, `mastodon_account()`, `mastodon_search()`; `read_posts()` for exports of TikTok, Meta, X, Reddit (`PRESETS`); `expand_links()` for short links; `combine()` |
 | **Protect** | `pseudonymise()`: stable pseudonyms for accounts and mentions, public institutions kept |
-| **Link to research** | `science_links()`: DOIs, arXiv, PubMed and PMC identifiers, links to journals, preprints, repositories, universities and science news |
-| **Text** | `text_features()`: readability, questions, numbers, emoji, hashtags, hedges and boosters (certainty), research and causal terms, in English and Spanish; `claims()`: sentences worth checking |
-| **Code** | `codebooks.generic_frames()` (Semetko & Valkenburg), `science_frames()` (Nisbet), `checkworthy()`, `communicator()`, `purpose()`, `sentiment()`, `visual_science()`; `code_texts()`, `code_images()` with Claude or local models; `coding_sheet()` for people; `evaluate()`, `reliability()`, `stability()` |
-| **Images and video** | `media_table()` (images of posts), `frames()` (sampled or scene-change frames of video files), `transcribe()` (local Whisper); `features()` and `code_images()` on them |
-| **Analyse** | `engagement()` (interactions, per view, per follower, percentile within platform), `over_time()`, `compare()` with Cliff's delta |
-| **Content analysis core** | `codebook()`, `coding_sheet()`, `label_studio()`, `read_codes()`; `claude_asker()` and `openai_asker()` (OpenAI, Ollama, vLLM, LM Studio); `reliability()` (Krippendorff's alpha with bootstrap interval), `compare_coders()`, `evaluate()`, `stability()`; `readability()`, `near_duplicates()`; `features()`, `vis()`, `duplicates()` for images |
+| **The research cited** | `science_links()`; `cited_research()` (OpenAlex: journal, field, open access, citations, funders and awards; Crossref: retractions and corrections; days from publication to post); `diffusion()` |
+| **Fidelity** | `code_fidelity()` with `codebooks.fidelity()`: post against the abstract it cites (Sumner et al., 2014) |
+| **Language** | `text_features()`, `claims()`, `fact_checks()`, `match_claims()`; embeddings (`st_encoder()`, `ollama_encoder()`, `tfidf_encoder()`), `topics()`, `semantic_search()`, `claim_support()`, `extract()` |
+| **Institutions** | `institution_posts()` (SINC, ERC, Horizon Europe, CSIC, ISCIII, SMC España), `funded_works()` and `funded_by()` (ERC, MSCA, AEI, with CORDIS projects), `codebooks.institutional()` |
+| **Code** | Codebooks for frames, science frames, check-worthy claims, communicators, purpose, sentiment, stance, fidelity, institutional posts and visual science; `code_texts()`, `code_images()`, `code_video()` with Claude or local models, in English or Spanish, with worked examples, a cache and `estimate()`; `coding_sheet()` for people |
+| **Evaluate** | `reliability()`, `evaluate()`, `stability()`, `compare_coders()`; `review_queue()`; `suggest_codebook()` for drafts |
+| **Images and video** | `media_table()`, `frames()`, `contact_sheet()`, `transcribe()`; `features()`, `vis()`, `duplicates()` |
+| **Analyse** | `engagement()`, `over_time()`, `compare()` with Cliff's delta |
 
 ## Installation
 
@@ -67,6 +69,13 @@ sc.evaluate(pd.concat([humans, local]), reference=["ana", "luis"])
 eng = sc.engagement(posts)
 sc.compare(eng.merge(links, on="unit_id"), "percentile", by="cites_research")
 ```
+
+## Tutorial
+
+`examples/tutorial.py` runs a first study with open interfaces only (no keys):
+science outlets on Bluesky and Mastodon, the research they cite, its funders
+and retractions, and how fast it travelled. See the
+[tutorial](https://pablosancheznunez.com/scicomm-py/tutorial/).
 
 ## Validation study
 

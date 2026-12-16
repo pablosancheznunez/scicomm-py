@@ -8,17 +8,49 @@
 
 ::: scicomm.sources
     options:
-      members: [youtube_search, youtube_videos, youtube_comments, bluesky_login, bluesky_search, bluesky_author, bluesky_thread, read_posts, PRESETS]
+      members: [youtube_search, youtube_videos, youtube_comments, bluesky_login, bluesky_search, bluesky_author, bluesky_thread, mastodon_hashtag, mastodon_account, mastodon_search, read_posts, PRESETS]
 
-## Research, style and claims
+## The research posts cite
 
 ::: scicomm.links
     options:
-      members: [science_links, extract_dois, scholarly_domain]
+      members: [science_links, extract_dois, expand_links, scholarly_domain]
+
+::: scicomm.research
+    options:
+      members: [cited_research, diffusion, papers, paper_updates]
+
+::: scicomm.fidelity
+    options:
+      members: [code_fidelity, fidelity_pairs]
+
+## Institutions and funders
+
+::: scicomm.institutions
+    options:
+      members: [INSTITUTIONS, institution_posts, funded_works, funded_by]
+
+## Style, claims and fact-checks
 
 ::: scicomm.text
     options:
       members: [text_features, claims, LEXICONS]
+
+::: scicomm.factcheck
+    options:
+      members: [fact_checks, match_claims]
+
+## Language processing
+
+::: scicomm.nlp
+    options:
+      members: [embed_texts, TextEmbeddings, topics, semantic_search, claim_support, extract, st_encoder, ollama_encoder, tfidf_encoder]
+
+## Models as assistants
+
+::: scicomm.assist
+    options:
+      members: [suggest_codebook, review_queue]
 
 ## Codebooks
 
@@ -28,13 +60,13 @@
 
 ::: scicomm._core.coding
     options:
-      members: [codebook, Codebook, coding_sheet, label_studio, read_codes, code_texts, code_images, code_clip, claude_asker, openai_asker, reliability, compare_coders, evaluate, stability, krippendorff_alpha]
+      members: [codebook, Codebook, coding_sheet, label_studio, read_codes, code_texts, code_images, code_clip, estimate, claude_asker, openai_asker, reliability, compare_coders, evaluate, stability, krippendorff_alpha]
 
 ## Images and video
 
 ::: scicomm.media
     options:
-      members: [media_table, frames, transcribe]
+      members: [media_table, frames, transcribe, contact_sheet, code_video]
 
 ::: scicomm._core.visual
     options:

@@ -11,6 +11,9 @@
 | `codebooks.purpose()` | inform, explain, persuade, entertain, promote, debate | |
 | `codebooks.sentiment()` | sentiment (ordinal) and emotion | |
 | `codebooks.visual_science()` | image content, scientist shown, text overlay, stereotype | |
+| `codebooks.fidelity()` | finding, causal, population, advice, certainty, limitations, overall | Sumner et al. (2014); Haber et al. (2018) |
+| `codebooks.institutional()` | purpose, researcher visible, funding mentioned, societal relevance, call to action | |
+| `codebooks.stance(target)` | stance towards any target, explicit or implied | |
 
 Or write your own with `sc.codebook()` from a dictionary, a CSV or a JSON file.
 
