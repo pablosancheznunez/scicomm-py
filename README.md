@@ -1,4 +1,4 @@
-# scicomm (Python)
+# scicomm
 
 [![CI](https://github.com/pablosancheznunez/scicomm-py/actions/workflows/ci.yml/badge.svg)](https://github.com/pablosancheznunez/scicomm-py/actions/workflows/ci.yml)
 [![PyPI](https://img.shields.io/pypi/v/scicomm)](https://pypi.org/project/scicomm/)
