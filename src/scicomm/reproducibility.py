@@ -41,6 +41,7 @@ import xml.etree.ElementTree as ET
 from collections.abc import Mapping, Sequence
 from typing import Any
 
+import numpy as np
 import pandas as pd
 
 from . import _net
@@ -57,8 +58,10 @@ __all__ = [
     "reproducibility_gap",
     "reproducibility_mentions",
     "reproducibility_profile",
+    "rules_as_codes",
     "study_practices",
     "transparency",
+    "validation_sample",
 ]
 
 
@@ -845,3 +848,106 @@ def gap_summary(gap: pd.DataFrame, posts: pd.DataFrame | None = None, by: str | 
     t["studies_did"] = did
     t["pct_reported"] = (t["reported"] / did.where(did > 0)).round(3)
     return t.reset_index()
+
+
+# Validating the rules against people ----------------------------------------------------------------
+
+_RULE_VARIABLES = {
+    "preregistration": "preregistration",
+    "open_data": "open_data",
+    "open_code": "open_code",
+    "open_access": "open_access",
+    "design": "study_design",
+    "sample": "sample_size",
+    "limitations": "limitations",
+    "uncertainty": "uncertainty",
+    "independent_voice": "independent_expert",
+    "funding_conflicts": "funding_conflicts",
+    "novelty_claim": "novelty_claim",
+    "source": "source_cited",
+}
+
+
+def _replication_code(r: Mapping[Any, Any]) -> str:
+    if r.get("replication_failed"):
+        return "not_replicated"
+    if r.get("replication_needed"):
+        return "needs_replication"
+    if r.get("replication"):
+        return "replicated"
+    if r.get("reproducibility_debate"):
+        return "debate"
+    return "not_mentioned"
+
+
+def rules_as_codes(mentions: pd.DataFrame, *, coder: str = "rules") -> pd.DataFrame:
+    """The rules' answers as codes of ``codebooks.reproducibility()``, to compare with people.
+
+    Returns the long table of :func:`scicomm.read_codes` (``unit_id``,
+    ``coder``, ``variable``, ``value``), so that the rules are one more coder:
+
+    >>> codes = pd.concat([sc.read_codes("coding/*.csv"), sc.rules_as_codes(m)])  # doctest: +SKIP
+    >>> sc.evaluate(codes, reference=["ana", "luis"])  # doctest: +SKIP
+
+    ``overall`` is ``low`` below a transparency of 0.3, ``high`` from 0.6.
+    """
+    rows: list[dict[str, str]] = []
+    for r in mentions.to_dict("records"):
+        uid = str(r["unit_id"])
+        values = {var: "yes" if r.get(col) else "no" for var, col in _RULE_VARIABLES.items()}
+        values["replication"] = _replication_code(r)
+        values["review_status"] = r.get("review_status") or "not_stated"
+        t = float(r.get("transparency") or 0)
+        values["overall"] = "low" if t < 0.3 else "medium" if t < 0.6 else "high"
+        rows.extend({"unit_id": uid, "coder": coder, "variable": k, "value": v} for k, v in values.items())
+    return pd.DataFrame(rows, columns=["unit_id", "coder", "variable", "value"])
+
+
+def validation_sample(
+    posts: pd.DataFrame,
+    mentions: pd.DataFrame | None = None,
+    *,
+    n: int = 200,
+    flagged_share: float = 0.5,
+    seed: int = 1,
+) -> pd.DataFrame:
+    """A sample for people to code, with more of the rare mentions than a random sample would give.
+
+    Mentions of replication or open science are rare (a few in a hundred
+    pieces): a random sample of 200 would hold too few to tell whether the
+    rules find them. Half the sample (``flagged_share``) is drawn from pieces
+    where some rule of replication, open science or review status fires,
+    spread evenly over those rules; the rest at random from the others.
+    ``sampling_weight`` (the inverse of each unit's chance of being drawn)
+    lets you estimate prevalences for the whole corpus from the people's codes.
+    """
+    m = mentions if mentions is not None else reproducibility_mentions(posts, evidence=False)
+    m = m.astype({"unit_id": str})
+    d = posts.astype({"unit_id": str}).drop_duplicates("unit_id")
+    rare = [
+        "replication", "replication_failed", "replication_needed", "reproducibility_debate", "preregistration",
+        "open_data", "open_code", "open_access", "preprint", "peer_reviewed", "retraction",
+    ]  # fmt: skip
+    flags = (
+        m.set_index("unit_id")[[c for c in rare if c in m]].reindex(d["unit_id"]).fillna(False).astype(bool)
+    )
+    flagged = flags.index[flags.any(axis=1)]
+    others = flags.index[~flags.any(axis=1)]
+    rng = np.random.default_rng(seed)
+    want = min(len(flagged), round(n * flagged_share))
+    chosen: list[str] = []
+    # round robin over the rules, so that each rare kind of mention is represented
+    pools = {c: [str(u) for u in rng.permutation(list(flags.index[flags[c]]))] for c in flags.columns}
+    while len(chosen) < want and any(pools.values()):
+        for c in list(pools):
+            while pools[c] and pools[c][0] in chosen:
+                pools[c].pop(0)
+            if pools[c] and len(chosen) < want:
+                chosen.append(pools[c].pop(0))
+    rest = [str(u) for u in rng.choice(list(others), size=min(len(others), n - len(chosen)), replace=False)]
+    weight = {u: len(flagged) / max(len(chosen), 1) for u in chosen}
+    weight.update({u: len(others) / max(len(rest), 1) for u in rest})
+    out = d.set_index("unit_id").loc[chosen + rest].reset_index()
+    out["stratum"] = ["flagged"] * len(chosen) + ["other"] * len(rest)
+    out["sampling_weight"] = out["unit_id"].map(weight).round(3)
+    return out

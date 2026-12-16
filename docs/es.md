@@ -28,6 +28,9 @@ redes sociales y en la web, con personas y con modelos de lenguaje.
   preprints, diseño, muestra, limitaciones e incertidumbre; qué hizo de verdad
   el estudio (texto completo en PubMed Central, replicaciones posteriores en
   OpenAlex); y la brecha entre ambos.
+* **Construye un corpus** día a día (`collect_news()`, con el programador de
+  tareas) y **valida las reglas** con codificación humana
+  (`validation_sample()`, `rules_as_codes()` y `evaluate()`).
 * **Compara** cada post con el resumen del artículo que cita (fidelidad:
   causalidad exagerada, de ratones a humanos, consejos que el estudio no da).
 * **Procesa el lenguaje**: embeddings multilingües (también locales con

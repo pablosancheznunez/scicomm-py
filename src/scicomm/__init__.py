@@ -41,7 +41,18 @@ from .fidelity import code_fidelity, fidelity_pairs
 from .institutions import INSTITUTIONS, funded_by, funded_works, institution_posts
 from .links import expand_links, extract_dois, scholarly_domain, science_links
 from .media import code_video, contact_sheet, frames, media_table, transcribe
-from .news import FEEDS, article_text, gdelt_news, google_news, news_feeds, outlets, read_articles, read_feed
+from .news import (
+    FEEDS,
+    article_text,
+    collect_news,
+    gdelt_news,
+    google_news,
+    load_news,
+    news_feeds,
+    outlets,
+    read_articles,
+    read_feed,
+)
 from .nlp import (
     TextEmbeddings,
     claim_support,
@@ -62,8 +73,10 @@ from .reproducibility import (
     reproducibility_gap,
     reproducibility_mentions,
     reproducibility_profile,
+    rules_as_codes,
     study_practices,
     transparency,
+    validation_sample,
 )
 from .research import cited_research, diffusion, paper_updates, papers
 from .schema import COLUMNS, combine, conform, pseudonymise
@@ -113,6 +126,7 @@ __all__ = [
     "codebook",
     "codebooks",
     "coding_sheet",
+    "collect_news",
     "combine",
     "compare",
     "compare_coders",
@@ -140,6 +154,7 @@ __all__ = [
     "institution_posts",
     "krippendorff_alpha",
     "label_studio",
+    "load_news",
     "mastodon_account",
     "mastodon_hashtag",
     "mastodon_search",
@@ -165,6 +180,7 @@ __all__ = [
     "reproducibility_mentions",
     "reproducibility_profile",
     "review_queue",
+    "rules_as_codes",
     "scholarly_domain",
     "science_links",
     "semantic_search",
@@ -177,6 +193,7 @@ __all__ = [
     "topics",
     "transcribe",
     "transparency",
+    "validation_sample",
     "vis",
     "youtube_comments",
     "youtube_search",

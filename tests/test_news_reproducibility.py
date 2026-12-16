@@ -331,3 +331,50 @@ def test_reproducibility_codebook():
     assert {"replication", "review_status", "open_data", "preregistration", "overall"} <= set(names)
     assert "needs_replication" in names["replication"].categories
     assert len(book.examples) == 2
+
+
+def test_collect_news_adds_only_new_articles(tmp_path):
+    feeds = {sc.FEEDS["sinc"]["url"]: RSS}
+    with http.use_transport(feeds):
+        first = sc.collect_news(tmp_path, "sinc", fetch_text=False)
+        again = sc.collect_news(tmp_path, "sinc", fetch_text=False)
+    assert len(first) == 2 and len(again) == 0
+    corpus = sc.load_news(tmp_path)
+    assert len(corpus) == 2 and set(corpus["author_handle"]) == {"sinc"}
+    log = pd.read_csv(tmp_path / "collect_log.csv")
+    assert log["found"].tolist() == [2, 2] and log["new"].tolist() == [2, 0]
+    later = RSS.replace("https://agencia.example/n/2", "https://agencia.example/n/3")
+    with http.use_transport({sc.FEEDS["sinc"]["url"]: later}):
+        third = sc.collect_news(tmp_path, "sinc", fetch_text=False)
+    assert third["url"].tolist() == ["https://agencia.example/n/3"] and len(sc.load_news(tmp_path)) == 3
+
+
+def test_rules_become_a_coder_to_evaluate_against_people():
+    m = sc.reproducibility_mentions(TEXTS)
+    rules = sc.rules_as_codes(m)
+    names = {v.name for v in sc.codebooks.reproducibility().variables}
+    assert set(rules["variable"]) == names
+    r = rules.set_index(["unit_id", "variable"])["value"]
+    assert r["a", "replication"] == "needs_replication" and r["d", "replication"] == "not_replicated"
+    assert r["a", "open_data"] == "yes" and r["b", "open_data"] == "no" and r["b", "novelty_claim"] == "yes"
+    assert (
+        r["a", "review_status"] == "preprint" and r["a", "overall"] == "high" and r["b", "overall"] == "low"
+    )
+    people = rules.assign(coder="ana")
+    people.loc[(people["unit_id"] == "b") & (people["variable"] == "novelty_claim"), "value"] = "no"
+    ev = sc.evaluate(pd.concat([people, rules]), reference="ana").set_index("variable")
+    assert ev.loc["open_data", "accuracy"] == 1.0 and ev.loc["novelty_claim", "accuracy"] == 0.8
+
+
+def test_validation_sample_oversamples_rare_mentions():
+    many = pd.concat([TEXTS] + [TEXTS.iloc[[1, 2]]] * 20, ignore_index=True)
+    many["unit_id"] = [f"u{i}" for i in range(len(many))]
+    s = sc.validation_sample(many, n=10, seed=3)
+    assert len(s) == 10 and s["unit_id"].is_unique
+    flagged = s[s["stratum"] == "flagged"]
+    assert len(flagged) == 3  # only three pieces mention replication, open science or review status
+    assert set(flagged["text"]) == {TEXTS.loc[0, "text"], TEXTS.loc[3, "text"], TEXTS.loc[4, "text"]}
+    assert (
+        flagged["sampling_weight"].eq(1.0).all()
+        and (s.loc[s["stratum"] == "other", "sampling_weight"] > 1).all()
+    )

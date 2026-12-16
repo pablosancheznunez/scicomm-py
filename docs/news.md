@@ -55,6 +55,26 @@ use the outlet's archive, a press database or GDELT for them.
 
 `sc.outlets(news)` counts articles per outlet, with its kind and country.
 
+## Building a corpus over months
+
+Feeds only show their latest items. `collect_news()` adds, at each run, the
+articles not yet in a folder, with their texts, and logs what each outlet gave:
+
+```python
+new = sc.collect_news("corpus", country="ES", gdelt=['"publicado en la revista"'])
+corpus = sc.load_news("corpus")
+```
+
+`examples/collect_news.py` runs it from a scheduler, once a day. On Windows:
+
+```powershell
+schtasks /Create /TN scicomm-news /SC DAILY /ST 08:00 /TR "python C:\path\collect_news.py C:\path\corpus"
+```
+
+and with cron: `0 8 * * * python /path/collect_news.py /path/corpus`.
+`collect_log.csv` shows, per run and outlet, the articles found and new: a
+feed that stops giving new articles has probably moved.
+
 !!! note "Terms of use"
     Keep full texts for analysis; share addresses, identifiers and measures
     rather than texts.

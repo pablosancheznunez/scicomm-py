@@ -38,6 +38,7 @@ from email.utils import parsedate_to_datetime
 from html import unescape
 from html.parser import HTMLParser
 from itertools import pairwise
+from pathlib import Path
 from typing import Any
 from urllib.parse import quote_plus, urlencode, urlparse
 
@@ -49,8 +50,10 @@ from .schema import combine, conform, to_json, utc_now
 __all__ = [
     "FEEDS",
     "article_text",
+    "collect_news",
     "gdelt_news",
     "google_news",
+    "load_news",
     "news_feeds",
     "outlets",
     "read_articles",
@@ -644,3 +647,66 @@ def outlets(articles: pd.DataFrame) -> pd.DataFrame:
         urlparse(FEEDS[str(h)]["url"]).netloc if str(h) in FEEDS else h for h in out["author_handle"]
     ]
     return out.sort_values("articles", ascending=False).reset_index(drop=True)
+
+
+def load_news(folder: str | Path) -> pd.DataFrame:
+    """Read the corpus that :func:`collect_news` builds in ``folder``, without repeated articles."""
+    files = sorted(Path(folder).glob("news-*.jsonl.gz"))
+    if not files:
+        return conform([])
+    d = pd.concat([pd.read_json(f, lines=True, dtype=False) for f in files], ignore_index=True)
+    return d.drop_duplicates("unit_id", keep="first").reset_index(drop=True)
+
+
+def collect_news(
+    folder: str | Path,
+    feeds: str | Iterable[str] | None = None,
+    *,
+    lang: str | None = None,
+    country: str | None = None,
+    kind: str | None = None,
+    gdelt: Iterable[str] = (),
+    gdelt_lang: str | None = None,
+    fetch_text: bool = True,
+) -> pd.DataFrame:
+    """Add today's articles to a corpus in ``folder``, to run every day for months.
+
+    Feeds only show their latest items, so a corpus is built by collecting
+    regularly: each run reads the feeds (selected as in :func:`news_feeds`)
+    and, if given, GDELT searches for the last day, keeps only the articles not
+    yet in the corpus, fetches their texts, and writes them to a new
+    ``news-<time>.jsonl.gz``; ``collect_log.csv`` records what each run found
+    per outlet. Read the corpus with :func:`load_news`.
+
+    Run it from a scheduler (cron, Windows Task Scheduler) with
+    ``examples/collect_news.py``. The files hold full texts: keep them private.
+
+    Returns
+    -------
+    pandas.DataFrame
+        The new articles of this run.
+
+    """
+    out = Path(folder)
+    out.mkdir(parents=True, exist_ok=True)
+    tables = [news_feeds(feeds, lang=lang, country=country, kind=kind)]
+    for q in gdelt:
+        try:
+            tables.append(gdelt_news(q, lang=gdelt_lang, timespan="1d"))
+        except http.SourceError as e:
+            warnings.warn(f"GDELT search {q!r} skipped: {e}", stacklevel=2)
+    found = combine(*tables)
+    seen = load_news(out)
+    known = set(seen["unit_id"]) | set(seen["url"].dropna())
+    new = found[~found["unit_id"].isin(known) & ~found["url"].isin(known)].reset_index(drop=True)
+    if fetch_text and len(new):
+        new = article_text(new)
+    stamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%S%fZ")
+    if len(new):
+        new.to_json(out / f"news-{stamp}.jsonl.gz", orient="records", lines=True, force_ascii=False)
+    log = found.groupby("author_handle").size().rename("found").to_frame()
+    log["new"] = new.groupby("author_handle").size().reindex(log.index).fillna(0).astype(int)
+    log = log.reset_index().assign(run=stamp)[["run", "author_handle", "found", "new"]]
+    logfile = out / "collect_log.csv"
+    log.to_csv(logfile, mode="a", header=not logfile.exists(), index=False, lineterminator="\n")
+    return new

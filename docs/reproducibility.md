@@ -42,6 +42,27 @@ The codebook draws on criteria for health news quality (Schwitzer, 2008;
 HealthNewsReview.org) and on exaggeration in press releases (Sumner et al.,
 2014); it has two worked examples.
 
+### Validating the rules
+
+Rules find words, not meanings. Before reporting how often news mention
+replication or open science, compare the rules with people:
+
+```python
+sample = sc.validation_sample(news, m, n=200)  # oversamples the rare mentions
+sc.coding_sheet(sample, sc.codebooks.reproducibility(), "coding/ana.csv", coder="ana")
+# ... two people code the sheets ...
+people = sc.read_codes(["coding/ana.csv", "coding/luis.csv"], book=sc.codebooks.reproducibility())
+sc.reliability(people)  # do people agree?
+sc.evaluate(pd.concat([people, sc.rules_as_codes(m)]), reference=["ana", "luis"])
+```
+
+`rules_as_codes()` turns the rules' answers into codes of the codebook, so
+the rules are one more coder for `evaluate()` (accuracy, kappa, F1 per
+variable). Mentions of replication or open science are rare, so a random
+sample would hold too few of them: `validation_sample()` draws half of it
+from pieces where those rules fire, and `sampling_weight` corrects
+prevalence estimates for that.
+
 ## 2. What the study did
 
 ```python

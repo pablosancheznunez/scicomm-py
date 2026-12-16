@@ -14,7 +14,7 @@
 
 ::: scicomm.news
     options:
-      members: [news_feeds, read_feed, gdelt_news, google_news, read_articles, article_text, outlets, FEEDS]
+      members: [news_feeds, read_feed, gdelt_news, google_news, read_articles, article_text, collect_news, load_news, outlets, FEEDS]
 
 ## The research posts cite
 
@@ -34,7 +34,7 @@
 
 ::: scicomm.reproducibility
     options:
-      members: [reproducibility_mentions, reproducibility_profile, transparency, study_practices, availability, replications, reproducibility_gap, gap_summary, MENTIONS, TRANSPARENCY_ITEMS]
+      members: [reproducibility_mentions, reproducibility_profile, transparency, study_practices, availability, replications, reproducibility_gap, gap_summary, validation_sample, rules_as_codes, MENTIONS, TRANSPARENCY_ITEMS]
 
 ## Institutions and funders
 

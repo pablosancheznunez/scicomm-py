@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.4.0 (2026-12-16)
+
+* **A news corpus over months**: `collect_news()` adds each run's new
+  articles, with their texts, to a folder and logs what each outlet gave;
+  `load_news()` reads it; `examples/collect_news.py` runs it daily from a
+  scheduler.
+* **Validating the reproducibility rules**: `validation_sample()` draws a
+  sample for people that oversamples rare mentions, with sampling weights;
+  `rules_as_codes()` turns the rules into codes of
+  `codebooks.reproducibility()`, so `evaluate()` compares them with people.
+
 ## 0.3.0 (2026-12-16)
 
 * **News**: newspapers, news agencies, broadcasters, science magazines and
