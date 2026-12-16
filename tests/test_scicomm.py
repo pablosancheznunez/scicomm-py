@@ -2,9 +2,9 @@ import json
 
 import pandas as pd
 import pytest
-from contentcoding import http
 
 import scicomm as sc
+from scicomm._core import http
 
 YT_SEARCH = {
     "items": [{"id": {"videoId": "v1"}, "snippet": {"title": "a"}}, {"id": {"videoId": "v2"}, "snippet": {}}],
@@ -249,7 +249,7 @@ def test_frames_from_video(tmp_path):
 
 
 def test_bluesky_search_refused_without_session():
-    from contentcoding.http import Response
+    from scicomm._core.http import Response
 
     with (
         http.use_transport({"https://public.api.bsky.app/xrpc/": Response("u", 403)}),

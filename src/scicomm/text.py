@@ -8,7 +8,7 @@ much certainty a text claims (Hyland, 1998). :func:`claims` finds sentences
 that look like factual claims about research worth checking (check-worthiness:
 a study or source cited, a number, a causal verb). Both are rules, transparent
 and the same every time; use them as features or to select units, and
-validate them against people (``contentcoding.evaluate``) before reporting
+validate them against people (``scicomm.evaluate``) before reporting
 them as measures.
 """
 
@@ -19,7 +19,8 @@ from collections.abc import Sequence
 from typing import Any
 
 import pandas as pd
-from contentcoding.texts import readability, sentences, words
+
+from ._core.texts import readability, sentences, words
 
 __all__ = ["LEXICONS", "claims", "text_features"]
 

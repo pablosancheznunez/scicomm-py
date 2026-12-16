@@ -9,3 +9,6 @@
   codebooks for frames, science frames, check-worthy claims, communicators,
   purpose, sentiment and visual science; `media_table()`, `frames()`,
   `transcribe()`; `engagement()`, `over_time()` and `compare()`.
+* Self-contained: the content analysis core (codebooks, coding by people and
+  models, reliability, model evaluation, image and text measures, polite HTTP
+  access) is included as `scicomm._core`.

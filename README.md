@@ -6,10 +6,9 @@
 finds the research they point to, describes their text, images and videos,
 and codes them with codebooks, by people and by models, with the reliability
 and the evaluation of models against people that a methods section needs.
-Coding, reliability and image measures come from
-[contentcoding](https://github.com/pablosancheznunez/contentcoding); the
-DOIs found join the posts to the publications of
-[metascience](https://github.com/pablosancheznunez/metascience).
+The DOIs it finds in posts can be joined to bibliographic data (OpenAlex,
+Crossref) to ask who talks about which papers, how soon after publication,
+and whether those papers were later corrected or retracted.
 
 | Step | Functions |
 | --- | --- |
@@ -20,13 +19,14 @@ DOIs found join the posts to the publications of
 | **Code** | `codebooks.generic_frames()` (Semetko & Valkenburg), `science_frames()` (Nisbet), `checkworthy()`, `communicator()`, `purpose()`, `sentiment()`, `visual_science()`; `code_texts()`, `code_images()` with Claude or local models; `coding_sheet()` for people; `evaluate()`, `reliability()`, `stability()` |
 | **Images and video** | `media_table()` (images of posts), `frames()` (sampled or scene-change frames of video files), `transcribe()` (local Whisper); `features()` and `code_images()` on them |
 | **Analyse** | `engagement()` (interactions, per view, per follower, percentile within platform), `over_time()`, `compare()` with Cliff's delta |
+| **Content analysis core** | `codebook()`, `coding_sheet()`, `label_studio()`, `read_codes()`; `claude_asker()` and `openai_asker()` (OpenAI, Ollama, vLLM, LM Studio); `reliability()` (Krippendorff's alpha with bootstrap interval), `compare_coders()`, `evaluate()`, `stability()`; `readability()`, `near_duplicates()`; `features()`, `vis()`, `duplicates()` for images |
 
 ## Installation
 
 ```bash
-pip install scicomm
-pip install "scicomm[models]"   # Claude
-pip install "scicomm[video]"    # frames and transcripts (OpenCV, faster-whisper)
+pip install git+https://github.com/pablosancheznunez/scicomm
+pip install "scicomm[models] @ git+https://github.com/pablosancheznunez/scicomm"   # Claude
+pip install "scicomm[video] @ git+https://github.com/pablosancheznunez/scicomm"    # frames and transcripts
 ```
 
 ## Example: how is mRNA research framed on YouTube and Bluesky?
@@ -38,6 +38,7 @@ import scicomm as sc
 sc.configure(contact="you@example.org")
 
 yt = sc.youtube_search("mRNA vaccine", published_after="2025-01-01", max_results=200)  # YOUTUBE_API_KEY
+sc.bluesky_login()  # BLUESKY_HANDLE and BLUESKY_APP_PASSWORD
 bs = sc.bluesky_search("mRNA", since="2025-01-01", max_results=500)
 posts = sc.combine(yt, bs)
 
@@ -74,4 +75,6 @@ sc.compare(eng.merge(links, on="unit_id"), "percentile", by="cites_research")
 
 ## Licence
 
-MIT.
+MIT. The image measures and perceptual hash are those of
+[archive-image](https://github.com/pablosancheznunez/archive-image) and give the
+same numbers.

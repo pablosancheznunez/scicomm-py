@@ -1,9 +1,9 @@
 from __future__ import annotations
 
 import pytest
-from contentcoding import http, images
 
 from scicomm import sources
+from scicomm._core import http, images
 
 
 @pytest.fixture(autouse=True)

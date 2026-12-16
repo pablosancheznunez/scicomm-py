@@ -1,7 +1,7 @@
 """Images and videos of posts, ready for visual analysis and model coding.
 
 :func:`media_table` turns the images of posts into an image table that
-contentcoding measures (``features``, ``vis``, ``duplicates``) and codes
+scicomm measures (``features``, ``vis``, ``duplicates``) and codes
 (``code_images``). :func:`frames` samples frames from video files, and
 :func:`transcribe` writes what is said in them, with a local Whisper model.
 scicomm does not download videos from platforms: work with files you are

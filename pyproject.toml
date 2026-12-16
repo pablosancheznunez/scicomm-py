@@ -31,11 +31,11 @@ dependencies = [
   "pandas>=1.5",
   "pillow>=10.0",
   "requests>=2.28",
-  "contentcoding>=0.1",
 ]
 
 [project.optional-dependencies]
-models = ["contentcoding[models]"]
+models = ["anthropic>=2.0"]
+embeddings = ["open_clip_torch>=2.20", "torch>=2.0"]
 video = ["opencv-python-headless>=4.8,<5", "faster-whisper>=1.0"]
 notebook = ["tqdm>=4.60"]
 dev = ["pytest>=7.4", "pytest-cov>=4.1", "ruff>=0.17,<0.18", "mypy>=1.8", "pandas-stubs", "types-requests"]

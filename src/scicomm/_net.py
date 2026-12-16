@@ -1,4 +1,4 @@
-"""Requests made by scicomm, identified as scicomm, through contentcoding's polite access."""
+"""Requests made by scicomm, identified as scicomm, through the polite access of scicomm._core.http."""
 
 from __future__ import annotations
 
@@ -6,8 +6,7 @@ from collections.abc import Mapping
 from typing import Any
 from urllib.parse import urlencode
 
-from contentcoding import http
-
+from ._core import http
 from ._version import __version__
 
 

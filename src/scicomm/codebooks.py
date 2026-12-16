@@ -1,16 +1,16 @@
 """Ready-made codebooks for science communication, for people and models alike.
 
-Each function returns a :class:`contentcoding.Codebook`: give it to
-``contentcoding.coding_sheet`` for people, or to ``contentcoding.code_texts``
+Each function returns a :class:`scicomm.Codebook`: give it to
+``scicomm.coding_sheet`` for people, or to ``scicomm.code_texts``
 and ``code_images`` for models, and compare both with
-``contentcoding.evaluate``. They are starting points drawn from the
+``scicomm.evaluate``. They are starting points drawn from the
 literature: adapt the definitions to your study, change ``version`` when you
 do, and report the version you used.
 """
 
 from __future__ import annotations
 
-from contentcoding import Codebook, codebook
+from ._core.coding import Codebook, codebook
 
 __all__ = [
     "checkworthy",

@@ -5,26 +5,32 @@ Reddit in one table; the research each post points to (DOIs, preprints,
 journals); text features, certainty and claims worth checking; ready-made
 codebooks (frames, claims, communicators, sentiment, visual science) for
 people and models; frames and transcripts of videos; engagement and
-comparisons. Coding, reliability and image measures come from contentcoding.
+comparisons. Coding, reliability, and the evaluation of models against people
+are built in (``scicomm._core``).
 """
 
-from contentcoding import (
+from . import codebooks
+from ._core.coding import (
     OLLAMA,
+    Codebook,
     claude_asker,
     code_images,
     code_texts,
+    codebook,
     coding_sheet,
-    configure,
+    compare_coders,
     evaluate,
-    features,
-    near_duplicates,
+    krippendorff_alpha,
+    label_studio,
     openai_asker,
     read_codes,
     reliability,
     stability,
 )
-
-from . import codebooks
+from ._core.dedup import duplicates
+from ._core.http import configure
+from ._core.texts import near_duplicates, readability
+from ._core.visual import features, vis
 from ._version import __version__
 from .analysis import cliffs_delta, compare, engagement, over_time
 from .links import extract_dois, scholarly_domain, science_links
@@ -48,6 +54,7 @@ __all__ = [
     "LEXICONS",
     "OLLAMA",
     "PRESETS",
+    "Codebook",
     "__version__",
     "bluesky_author",
     "bluesky_login",
@@ -58,17 +65,22 @@ __all__ = [
     "cliffs_delta",
     "code_images",
     "code_texts",
+    "codebook",
     "codebooks",
     "coding_sheet",
     "combine",
     "compare",
+    "compare_coders",
     "configure",
     "conform",
+    "duplicates",
     "engagement",
     "evaluate",
     "extract_dois",
     "features",
     "frames",
+    "krippendorff_alpha",
+    "label_studio",
     "media_table",
     "near_duplicates",
     "openai_asker",
@@ -76,12 +88,14 @@ __all__ = [
     "pseudonymise",
     "read_codes",
     "read_posts",
+    "readability",
     "reliability",
     "scholarly_domain",
     "science_links",
     "stability",
     "text_features",
     "transcribe",
+    "vis",
     "youtube_comments",
     "youtube_search",
     "youtube_videos",

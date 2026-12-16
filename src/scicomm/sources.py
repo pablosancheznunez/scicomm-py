@@ -26,9 +26,9 @@ from pathlib import Path
 from typing import Any
 
 import pandas as pd
-from contentcoding import http
 
 from . import _net
+from ._core import http
 from .schema import conform, to_json, utc_now
 
 __all__ = [
