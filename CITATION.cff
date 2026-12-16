@@ -3,6 +3,7 @@ message: "If you use scicomm, please cite it as below."
 type: software
 title: "scicomm: Science communication on social media and the web, studied with people and language models"
 version: 0.1.0
+date-released: 2026-12-16
 authors:
   - family-names: "Sánchez-Núñez"
     given-names: "Pablo"

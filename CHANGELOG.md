@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.1.0 (unreleased)
+## 0.1.0 (2026-12-16)
 
 * First version: one post table for every platform; YouTube Data API,
   Bluesky (search, author feeds, threads), and exports of TikTok's Research
