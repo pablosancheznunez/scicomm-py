@@ -20,15 +20,11 @@ def engagement(posts: pd.DataFrame) -> pd.DataFrame:
     differently, so compare percentiles across platforms, not raw numbers.
     """
     d = posts.copy()
-    parts = [
-        pd.to_numeric(d.get(c), errors="coerce") for c in ("likes", "shares", "replies", "quotes") if c in d
-    ]
+    parts = [pd.to_numeric(d[c], errors="coerce") for c in ("likes", "shares", "replies", "quotes") if c in d]
     inter = pd.concat(parts, axis=1).sum(axis=1, min_count=1) if parts else pd.Series(np.nan, index=d.index)
-    views = (
-        pd.to_numeric(d.get("views"), errors="coerce") if "views" in d else pd.Series(np.nan, index=d.index)
-    )
+    views = pd.to_numeric(d["views"], errors="coerce") if "views" in d else pd.Series(np.nan, index=d.index)
     fol = (
-        pd.to_numeric(d.get("author_followers"), errors="coerce")
+        pd.to_numeric(d["author_followers"], errors="coerce")
         if "author_followers" in d
         else pd.Series(np.nan, index=d.index)
     )
@@ -67,7 +63,7 @@ def over_time(
     return out
 
 
-def cliffs_delta(a: Sequence[float], b: Sequence[float]) -> float:
+def cliffs_delta(a: Sequence[float] | pd.Series, b: Sequence[float] | pd.Series) -> float:
     """Cliff's delta: P(a > b) - P(a < b), from -1 to 1; robust to skewed counts such as likes."""
     x = np.asarray(pd.Series(a).dropna(), dtype=float)
     y = np.asarray(pd.Series(b).dropna(), dtype=float)

@@ -69,13 +69,14 @@ def progress(items: Iterable[T], *, total: int | None = None, desc: str = "") ->
 
 
 def _decode(data: bytes) -> np.ndarray:
-    with Image.open(io.BytesIO(data)) as im:
-        im.load()
+    with Image.open(io.BytesIO(data)) as opened:
+        opened.load()
+        im: Image.Image = opened
         if im.mode in ("RGBA", "LA", "PA") or (im.mode == "P" and "transparency" in im.info):
             im = im.convert("RGBA").convert("RGB") if im.mode != "LA" else im.convert("L").convert("RGB")
         elif im.mode in ("I;16", "I;16B", "I;16L", "I"):
             arr16 = np.asarray(im, dtype=np.float64)
-            top = 65535.0 if arr16.max() > 255 else 255.0
+            top = 65535.0 if float(np.max(arr16)) > 255 else 255.0
             g = np.clip(arr16 / top, 0, 1)
             return np.repeat(g[:, :, None], 3, axis=2)
         elif im.mode != "RGB":

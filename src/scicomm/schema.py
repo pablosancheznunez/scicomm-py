@@ -145,7 +145,7 @@ def pseudonymise(
         )
 
     d["text"] = d["text"].map(mentions)
-    d["url"] = d["url"].where(is_kept, None)
+    d["url"] = d["url"].mask(~is_kept)
     if drop_record:
         d["source_record"] = None
     return d

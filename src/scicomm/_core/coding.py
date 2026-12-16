@@ -394,8 +394,17 @@ def read_codes(
         long["coder"] = long["coder"].replace("", name or "coder")
         frames.append(long)
     out = pd.concat(frames, ignore_index=True) if frames else pd.DataFrame(columns=CODE_COLUMNS)
-    out["value"] = out["value"].astype("object").where(out["value"].notna(), None)
-    out["value"] = out["value"].map(lambda v: None if v is None or str(v).strip() == "" else str(v).strip())
+    out["value"] = (
+        out["value"]
+        .astype("object")
+        .map(
+            lambda v: (
+                None
+                if v is None or (isinstance(v, float) and np.isnan(v)) or not str(v).strip()
+                else str(v).strip()
+            )
+        )
+    )
     out = out[out["value"].notna()].reset_index(drop=True)
     if book is not None:
         out = out[out["variable"].isin(book.names)].reset_index(drop=True)
@@ -988,7 +997,7 @@ def reliability(
             for _ in range(resamples):
                 pick = rng.choice(cols, size=len(cols), replace=True)
                 sample = wide[pick]
-                sample.columns = range(len(pick))
+                sample.columns = pd.RangeIndex(len(pick))
                 boots.append(krippendorff_alpha(sample, lev))
             boots = [b for b in boots if np.isfinite(b)]
             if boots:
@@ -1022,6 +1031,12 @@ def reliability(
     return pd.DataFrame(rows)
 
 
+def _majority(s: pd.Series) -> Any:
+    """Return the most frequent value, or None when there is a tie."""
+    m = s.mode()
+    return m.iloc[0] if len(m) == 1 else None
+
+
 def compare_coders(
     codes: pd.DataFrame, candidate: str, reference: str | Sequence[str], *, per_category: bool = False
 ) -> pd.DataFrame:
@@ -1048,12 +1063,7 @@ def compare_coders(
     refs = [reference] if isinstance(reference, str) else list(reference)
     d = codes.dropna(subset=["value"])
     ref = d[d["coder"].isin(refs)]
-    maj = (
-        ref.groupby(["variable", "unit_id"])["value"]
-        .agg(lambda s: s.mode().iloc[0] if len(s.mode()) == 1 else None)
-        .dropna()
-        .rename("reference")
-    )
+    maj = ref.groupby(["variable", "unit_id"])["value"].agg(_majority).dropna().rename("reference")
     cand = d[d["coder"] == candidate].groupby(["variable", "unit_id"])["value"].first().rename("candidate")
     both = pd.concat([maj, cand], axis=1, join="inner").reset_index()
     rows = []
