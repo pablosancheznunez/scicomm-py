@@ -15,10 +15,13 @@ from ._core.coding import Codebook, codebook
 __all__ = [
     "checkworthy",
     "communicator",
+    "fidelity",
     "generic_frames",
+    "institutional",
     "purpose",
     "science_frames",
     "sentiment",
+    "stance",
     "visual_science",
 ]
 
@@ -219,5 +222,184 @@ def visual_science() -> Codebook:
             },
         },
         title="Visual science communication",
+        version="1",
+    )
+
+
+def fidelity() -> Codebook:
+    """How faithfully a post reports the research it cites, judged against the work's abstract.
+
+    The variables follow the exaggerations found in press releases and news
+    by Sumner et al. (2014): advice not in the study, causal claims from
+    correlational designs, and inference to humans from animals or cells; the
+    strength of causal language follows Haber et al. (2018). Use it with
+    :func:`scicomm.code_fidelity`, which gives coders the post and the abstract
+    together. An abstract is a summary: when it does not settle a question,
+    coders answer ``unclear`` rather than guess.
+    """
+    return codebook(
+        {
+            "finding": {
+                "question": "Does the post report the study's main finding as the abstract states it?",
+                "categories": {
+                    "accurate": "The main finding is stated as in the abstract, perhaps more simply.",
+                    "distorted": "Changed in size, direction of emphasis, scope or meaning, without contradicting it.",
+                    "contradicted": "The post says something the abstract contradicts.",
+                    "not_stated": "The post does not state a finding (only links or announces the work).",
+                },
+            },
+            "causal": {
+                "question": "Compared with the abstract, how strongly does the post claim that one thing causes another?",
+                "categories": {
+                    "same": "As strong as the abstract (or neither claims causation).",
+                    "stronger": "Stronger: association reported as cause, 'may' as 'does'.",
+                    "weaker": "Weaker or more cautious than the abstract.",
+                    "unclear": "Cannot tell from the abstract.",
+                },
+            },
+            "population": {
+                "question": "Does the post extend results from animals, cells, simulations or a narrow sample to "
+                "people in general?",
+                "categories": {
+                    "yes": "Yes: e.g. a mouse study presented as true of humans.",
+                    "no": "No: the post keeps to the population studied.",
+                    "not_applicable": "The study is about people in general, or no population is involved.",
+                },
+            },
+            "advice": {
+                "question": "Does the post give health, behavioural or policy advice that the abstract does not give?",
+                "categories": {
+                    "yes": "Advice beyond the study.",
+                    "no": "No advice, or advice the study gives.",
+                },
+            },
+            "certainty": {
+                "question": "Is the post more or less certain about the findings than the abstract?",
+                "categories": {
+                    "same": "About as certain.",
+                    "more_certain": "More certain: hedges removed, 'proves', 'confirms', 'breakthrough'.",
+                    "less_certain": "Less certain or more critical than the abstract.",
+                },
+            },
+            "limitations": {
+                "question": "Does the post mention a limitation, uncertainty or caveat of the study?",
+                "categories": _YESNO,
+            },
+            "overall": {
+                "question": "Overall, how faithful is the post to the research it cites?",
+                "categories": {
+                    "faithful": "No distortion beyond simplification.",
+                    "minor_distortion": "Some exaggeration or loss of nuance that does not change the message.",
+                    "major_distortion": "The reader would come away with a wrong idea of what was found.",
+                },
+                "level": "ordinal",
+            },
+        },
+        title="Fidelity to the research cited",
+        version="1",
+        examples=[
+            {
+                "text": "Post: Coffee prevents dementia! New study proves it. Drink 3 cups a day.\n\n"
+                "Abstract: In a cohort of 12,000 adults, drinking three or more cups of coffee per day was "
+                "associated with a 15% lower incidence of dementia over 10 years (HR 0.85). Residual "
+                "confounding cannot be excluded.",
+                "codes": {
+                    "finding": "distorted",
+                    "causal": "stronger",
+                    "population": "no",
+                    "advice": "yes",
+                    "certainty": "more_certain",
+                    "limitations": "no",
+                    "overall": "major_distortion",
+                },
+                "why": "An association in an observational cohort is reported as proven prevention, with advice "
+                "the study does not give.",
+            },
+            {
+                "text": "Post: In mice, a gut bacterium reduced weight gain on a fatty diet. Early days: it has "
+                "not been tested in people.\n\nAbstract: Supplementation with A. muciniphila reduced "
+                "weight gain in mice fed a high-fat diet.",
+                "codes": {
+                    "finding": "accurate",
+                    "causal": "same",
+                    "population": "no",
+                    "advice": "no",
+                    "certainty": "same",
+                    "limitations": "yes",
+                    "overall": "faithful",
+                },
+                "why": "The post keeps to mice, states the finding as the abstract does and adds a caveat.",
+            },
+        ],
+    )
+
+
+def institutional() -> Codebook:
+    """What a post by a research institution, funder or science agency does, and whom it shows."""
+    return codebook(
+        {
+            "purpose": {
+                "question": "What is the main purpose of the post?",
+                "categories": {
+                    "research_result": "Reports a research finding or a publication.",
+                    "funding": "Announces grants awarded, funded projects or funding statistics.",
+                    "call": "Advertises a call, a job, a fellowship or an application deadline.",
+                    "event": "Announces or covers an event, a talk, a ceremony or a campaign.",
+                    "people": "Profiles researchers, celebrates a prize or a career.",
+                    "policy": "Explains or defends research policy, budgets or the institution's role.",
+                    "explainer": "Explains a scientific topic, without a new result.",
+                    "other": "Anything else (greetings, reposts without comment...).",
+                },
+            },
+            "researcher_visible": {
+                "question": "Is a named researcher shown, quoted or tagged?",
+                "categories": _YESNO,
+            },
+            "funding_mentioned": {
+                "question": "Does the post say who funded the research or project (a funder or programme)?",
+                "categories": _YESNO,
+            },
+            "societal_relevance": {
+                "question": "Does the post say why the research matters to society (health, climate, economy, "
+                "daily life)?",
+                "categories": _YESNO,
+            },
+            "call_to_action": {
+                "question": "Does the post ask the reader to do something (apply, read, watch, attend, share)?",
+                "categories": _YESNO,
+            },
+        },
+        title="Institutional science communication",
+        version="1",
+    )
+
+
+def stance(target: str) -> Codebook:
+    """The stance of a text towards a target (a technology, a policy, a claim), zero-shot.
+
+    Parameters
+    ----------
+    target
+        What the stance is about, e.g. ``"mRNA vaccines"``, ``"nuclear energy"``,
+        ``"the EU's research budget"``.
+
+    """
+    return codebook(
+        {
+            "stance": {
+                "question": f"What is the text's stance towards {target}?",
+                "categories": {
+                    "favour": f"Supports, defends or presents {target} positively.",
+                    "against": f"Opposes, criticises or presents {target} negatively.",
+                    "neutral": f"Mentions {target} without taking a side, or balances both.",
+                    "not_about": f"The text is not about {target}.",
+                },
+            },
+            "explicit": {
+                "question": "Is the stance stated explicitly (rather than implied by tone, selection or irony)?",
+                "categories": {"yes": "Explicit.", "no": "Implied.", "not_applicable": "No stance."},
+            },
+        },
+        title=f"Stance towards {target}",
         version="1",
     )

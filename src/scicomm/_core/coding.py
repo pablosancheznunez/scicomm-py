@@ -53,6 +53,7 @@ __all__ = [
     "codebook",
     "coding_sheet",
     "compare_coders",
+    "estimate",
     "evaluate",
     "krippendorff_alpha",
     "label_studio",
@@ -98,6 +99,18 @@ class Codebook:
     variables: list[Variable]
     title: str = "Codebook"
     version: str = "1"
+    examples: list[dict[str, Any]] = field(default_factory=list)
+    """Worked examples: ``{"text": ..., "codes": {variable: category}, "why": ...}``.
+
+    They are shown to models after the definitions (few-shot coding) and to
+    people in the codebook; codes must use the codebook's categories.
+    """
+
+    def __post_init__(self) -> None:
+        for i, ex in enumerate(self.examples):
+            for name, value in (ex.get("codes") or {}).items():
+                if str(value) not in self[name].categories:
+                    raise ValueError(f"example {i + 1}: {value!r} is not a category of {name}")
 
     def __getitem__(self, name: str) -> Variable:
         for v in self.variables:
@@ -137,6 +150,7 @@ class Codebook:
                 "title": self.title,
                 "version": self.version,
                 "variables": [v.__dict__ for v in self.variables],
+                "examples": self.examples,
             }
             path.write_text(json.dumps(data, indent=2, ensure_ascii=False) + "\n", "utf-8")
         else:
@@ -154,11 +168,24 @@ class Codebook:
                 d = v.definitions.get(c)
                 out.append(f"  - {c}" + (f": {d}" if d else ""))
             out.append("")
+        if self.examples:
+            out.append("Worked examples:")
+            for i, ex in enumerate(self.examples, start=1):
+                out.append(f"Example {i}:")
+                out.append("  " + str(ex.get("text", "")).replace("\n", "\n  "))
+                out.append("  Codes: " + ", ".join(f"{k} = {v}" for k, v in (ex.get("codes") or {}).items()))
+                if ex.get("why"):
+                    out.append(f"  Why: {ex['why']}")
+            out.append("")
         return "\n".join(out).strip()
 
 
 def codebook(
-    variables: Mapping[str, Any] | pd.DataFrame | str | Path, *, title: str = "Codebook", version: str = "1"
+    variables: Mapping[str, Any] | pd.DataFrame | str | Path,
+    *,
+    title: str = "Codebook",
+    version: str = "1",
+    examples: Sequence[Mapping[str, Any]] = (),
 ) -> Codebook:
     """Create a codebook from a dictionary, a table or a file (CSV or JSON).
 
@@ -173,8 +200,12 @@ def codebook(
         a CSV or JSON file.
     title, version
         Recorded with every code, so that results say which codebook they used.
+    examples
+        Worked examples, ``{"text": ..., "codes": {variable: category},
+        "why": ...}``, shown to models and people (see :attr:`Codebook.examples`).
 
     """
+    exs = [dict(e) for e in examples]
     if isinstance(variables, str | Path):
         path = Path(variables)
         if path.suffix.lower() == ".json":
@@ -183,6 +214,7 @@ def codebook(
                 [Variable(**v) for v in data["variables"]],
                 title=data.get("title", title),
                 version=str(data.get("version", version)),
+                examples=data.get("examples") or exs,
             )
         variables = pd.read_csv(path, dtype=str, keep_default_na=False)
     if isinstance(variables, pd.DataFrame):
@@ -208,7 +240,7 @@ def codebook(
                     str(inst) if inst not in (None, "") else None,
                 )
             )
-        return Codebook(out, title=title, version=version)
+        return Codebook(out, title=title, version=version, examples=exs)
     out = []
     for name, spec in variables.items():
         cats = spec["categories"]
@@ -223,7 +255,7 @@ def codebook(
                 spec.get("instructions"),
             )
         )
-    return Codebook(out, title=title, version=version)
+    return Codebook(out, title=title, version=version, examples=exs)
 
 
 # Human coding -----------------------------------------------------------------------------
@@ -661,6 +693,33 @@ _INSTRUCTIONS = {
 }
 
 
+_INSTRUCTIONS_ES = {
+    "image": (
+        "Estás codificando una imagen para un estudio de análisis de contenido. Fíjate solo en lo que "
+        "muestra la imagen y en el registro que se da abajo; no supongas nada más. Aplica las "
+        "definiciones del libro de códigos al pie de la letra. Responde cada variable con exactamente "
+        "una de sus categorías, escrita tal como aparece. La justificación (rationale) puede ir en "
+        "español.\n\n"
+    ),
+    "text": (
+        "Estás codificando un texto para un estudio de análisis de contenido. Lee solo el texto que se "
+        "da abajo; no supongas nada más. Aplica las definiciones del libro de códigos al pie de la "
+        "letra. Responde cada variable con exactamente una de sus categorías, escrita tal como "
+        "aparece. La justificación (rationale) puede ir en español.\n\n"
+    ),
+}
+
+
+def _instructions(kind: str, language: str, instructions: str | None) -> str:
+    if instructions is not None:
+        return instructions.rstrip() + "\n\n"
+    if language.lower().startswith("es"):
+        return _INSTRUCTIONS_ES[kind]
+    if not language.lower().startswith("en"):
+        raise ValueError("language must be 'en' or 'es'; give your own with instructions=")
+    return _INSTRUCTIONS[kind]
+
+
 def _prompt_id(text: str) -> str:
     import hashlib
 
@@ -673,15 +732,32 @@ def _run_coder(
     asker: Asker,
     name: str,
     runs: int,
+    cache: str | Path | None = None,
 ) -> pd.DataFrame:
+    import hashlib
     from datetime import datetime, timezone
 
     schema = _schema(book)
+    folder = Path(cache) if cache is not None else None
+    if folder is not None:
+        folder.mkdir(parents=True, exist_ok=True)
     rows = []
     for run in range(1, runs + 1):
         for uid, prompt, image in progress(units, total=len(units), desc=f"coding run {run}"):
+            stored: Path | None = None
+            if folder is not None:
+                h = hashlib.sha256(f"{name}\0{run}\0{prompt}\0{json.dumps(schema, sort_keys=True)}".encode())
+                if image is not None:
+                    h.update(image)
+                stored = folder / f"{h.hexdigest()[:32]}.json"
+            from_cache = stored is not None and stored.exists()
             try:
-                answer = dict(asker(prompt, schema, image))
+                if from_cache and stored is not None:
+                    answer = json.loads(stored.read_text("utf-8"))
+                else:
+                    answer = dict(asker(prompt, schema, image))
+                    if stored is not None and str(answer.get("_status", "ok")) == "ok":
+                        stored.write_text(json.dumps(answer, ensure_ascii=False), "utf-8")
                 status = str(answer.pop("_status", "ok"))
             except Exception as e:  # one failure must not stop a study; it is recorded
                 answer, status = {}, f"error: {type(e).__name__}: {e}"[:200]
@@ -705,6 +781,7 @@ def _run_coder(
                         "codebook": f"{book.title} v{book.version}",
                         "prompt_id": _prompt_id(prompt),
                         "coded_at": when,
+                        "cached": from_cache,
                     }
                 )
     return pd.DataFrame(rows)
@@ -728,6 +805,9 @@ def code_texts(
     coder: str | None = None,
     runs: int = 1,
     max_chars: int = 12000,
+    language: str = "en",
+    instructions: str | None = None,
+    cache: str | Path | None = None,
 ) -> pd.DataFrame:
     """Code texts with a language model, following a codebook.
 
@@ -757,26 +837,101 @@ def code_texts(
         stability (:func:`stability`).
     max_chars
         Texts are cut to this length.
+    language
+        Language of the instructions to the model, ``"en"`` or ``"es"``
+        (categories stay as the codebook names them).
+    instructions
+        Your own instructions, placed before the codebook, instead of the
+        built-in ones.
+    cache
+        A folder where answers are kept: coding the same unit again, with the
+        same prompt, coder and run, reads the answer instead of asking the
+        model (no cost, same result). Only ``ok`` answers are kept.
 
     Returns
     -------
     pandas.DataFrame
         The long table of codes with ``run``, ``rationale``, ``status``
         (``ok``, ``refused``, ``missing``, an invalid value or an error),
-        ``codebook``, ``prompt_id`` (hash of the exact prompt) and ``coded_at``.
+        ``codebook``, ``prompt_id`` (hash of the exact prompt), ``coded_at``
+        and ``cached`` (the answer came from ``cache``).
 
     """
     if "unit_id" not in table or text not in table:
         raise ValueError(f"code_texts() needs a table with unit_id and {text!r}.")
     asker, name = _resolve(ask, model, effort, coder)
-    base = _INSTRUCTIONS["text"] + book.prompt()
-    units = []
+    units = _text_units(table, book, text, context, max_chars, _instructions("text", language, instructions))
+    return _run_coder(units, book, asker, name, runs, cache)
+
+
+def _text_units(
+    table: pd.DataFrame, book: Codebook, text: str, context: Sequence[str], max_chars: int, head: str
+) -> list[tuple[str, str, bytes | None]]:
+    base = head + book.prompt()
+    units: list[tuple[str, str, bytes | None]] = []
     for r in table.to_dict("records"):
         facts = [f"{c}: {r[c]}" for c in context if c != text and isinstance(r.get(c), str) and r[c].strip()]
         body = str(r.get(text) or "")[:max_chars]
         prompt = base + ("\n\n" + "\n".join(facts) if facts else "") + "\n\nText:\n" + body
         units.append((str(r["unit_id"]), prompt, None))
-    return _run_coder(units, book, asker, name, runs)
+    return units
+
+
+def estimate(
+    table: pd.DataFrame,
+    book: Codebook,
+    *,
+    text: str = "text",
+    context: Sequence[str] = ("title",),
+    runs: int = 1,
+    max_chars: int = 12000,
+    language: str = "en",
+    instructions: str | None = None,
+    price_input: float | None = None,
+    price_output: float | None = None,
+    chars_per_token: float = 4.0,
+    image_tokens: int = 0,
+) -> dict[str, Any]:
+    """Estimate the size, and optionally the cost, of coding a table before doing it.
+
+    Builds the exact prompts :func:`code_texts` would send and counts them.
+    Tokens are approximated from characters (about four per token in English
+    and Spanish; check your provider's counter for precise numbers).
+
+    Parameters
+    ----------
+    table, book, text, context, runs, max_chars, language, instructions
+        As in :func:`code_texts`.
+    price_input, price_output
+        Prices per million input and output tokens, in your currency, from
+        your provider's price list. Without them no cost is given.
+    chars_per_token
+        Characters per token used for the approximation.
+    image_tokens
+        Tokens per image, to estimate :func:`code_images` (one image per unit).
+
+    Returns
+    -------
+    dict
+        ``units``, ``calls``, ``input_tokens``, ``output_tokens`` (about 40
+        per variable plus the rationale), ``largest_prompt_tokens`` and, with
+        prices, ``cost``.
+
+    """
+    units = _text_units(table, book, text, context, max_chars, _instructions("text", language, instructions))
+    sizes = [len(p) / chars_per_token + image_tokens for _, p, _ in units]
+    calls = len(units) * runs
+    out_tokens = (40 * len(book.variables) + 60) * calls
+    info: dict[str, Any] = {
+        "units": len(units),
+        "calls": calls,
+        "input_tokens": int(sum(sizes) * runs),
+        "output_tokens": int(out_tokens),
+        "largest_prompt_tokens": int(max(sizes)) if sizes else 0,
+    }
+    if price_input is not None and price_output is not None:
+        info["cost"] = round(info["input_tokens"] / 1e6 * price_input + out_tokens / 1e6 * price_output, 2)
+    return info
 
 
 def code_images(
@@ -791,18 +946,22 @@ def code_images(
     runs: int = 1,
     size: int = 1024,
     legal_basis: str | None = None,
+    language: str = "en",
+    instructions: str | None = None,
+    cache: str | Path | None = None,
 ) -> pd.DataFrame:
     """Code images with a vision-language model, following a codebook.
 
     Each image is sent, with the codebook and the record's ``context``
     columns, to the model. Parameters and result are those of
-    :func:`code_texts`; ``size`` is the longest side, in pixels, of the image
+    :func:`code_texts` (including ``language``, ``instructions`` and
+    ``cache``); ``size`` is the longest side, in pixels, of the image
     sent. Sending an image to a model provider is a disclosure to a third
     party: check that your legal basis and the source's terms allow it, or use
     a local model (:func:`openai_asker` with Ollama).
     """
     asker, name = _resolve(ask, model, effort, coder)
-    base = _INSTRUCTIONS["image"] + book.prompt()
+    base = _instructions("image", language, instructions) + book.prompt()
     records: dict[str, Any] = {}
     if isinstance(x, pd.DataFrame) and "unit_id" in x:
         records = {str(r["unit_id"]): r for r in x.to_dict("records")}
@@ -816,7 +975,7 @@ def code_images(
         except Exception:  # unreadable images are skipped, as in every analysis
             continue
         units.append((uid, prompt, image))
-    return _run_coder(units, book, asker, name, runs)
+    return _run_coder(units, book, asker, name, runs, cache)
 
 
 code_model = code_images

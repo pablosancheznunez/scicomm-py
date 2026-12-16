@@ -19,7 +19,7 @@ __all__ = ["COLUMNS", "combine", "conform", "pseudonymise"]
 
 COLUMNS: dict[str, str] = {
     "unit_id": "Identifier of the post, unique across platforms (platform:id).",
-    "platform": "youtube, bluesky, tiktok, instagram, facebook, x, reddit, web or other.",
+    "platform": "youtube, bluesky, mastodon, tiktok, instagram, facebook, x, reddit, web or other.",
     "post_id": "Identifier of the post on its platform.",
     "url": "Address of the post.",
     "author_id": "Identifier of the account on its platform.",

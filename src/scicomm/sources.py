@@ -5,6 +5,9 @@
   and comments.
 * **Bluesky**: the public AT Protocol interface. Author feeds and threads are
   open; search may need a session (``bluesky_login()`` with an app password).
+* **Mastodon**: any instance's public interface. Hashtag timelines and
+  account posts are open; full-text search needs an access token of an
+  account on that instance (``MASTODON_TOKEN``).
 * **Exports**: TikTok's Research API, Meta's Content Library (Instagram,
   Facebook), X, Reddit or any CSV or JSON, mapped onto the same columns
   with :func:`read_posts`. These platforms give research access by
@@ -22,6 +25,7 @@ import json
 import os
 import re
 from collections.abc import Iterable, Mapping, Sequence
+from html.parser import HTMLParser
 from pathlib import Path
 from typing import Any
 
@@ -37,6 +41,9 @@ __all__ = [
     "bluesky_login",
     "bluesky_search",
     "bluesky_thread",
+    "mastodon_account",
+    "mastodon_hashtag",
+    "mastodon_search",
     "read_posts",
     "youtube_comments",
     "youtube_search",
@@ -361,6 +368,202 @@ def _bsky_row(post: Mapping[str, Any], query: str | None, kind: str | None = Non
         "retrieved_at": utc_now(),
         "source_record": to_json(post),
     }
+
+
+# Mastodon -------------------------------------------------------------------------------
+
+
+class _Html(HTMLParser):
+    """Text and links of a Mastodon status, whose content is HTML; shortened links are written in full."""
+
+    def __init__(self) -> None:
+        super().__init__()
+        self.parts: list[str] = []
+        self.links: list[str] = []
+        self._in_link = False
+
+    def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
+        a = dict(attrs)
+        if tag == "br":
+            self.parts.append("\n")
+        elif tag == "p" and self.parts:
+            self.parts.append("\n\n")
+        elif tag == "a":
+            cls = a.get("class") or ""
+            href = a.get("href")
+            if href and "mention" not in cls and "hashtag" not in cls:
+                self.links.append(href)
+                self.parts.append(href)
+                self._in_link = True
+
+    def handle_endtag(self, tag: str) -> None:
+        if tag == "a":
+            self._in_link = False
+
+    def handle_data(self, data: str) -> None:
+        if not self._in_link:
+            self.parts.append(data)
+
+
+def _html_text(content: str | None) -> tuple[str | None, list[str]]:
+    if not content:
+        return None, []
+    h = _Html()
+    h.feed(content)
+    text = re.sub(r"[ \t]+\n", "\n", "".join(h.parts)).strip()
+    return text or None, list(dict.fromkeys(h.links))
+
+
+def _masto_row(status: Mapping[str, Any], instance: str, query: str | None) -> dict[str, Any]:
+    boost = status.get("reblog")
+    st = boost or status
+    acct = st.get("account") or {}
+    text, links = _html_text(st.get("content"))
+    if st.get("spoiler_text"):
+        text = f"{st['spoiler_text']}\n\n{text or ''}".strip()
+    card = st.get("card") or {}
+    if card.get("url"):
+        links.append(card["url"])
+    media = [m.get("url") or m.get("preview_url") for m in st.get("media_attachments") or []]
+    if card.get("image"):
+        media.append(card["image"])
+    tags = " ".join(t.get("name", "") for t in st.get("tags") or []) or hashtags(text)
+    parent = st.get("in_reply_to_id")
+    handle = acct.get("acct")
+    if handle and "@" not in handle:
+        handle = f"{handle}@{instance}"
+    return {
+        "platform": "mastodon",
+        "post_id": st.get("uri") or st.get("id"),
+        "url": st.get("url") or st.get("uri"),
+        "author_id": acct.get("url") or acct.get("id"),
+        "author_handle": handle,
+        "author_name": acct.get("display_name") or acct.get("username"),
+        "author_followers": acct.get("followers_count"),
+        "created_at": st.get("created_at"),
+        "text": text,
+        "lang": st.get("language"),
+        "kind": "repost" if boost else ("reply" if parent else ("quote" if st.get("quote") else "post")),
+        "parent_id": f"mastodon:{instance}/{parent}" if parent else None,
+        "likes": st.get("favourites_count"),
+        "shares": st.get("reblogs_count"),
+        "replies": st.get("replies_count"),
+        "quotes": st.get("quotes_count"),
+        "media_urls": " ".join(dict.fromkeys(u for u in media if u)) or None,
+        "links": " ".join(dict.fromkeys(links)) or None,
+        "hashtags": tags or None,
+        "query": query,
+        "retrieved_at": utc_now(),
+        "source_record": to_json(status),
+    }
+
+
+def _instance(instance: str) -> str:
+    return instance.replace("https://", "").replace("http://", "").strip("/")
+
+
+def _masto_pages(
+    instance: str,
+    path: str,
+    params: Mapping[str, Any],
+    query: str,
+    max_results: int,
+    since: str | None,
+    token: str | None = None,
+    key: str | None = None,
+) -> pd.DataFrame:
+    host = _instance(instance)
+    headers = {"Authorization": f"Bearer {token}"} if token else None
+    limit_from = pd.Timestamp(since, tz="UTC") if since else None
+    rows: list[dict[str, Any]] = []
+    max_id = None
+    while len(rows) < max_results:
+        p = {**params, "limit": min(40, max_results - len(rows)), "max_id": max_id}
+        data = _net.get_json(f"https://{host}{path}", p, headers=headers, delay=1.0)
+        items = data.get(key, []) if key else data
+        if not items:
+            break
+        stop = False
+        for st in items:
+            if limit_from is not None and pd.Timestamp(st.get("created_at")) < limit_from:
+                stop = True
+                break
+            rows.append(_masto_row(st, host, query))
+        max_id = items[-1].get("id")
+        if stop or key:  # search results come in one page per offset; keep it simple
+            break
+    return conform(rows[:max_results])
+
+
+def mastodon_hashtag(
+    tag: str, *, instance: str = "mastodon.social", max_results: int = 400, since: str | None = None
+) -> pd.DataFrame:
+    """Public posts with a hashtag, as an instance sees them (its own and federated posts), newest first.
+
+    Parameters
+    ----------
+    tag
+        Hashtag, with or without ``#``.
+    instance
+        The server asked (``mastodon.social``, ``fediscience.org``...). Each
+        instance only knows the posts that reached it, so results differ
+        between instances: record which one you used.
+    max_results
+        Most posts returned.
+    since
+        Oldest date wanted (ISO 8601); paging stops there.
+
+    """
+    t = tag.lstrip("#")
+    return _masto_pages(
+        instance, f"/api/v1/timelines/tag/{t}", {}, f"#{t}@{_instance(instance)}", max_results, since
+    )
+
+
+def mastodon_account(
+    acct: str,
+    *,
+    instance: str = "mastodon.social",
+    max_results: int = 400,
+    since: str | None = None,
+    include_boosts: bool = False,
+    include_replies: bool = True,
+) -> pd.DataFrame:
+    """Posts of a Mastodon account (``name`` or ``name@server``), newest first; open without a token."""
+    host = _instance(instance)
+    found = _net.get_json(f"https://{host}/api/v1/accounts/lookup", {"acct": acct}, delay=1.0)
+    params = {
+        "exclude_reblogs": "false" if include_boosts else "true",
+        "exclude_replies": "false" if include_replies else "true",
+    }
+    return _masto_pages(
+        host, f"/api/v1/accounts/{found['id']}/statuses", params, f"account:{acct}", max_results, since
+    )
+
+
+def mastodon_search(
+    query: str, *, instance: str = "mastodon.social", token: str | None = None, max_results: int = 40
+) -> pd.DataFrame:
+    """Full-text search of posts on a Mastodon instance; needs an access token of an account there.
+
+    Create the token in the instance's settings (Development, scope ``read``)
+    and keep it in ``MASTODON_TOKEN``. Instances index only posts that opted
+    in to search, so this is a small sample: prefer :func:`mastodon_hashtag`
+    for most studies.
+    """
+    tok = token or os.environ.get("MASTODON_TOKEN")
+    if not tok:
+        raise ValueError("Mastodon search needs an access token: token= or MASTODON_TOKEN.")
+    return _masto_pages(
+        instance,
+        "/api/v2/search",
+        {"q": query, "type": "statuses"},
+        query,
+        max_results,
+        None,
+        tok,
+        "statuses",
+    )
 
 
 def bluesky_search(
