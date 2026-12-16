@@ -90,7 +90,12 @@ def scholarly_domain(url: str) -> str | None:
 
 def _clean_doi(d: str) -> str:
     d = unquote(d)
-    d = re.sub(r"(?:&\w+=|[?#](?:utm_|ref=|via=|src=|rss)).*$", "", d)  # query of the page, not the DOI
+    d = re.sub(
+        r"(?:&\w+=|[?#]\w*=?|[?#](?:utm_|ref=|via=|src=|rss)).*$", "", d
+    )  # query of the page, not the DOI
+    d = re.sub(
+        r"^(10\.1093/[a-z]+/[a-z0-9.]+)/\d+$", r"\1", d, flags=re.IGNORECASE
+    )  # OUP adds an article number
     d = d.rstrip(".,;:)]}>'\"")
     d = re.sub(r"(/full|/abstract|/pdf|/epdf|\.pdf|/meta)$", "", d, flags=re.IGNORECASE)
     return d.lower()

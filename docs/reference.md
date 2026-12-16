@@ -10,6 +10,12 @@
     options:
       members: [youtube_search, youtube_videos, youtube_comments, bluesky_login, bluesky_search, bluesky_author, bluesky_thread, mastodon_hashtag, mastodon_account, mastodon_search, read_posts, PRESETS]
 
+## News
+
+::: scicomm.news
+    options:
+      members: [news_feeds, read_feed, gdelt_news, google_news, read_articles, article_text, outlets, FEEDS]
+
 ## The research posts cite
 
 ::: scicomm.links
@@ -23,6 +29,12 @@
 ::: scicomm.fidelity
     options:
       members: [code_fidelity, fidelity_pairs]
+
+## Reproducibility and open science
+
+::: scicomm.reproducibility
+    options:
+      members: [reproducibility_mentions, reproducibility_profile, transparency, study_practices, availability, replications, reproducibility_gap, gap_summary, MENTIONS, TRANSPARENCY_ITEMS]
 
 ## Institutions and funders
 

@@ -27,8 +27,10 @@ pip install git+https://github.com/pablosancheznunez/scicomm-py   # development 
 | --- | --- |
 | A first study without keys | [Tutorial](tutorial.md) |
 | Collect posts from YouTube, Bluesky, Mastodon and research exports | [Collecting posts](collect.md) |
+| Collect news from newspapers, agencies, magazines and press releases (RSS, GDELT, Google News) | [News](news.md) |
 | What the cited research is, whether it was retracted, how fast it travelled | [The research posts cite](cited.md) |
 | Whether posts report the research faithfully | [Fidelity](fidelity.md) |
+| What communication says about replication and open science, and what the studies did | [Reproducibility](reproducibility.md) |
 | Style, certainty, claims worth checking and published fact-checks | [Style, claims and fact-checks](research.md) |
 | Embeddings, topics, semantic search, claim support, extraction | [Language processing](nlp.md) |
 | SINC, ERC, MSCA, Horizon Europe, CSIC: their accounts and the research they fund | [Institutions and funders](institutions.md) |

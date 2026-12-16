@@ -740,6 +740,18 @@ PRESETS: dict[str, dict[str, Any]] = {
         },
         "epoch": "created_utc",
     },
+    "mediacloud": {
+        "platform": "news",
+        "columns": {
+            "id": "post_id",
+            "title": "title",
+            "url": "url",
+            "publish_date": "created_at",
+            "media_name": "author_handle",
+            "media_url": "author_id",
+            "language": "lang",
+        },
+    },
 }
 
 

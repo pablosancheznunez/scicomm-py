@@ -23,8 +23,10 @@ nav:
   - Tutorial: tutorial.md
   - Guide:
       - Collecting posts: collect.md
+      - News, agencies and press releases: news.md
       - The research posts cite: cited.md
       - Fidelity to the research: fidelity.md
+      - Reproducibility and open science: reproducibility.md
       - Style, claims and fact-checks: research.md
       - Language processing: nlp.md
       - Institutions and funders: institutions.md

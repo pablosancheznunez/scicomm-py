@@ -21,10 +21,12 @@ and whether those papers were later corrected or retracted.
 
 | Step | Functions |
 | --- | --- |
-| **Collect** | `youtube_search()`, `youtube_videos()`, `youtube_comments()`; `bluesky_search()`, `bluesky_author()`, `bluesky_thread()`; `mastodon_hashtag()`, `mastodon_account()`, `mastodon_search()`; `read_posts()` for exports of TikTok, Meta, X, Reddit (`PRESETS`); `expand_links()` for short links; `combine()` |
+| **Collect** | `youtube_search()`, `youtube_videos()`, `youtube_comments()`; `bluesky_search()`, `bluesky_author()`, `bluesky_thread()`; `mastodon_hashtag()`, `mastodon_account()`, `mastodon_search()`; `read_posts()` for exports of TikTok, Meta, X, Reddit, Media Cloud (`PRESETS`); `expand_links()` for short links; `combine()` |
+| **News** | `news_feeds()` (newspapers, agencies, magazines, press releases: `FEEDS`), `gdelt_news()`, `google_news()`, `read_articles()`, `article_text()`, `outlets()` |
 | **Protect** | `pseudonymise()`: stable pseudonyms for accounts and mentions, public institutions kept |
 | **The research cited** | `science_links()`; `cited_research()` (OpenAlex: journal, field, open access, citations, funders and awards; Crossref: retractions and corrections; days from publication to post); `diffusion()` |
 | **Fidelity** | `code_fidelity()` with `codebooks.fidelity()`: post against the abstract it cites (Sumner et al., 2014) |
+| **Reproducibility** | `reproducibility_mentions()` (replication, preregistration, open data and code, open access, preprints, design, sample, limitations, uncertainty...), `study_practices()` (what the study did: PubMed Central full text, OpenAlex), `replications()`, `reproducibility_gap()`, `codebooks.reproducibility()` |
 | **Language** | `text_features()`, `claims()`, `fact_checks()`, `match_claims()`; embeddings (`st_encoder()`, `ollama_encoder()`, `tfidf_encoder()`), `topics()`, `semantic_search()`, `claim_support()`, `extract()` |
 | **Institutions** | `institution_posts()` (SINC, ERC, Horizon Europe, CSIC, ISCIII, SMC España), `funded_works()` and `funded_by()` (ERC, MSCA, AEI, with CORDIS projects), `codebooks.institutional()` |
 | **Code** | Codebooks for frames, science frames, check-worthy claims, communicators, purpose, sentiment, stance, fidelity, institutional posts and visual science; `code_texts()`, `code_images()`, `code_video()` with Claude or local models, in English or Spanish, with worked examples, a cache and `estimate()`; `coding_sheet()` for people |

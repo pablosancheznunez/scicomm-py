@@ -41,10 +41,10 @@ OPENALEX = "https://api.openalex.org"
 CROSSREF = "https://api.crossref.org"
 
 PAPER_COLUMNS = [
-    "doi", "openalex_id", "pmid", "title", "abstract", "publication_date", "year", "type", "language",
-    "journal", "journal_type", "publisher", "field", "subfield", "topic", "n_authors", "countries",
-    "is_oa", "oa_status", "cited_by_count", "fwci", "is_retracted", "funders", "funder_ids", "awards",
-    "retrieved_at",
+    "doi", "openalex_id", "pmid", "pmcid", "title", "abstract", "publication_date", "year", "type",
+    "language", "journal", "journal_type", "publisher", "field", "subfield", "topic", "n_authors",
+    "countries", "is_oa", "oa_status", "cited_by_count", "fwci", "is_retracted", "funders", "funder_ids",
+    "awards", "retrieved_at",
 ]  # fmt: skip
 UPDATE_COLUMNS = ["doi", "update_type", "notice_doi", "update_date", "source"]
 
@@ -91,6 +91,11 @@ def _openalex(path: str, params: Mapping[str, Any]) -> Any:
     return _net.get_json(f"{OPENALEX}/{path}", p, delay=0.12, cache=True)
 
 
+def _pmcid(v: Any) -> str | None:
+    short = _short(v)
+    return "PMC" + short.removeprefix("PMC") if short else None
+
+
 def _paper_row(w: Mapping[str, Any], when: str) -> dict[str, Any]:
     loc = w.get("primary_location") or {}
     src = loc.get("source") or {}
@@ -103,6 +108,7 @@ def _paper_row(w: Mapping[str, Any], when: str) -> dict[str, Any]:
         "doi": _doi(w.get("doi")),
         "openalex_id": _short(w.get("id")),
         "pmid": _short(ids.get("pmid")),
+        "pmcid": _pmcid(ids.get("pmcid")),
         "title": w.get("display_name") or w.get("title"),
         "abstract": reconstruct_abstract(w.get("abstract_inverted_index")),
         "publication_date": w.get("publication_date"),

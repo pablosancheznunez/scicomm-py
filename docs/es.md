@@ -19,6 +19,15 @@ redes sociales y en la web, con personas y con modelos de lenguaje.
 * **Investiga** lo que se cita: OpenAlex y Crossref dicen qué artículo es,
   quién lo financió (ERC, MSCA, AEI, con el proyecto de CORDIS), si se
   retractó o corrigió y cuántos días tardó en llegar a las redes.
+* **Lee noticias**, no solo redes: periódicos, agencias (SINC, Europa Press),
+  revistas, notas de prensa y el SMC España por RSS; noticias de todo el
+  mundo con GDELT; titulares con Google News; y exportaciones de Media Cloud,
+  MyNews o Factiva.
+* **Mide la reproducibilidad en la comunicación**: si la noticia habla de
+  replicación, prerregistro, datos y código abiertos, acceso abierto,
+  preprints, diseño, muestra, limitaciones e incertidumbre; qué hizo de verdad
+  el estudio (texto completo en PubMed Central, replicaciones posteriores en
+  OpenAlex); y la brecha entre ambos.
 * **Compara** cada post con el resumen del artículo que cita (fidelidad:
   causalidad exagerada, de ratones a humanos, consejos que el estudio no da).
 * **Procesa el lenguaje**: embeddings multilingües (también locales con

@@ -1,5 +1,29 @@
 # Changelog
 
+## 0.3.0 (2026-12-16)
+
+* **News**: newspapers, news agencies, broadcasters, science magazines and
+  press releases, besides social media. `news_feeds()` and `read_feed()` read
+  RSS and Atom (`FEEDS`: SINC, Europa Press, SMC España, El País, El Mundo,
+  ABC, La Vanguardia, 20minutos, elDiario.es, The Guardian, BBC, The New York
+  Times, Le Monde, ScienceDaily and more); `gdelt_news()` searches news
+  worldwide; `google_news()` finds headlines and outlets; `read_articles()`
+  and the `mediacloud` preset read lists and exports; `article_text()` reads
+  bodies, links and schema.org data of pages; `outlets()`.
+* **Reproducibility and open science**: `reproducibility_mentions()` finds
+  what a piece says about replication, preregistration, open data and code,
+  open access, preprints and peer review, design, sample, limitations,
+  uncertainty, independent experts, funding, novelty and retractions, in
+  Spanish and English, with evidence; `transparency()` and
+  `reproducibility_profile()`; `codebooks.reproducibility()`.
+  `study_practices()` reads what each cited study did (open access, preprint,
+  design, sample, registration, data and code from PubMed Central full texts,
+  retraction, later replications with `replications()`), and
+  `reproducibility_gap()` and `gap_summary()` compare it with what the piece
+  says. `availability()` classifies data and code statements.
+* Works carry their PubMed Central id (`pmcid`). DOIs lose page queries and
+  OUP article numbers.
+
 ## 0.2.0 (2026-12-16)
 
 * **The research posts cite**: `cited_research()` looks DOIs, arXiv and

@@ -13,6 +13,7 @@
 | `codebooks.visual_science()` | image content, scientist shown, text overlay, stereotype | |
 | `codebooks.fidelity()` | finding, causal, population, advice, certainty, limitations, overall | Sumner et al. (2014); Haber et al. (2018) |
 | `codebooks.institutional()` | purpose, researcher visible, funding mentioned, societal relevance, call to action | |
+| `codebooks.reproducibility()` | replication, review status, preregistration, open data and code, open access, design, sample, limitations, uncertainty, independent voice, funding, novelty, source, overall | Schwitzer (2008); Sumner et al. (2014) |
 | `codebooks.stance(target)` | stance towards any target, explicit or implied | |
 
 Or write your own with `sc.codebook()` from a dictionary, a CSV or a JSON file.

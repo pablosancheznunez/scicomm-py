@@ -19,6 +19,7 @@ __all__ = [
     "generic_frames",
     "institutional",
     "purpose",
+    "reproducibility",
     "science_frames",
     "sentiment",
     "stance",
@@ -402,4 +403,162 @@ def stance(target: str) -> Codebook:
         },
         title=f"Stance towards {target}",
         version="1",
+    )
+
+
+def reproducibility() -> Codebook:
+    """What a news item, press release or post tells readers about reproducibility and open science.
+
+    Covers replication (reported, failed, needed, debated), the review status
+    (preprint or peer reviewed), open science practices (preregistration, open
+    data, open code, open access), and the information a reader needs to judge
+    how far to trust a result: design, sample, limitations, statistical
+    uncertainty, independent voices, funding and conflicts, novelty claims, and
+    the source. The items draw on criteria for health news quality (Schwitzer,
+    2008; HealthNewsReview.org) and on studies of exaggeration in press
+    releases and news (Sumner et al., 2014). Code what the piece says, not
+    what the study did: :func:`scicomm.reproducibility_gap` compares both.
+    """
+    present = {"yes": "The piece says it.", "no": "The piece does not say it."}
+    return codebook(
+        {
+            "replication": {
+                "question": "What does the piece say about whether the result has been, or needs to be, replicated "
+                "or reproduced by others?",
+                "categories": {
+                    "not_mentioned": "Nothing about replication, confirmation by others or reproducibility.",
+                    "replicated": "Says the result confirms or replicates earlier work, or has been confirmed by "
+                    "other teams.",
+                    "not_replicated": "Says the result, or earlier ones it builds on, failed to replicate or are "
+                    "contested by other studies.",
+                    "needs_replication": "Says the result must be confirmed or replicated (by others, in larger "
+                    "samples, in people).",
+                    "debate": "Discusses reproducibility in general: the replication crisis, open science, "
+                    "publication bias.",
+                },
+            },
+            "review_status": {
+                "question": "Does the piece say whether the study has been peer reviewed?",
+                "categories": {
+                    "peer_reviewed": "Says it was peer reviewed or published in a journal.",
+                    "preprint": "Says it is a preprint, or not yet peer reviewed.",
+                    "not_stated": "Says neither.",
+                },
+            },
+            "preregistration": {
+                "question": "Does the piece say the study, or trial, was registered or preregistered in advance?",
+                "categories": present,
+            },
+            "open_data": {
+                "question": "Does the piece say the study's data are openly available to others?",
+                "categories": present,
+            },
+            "open_code": {
+                "question": "Does the piece say the study's code, software or models are openly available?",
+                "categories": present,
+            },
+            "open_access": {
+                "question": "Does the piece say the article is free to read (open access), or link a free version?",
+                "categories": present,
+            },
+            "design": {
+                "question": "Does the piece say what kind of study it is (trial, observational, in mice, in "
+                "cells, simulation, survey, review)?",
+                "categories": present,
+            },
+            "sample": {
+                "question": "Does the piece say how many people, animals or cases were studied?",
+                "categories": present,
+            },
+            "limitations": {
+                "question": "Does the piece mention a limitation, uncertainty or caveat of the study?",
+                "categories": present,
+            },
+            "uncertainty": {
+                "question": "Does the piece give statistical uncertainty or the size of the effect (intervals, "
+                "margins, absolute risks, effect sizes), beyond 'significant'?",
+                "categories": present,
+            },
+            "independent_voice": {
+                "question": "Does the piece quote or cite an expert who was not involved in the study?",
+                "categories": present,
+            },
+            "funding_conflicts": {
+                "question": "Does the piece say who funded the study, or whether the authors have conflicts of "
+                "interest?",
+                "categories": present,
+            },
+            "novelty_claim": {
+                "question": "Does the piece present the result as a first, a breakthrough or definitive, without "
+                "noting that it needs confirmation?",
+                "categories": present,
+            },
+            "source": {
+                "question": "Could a reader find the study from the piece (link, DOI, or journal and title or "
+                "authors)?",
+                "categories": present,
+            },
+            "overall": {
+                "question": "Overall, how well could a reader judge from the piece how far the result can be "
+                "trusted and reproduced?",
+                "categories": {
+                    "low": "Little or nothing on design, uncertainty, review status, replication or openness.",
+                    "medium": "Some of it.",
+                    "high": "Enough to judge the strength and reproducibility of the evidence.",
+                },
+                "level": "ordinal",
+            },
+        },
+        title="Reproducibility and open science in science communication",
+        version="1",
+        examples=[
+            {
+                "text": "Un nuevo estudio demuestra que el chocolate negro mejora la memoria. Los investigadores, "
+                "por primera vez, han descubierto el mecanismo. El trabajo se publica en la revista Nutrients.",
+                "codes": {
+                    "replication": "not_mentioned",
+                    "review_status": "peer_reviewed",
+                    "preregistration": "no",
+                    "open_data": "no",
+                    "open_code": "no",
+                    "open_access": "no",
+                    "design": "no",
+                    "sample": "no",
+                    "limitations": "no",
+                    "uncertainty": "no",
+                    "independent_voice": "no",
+                    "funding_conflicts": "no",
+                    "novelty_claim": "yes",
+                    "source": "yes",
+                    "overall": "low",
+                },
+                "why": "Names the journal but says nothing about design, sample, uncertainty or the need for "
+                "confirmation, and presents the result as a first.",
+            },
+            {
+                "text": "The preregistered trial randomised 1,200 adults; the drug cut migraine days by 1.2 a month "
+                "(95% CI 0.8 to 1.6). Data and code are on OSF. 'It needs replicating in other populations,' "
+                "said Dr Lee, who was not involved. The preprint on medRxiv has not been peer reviewed. The "
+                "study was funded by the manufacturer.",
+                "codes": {
+                    "replication": "needs_replication",
+                    "review_status": "preprint",
+                    "preregistration": "yes",
+                    "open_data": "yes",
+                    "open_code": "yes",
+                    "open_access": "yes",
+                    "design": "yes",
+                    "sample": "yes",
+                    "limitations": "yes",
+                    "uncertainty": "yes",
+                    "independent_voice": "yes",
+                    "funding_conflicts": "yes",
+                    "novelty_claim": "no",
+                    "source": "yes",
+                    "overall": "high",
+                },
+                "why": "Design, sample, interval, openness, review status, funding and an independent call for "
+                "replication are all there; a medRxiv preprint is free to read.",
+            },
+        ],
     )
