@@ -18,6 +18,7 @@ import pandas as pd
 
 from . import codebooks
 from ._core.coding import DEFAULT_MODEL, Asker, Codebook, code_texts
+from .research import _work_id
 
 __all__ = ["code_fidelity", "fidelity_pairs"]
 
@@ -65,7 +66,7 @@ def fidelity_pairs(cited: pd.DataFrame, *, max_abstract: int = 4000, max_post: i
     if not need <= set(cited.columns):
         raise ValueError("fidelity_pairs() needs cited_research(posts) with abstracts=True.")
     d = cited.dropna(subset=["abstract"]).copy()
-    d["work"] = d["doi"].fillna(d.get("openalex_id"))
+    d["work"] = _work_id(d)
     d = d.drop_duplicates(["unit_id", "work"])
     rows: list[dict[str, Any]] = []
     for r in d.to_dict("records"):

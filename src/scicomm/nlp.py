@@ -36,6 +36,7 @@ import pandas as pd
 
 from ._core.coding import DEFAULT_MODEL, OLLAMA, Asker, claude_asker
 from ._core.texts import sentences, words
+from .research import _work_id
 
 __all__ = [
     "TextEmbeddings",
@@ -703,7 +704,7 @@ def claim_support(
         return pd.DataFrame(
             columns=["unit_id", "work", "sentence", "best_match", "similarity", "unsupported"]
         )
-    d["work"] = d["doi"].fillna(d.get("openalex_id")) if "doi" in d else d.get("openalex_id")
+    d["work"] = _work_id(d)
     d = d.drop_duplicates(["unit_id", "work"])
     url = re.compile(r"https?://\S+|[@#]\w+")
     pairs = []

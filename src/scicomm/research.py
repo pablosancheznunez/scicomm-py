@@ -377,3 +377,10 @@ def diffusion(cited: pd.DataFrame) -> pd.DataFrame:
             }
         )
     return pd.DataFrame(rows).sort_values("posts", ascending=False, kind="stable").reset_index(drop=True)
+
+
+def _work_id(d: pd.DataFrame) -> pd.Series:
+    """The DOI of each row's work, or its OpenAlex id when it has no DOI."""
+    doi = d["doi"] if "doi" in d else pd.Series(None, index=d.index, dtype=object)
+    oa = d["openalex_id"] if "openalex_id" in d else pd.Series(None, index=d.index, dtype=object)
+    return doi.astype(object).where(doi.notna(), oa.astype(object))
