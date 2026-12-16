@@ -272,12 +272,9 @@ def cited_research(
     """
     ids = links if links is not None else science_links(posts, long=True)
     ids = ids[ids["id_type"].isin(["doi", "arxiv", "pmid"])].copy()
-    ids["doi"] = np.where(
-        ids["id_type"] == "doi",
-        ids["id"],
-        np.where(ids["id_type"] == "arxiv", ids["id"].map(_arxiv_doi), None),
-    )
-    ids["pmid"] = np.where(ids["id_type"] == "pmid", ids["id"], None)
+    pairs = list(zip(ids["id_type"], ids["id"], strict=True))
+    ids["doi"] = [i if t == "doi" else _arxiv_doi(i) if t == "arxiv" else None for t, i in pairs]
+    ids["pmid"] = [i if t == "pmid" else None for t, i in pairs]
     works = papers(ids["doi"].dropna(), pmids=ids["pmid"].dropna())
     if not abstracts:
         works = works.drop(columns="abstract")
