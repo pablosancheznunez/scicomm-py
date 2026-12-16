@@ -1,0 +1,77 @@
+# scicomm
+
+**Science communication on social media and the web, studied with people and language models.**
+
+`scicomm` gathers posts about science from several platforms into one table,
+finds the research they point to, describes their text, images and videos,
+and codes them with codebooks, by people and by models, with the reliability
+and the evaluation of models against people that a methods section needs.
+Coding, reliability and image measures come from
+[contentcoding](https://github.com/pablosancheznunez/contentcoding); the
+DOIs found join the posts to the publications of
+[metascience](https://github.com/pablosancheznunez/metascience).
+
+| Step | Functions |
+| --- | --- |
+| **Collect** | `youtube_search()`, `youtube_videos()`, `youtube_comments()` (YouTube Data API); `bluesky_search()`, `bluesky_author()`, `bluesky_thread()`; `read_posts()` for exports of TikTok's Research API, Meta's Content Library (Instagram, Facebook), X, Reddit or any CSV/JSON (`PRESETS`); `combine()` |
+| **Protect** | `pseudonymise()`: stable pseudonyms for accounts and mentions, public institutions kept |
+| **Link to research** | `science_links()`: DOIs, arXiv, PubMed and PMC identifiers, links to journals, preprints, repositories, universities and science news |
+| **Text** | `text_features()`: readability, questions, numbers, emoji, hashtags, hedges and boosters (certainty), research and causal terms, in English and Spanish; `claims()`: sentences worth checking |
+| **Code** | `codebooks.generic_frames()` (Semetko & Valkenburg), `science_frames()` (Nisbet), `checkworthy()`, `communicator()`, `purpose()`, `sentiment()`, `visual_science()`; `code_texts()`, `code_images()` with Claude or local models; `coding_sheet()` for people; `evaluate()`, `reliability()`, `stability()` |
+| **Images and video** | `media_table()` (images of posts), `frames()` (sampled or scene-change frames of video files), `transcribe()` (local Whisper); `features()` and `code_images()` on them |
+| **Analyse** | `engagement()` (interactions, per view, per follower, percentile within platform), `over_time()`, `compare()` with Cliff's delta |
+
+## Installation
+
+```bash
+pip install scicomm
+pip install "scicomm[models]"   # Claude
+pip install "scicomm[video]"    # frames and transcripts (OpenCV, faster-whisper)
+```
+
+## Example: how is mRNA research framed on YouTube and Bluesky?
+
+```python
+import pandas as pd
+import scicomm as sc
+
+sc.configure(contact="you@example.org")
+
+yt = sc.youtube_search("mRNA vaccine", published_after="2025-01-01", max_results=200)  # YOUTUBE_API_KEY
+bs = sc.bluesky_search("mRNA", since="2025-01-01", max_results=500)
+posts = sc.combine(yt, bs)
+
+links = sc.science_links(posts)  # which posts cite research, and which papers
+style = sc.text_features(posts)  # certainty, readability, numbers...
+to_check = sc.claims(posts)  # sentences worth checking
+
+book = sc.codebooks.science_frames()
+sc.coding_sheet(posts.sample(200, random_state=1), book, "sheet_ana.csv", coder="ana")
+humans = sc.read_codes(["sheet_ana.csv", "sheet_luis.csv"], book=book)
+local = sc.code_texts(
+    posts, book, coder="qwen", runs=3, ask=sc.openai_asker("qwen2.5:14b", base_url=sc.OLLAMA)
+)
+sc.evaluate(pd.concat([humans, local]), reference=["ana", "luis"])
+
+eng = sc.engagement(posts)
+sc.compare(eng.merge(links, on="unit_id"), "percentile", by="cites_research")
+```
+
+## Responsible use
+
+* **Terms and access.** TikTok's Research API and Meta's Content Library
+  require an approved application and forbid sharing raw data; YouTube's API
+  terms limit storage. scicomm reads what you are allowed to collect and does
+  not download videos.
+* **People.** Most accounts belong to private individuals. Pseudonymise
+  before sharing (`pseudonymise()`), report aggregates, and do not quote posts
+  that could identify their authors without a reason your ethics review accepts.
+* **Rules and models are measurements.** Lexicons, claim detection and model
+  codes must be validated against people (`evaluate()`) and reported with the
+  codebook version, the model and its settings.
+* **Samples, not censuses.** Platform search depends on ranking and changes
+  over time; record queries and retrieval times (they are in every row).
+
+## Licence
+
+MIT.

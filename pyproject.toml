@@ -1,0 +1,76 @@
+[build-system]
+requires = ["hatchling>=1.24"]
+build-backend = "hatchling.build"
+
+[project]
+name = "scicomm"
+dynamic = ["version"]
+description = "Science communication on social media and the web: posts from YouTube, Bluesky and research exports, links to research, claims, frames, video, and coding by people and language models."
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
+requires-python = ">=3.10"
+authors = [{ name = "Pablo Sánchez-Núñez", email = "psancheznunez@outlook.com" }]
+keywords = [
+  "science communication", "social media", "YouTube", "Bluesky", "TikTok", "framing",
+  "misinformation", "content analysis", "LLM evaluation", "altmetrics",
+]
+classifiers = [
+  "Development Status :: 3 - Alpha",
+  "Intended Audience :: Science/Research",
+  "Operating System :: OS Independent",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3 :: Only",
+  "Topic :: Scientific/Engineering :: Information Analysis",
+  "Topic :: Scientific/Engineering :: Image Processing",
+  "Topic :: Sociology",
+  "Typing :: Typed",
+]
+dependencies = [
+  "numpy>=1.23",
+  "pandas>=1.5",
+  "pillow>=10.0",
+  "requests>=2.28",
+  "contentcoding>=0.1",
+]
+
+[project.optional-dependencies]
+models = ["contentcoding[models]"]
+video = ["opencv-python-headless>=4.8,<5", "faster-whisper>=1.0"]
+notebook = ["tqdm>=4.60"]
+dev = ["pytest>=7.4", "pytest-cov>=4.1", "ruff>=0.17,<0.18", "mypy>=1.8", "pandas-stubs", "types-requests"]
+
+[project.urls]
+Homepage = "https://github.com/pablosancheznunez/scicomm"
+Source = "https://github.com/pablosancheznunez/scicomm"
+Issues = "https://github.com/pablosancheznunez/scicomm/issues"
+
+[tool.hatch.version]
+path = "src/scicomm/_version.py"
+
+[tool.hatch.build.targets.sdist]
+include = ["src", "tests", "README.md", "LICENSE", "CHANGELOG.md"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-ra --strict-markers"
+markers = ["network: tests that reach real services (deselected by default in CI)"]
+
+[tool.ruff]
+line-length = 110
+target-version = "py310"
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "SIM", "RUF", "N", "D"]
+ignore = ["D105", "D107", "D203", "D213", "D401", "RUF001", "RUF002", "RUF003"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/*" = ["D", "E501"]
+"src/scicomm/codebooks.py" = ["E501"]  # definitions read as prose
+"src/scicomm/links.py" = ["E501"]  # domain tables
+"src/scicomm/text.py" = ["E501"]  # lexicons
+
+[tool.mypy]
+python_version = "3.10"
+disallow_untyped_defs = true
+ignore_missing_imports = true
