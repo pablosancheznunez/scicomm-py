@@ -8,6 +8,9 @@ identifiers:
   - type: doi
     value: 10.5281/zenodo.25276703
     description: All versions
+  - type: doi
+    value: 10.5281/zenodo.25286269
+    description: Version 0.3.0
 date-released: 2026-12-16
 authors:
   - family-names: "Sánchez-Núñez"
