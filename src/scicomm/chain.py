@@ -99,8 +99,10 @@ def release_coverage(
         return pd.DataFrame(columns=cols)
     t_rel = pd.to_datetime(rel["created_at"], utc=True, errors="coerce")
     t_pcs = pd.to_datetime(pcs["created_at"], utc=True, errors="coerce")
-    lag = (t_pcs.to_numpy()[None, :] - t_rel.to_numpy()[:, None]) / np.timedelta64(1, "h")
-    lag = np.asarray(lag, dtype=float)
+    epoch = pd.Timestamp("1970-01-01", tz="UTC")
+    h_rel = ((t_rel - epoch).dt.total_seconds() / 3600).to_numpy(dtype=float, na_value=np.nan)
+    h_pcs = ((t_pcs - epoch).dt.total_seconds() / 3600).to_numpy(dtype=float, na_value=np.nan)
+    lag = h_pcs[None, :] - h_rel[:, None]
     in_window = (lag >= -24) & (lag <= window_days * 24)
     in_window |= np.isnan(lag)  # undated pieces are kept, linked only by DOI below
     sim = np.zeros(lag.shape)
