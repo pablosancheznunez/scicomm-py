@@ -41,9 +41,9 @@ notebook = ["tqdm>=4.60"]
 dev = ["pytest>=7.4", "pytest-cov>=4.1", "ruff>=0.17,<0.18", "mypy>=1.8", "pandas-stubs", "types-requests"]
 
 [project.urls]
-Homepage = "https://github.com/pablosancheznunez/scicomm"
-Source = "https://github.com/pablosancheznunez/scicomm"
-Issues = "https://github.com/pablosancheznunez/scicomm/issues"
+Homepage = "https://github.com/pablosancheznunez/scicomm-py"
+Source = "https://github.com/pablosancheznunez/scicomm-py"
+Issues = "https://github.com/pablosancheznunez/scicomm-py/issues"
 
 [tool.hatch.version]
 path = "src/scicomm/_version.py"

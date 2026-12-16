@@ -13,7 +13,7 @@ from ._version import __version__
 def user_agent() -> str:
     """Return the user agent of scicomm's requests, with the contact set by ``configure``."""
     who = http._settings.contact
-    base = f"scicomm/{__version__} (https://github.com/pablosancheznunez/scicomm"
+    base = f"scicomm/{__version__} (https://github.com/pablosancheznunez/scicomm-py"
     return base + (f"; {who})" if who else ")")
 
 

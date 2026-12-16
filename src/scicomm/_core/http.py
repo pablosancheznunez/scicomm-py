@@ -136,7 +136,7 @@ def configure(
 def user_agent(contact: str | None = None) -> str:
     """Return the user agent sent with every request."""
     who = contact if contact is not None else _settings.contact
-    base = f"{_settings.agent} (https://github.com/pablosancheznunez/{_settings.agent.split('/')[0]}"
+    base = f"{_settings.agent} (https://github.com/pablosancheznunez/scicomm-py"
     return base + (f"; {who})" if who else ")")
 
 

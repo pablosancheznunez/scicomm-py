@@ -1,6 +1,12 @@
-# scicomm
+# scicomm (Python)
+
+[![CI](https://github.com/pablosancheznunez/scicomm-py/actions/workflows/ci.yml/badge.svg)](https://github.com/pablosancheznunez/scicomm-py/actions/workflows/ci.yml)
 
 **Science communication on social media and the web, studied with people and language models.**
+
+This is the Python package `scicomm` (imported as `import scicomm`). It is not the R package of the same
+name at [pablosancheznunez/scicomm](https://github.com/pablosancheznunez/scicomm), which assesses the
+fidelity and audience fit of versions of a finding; the two are independent.
 
 `scicomm` gathers posts about science from several platforms into one table,
 finds the research they point to, describes their text, images and videos,
@@ -24,9 +30,9 @@ and whether those papers were later corrected or retracted.
 ## Installation
 
 ```bash
-pip install git+https://github.com/pablosancheznunez/scicomm
-pip install "scicomm[models] @ git+https://github.com/pablosancheznunez/scicomm"   # Claude
-pip install "scicomm[video] @ git+https://github.com/pablosancheznunez/scicomm"    # frames and transcripts
+pip install git+https://github.com/pablosancheznunez/scicomm-py
+pip install "scicomm[models] @ git+https://github.com/pablosancheznunez/scicomm-py"   # Claude
+pip install "scicomm[video] @ git+https://github.com/pablosancheznunez/scicomm-py"    # frames and transcripts
 ```
 
 ## Example: how is mRNA research framed on YouTube and Bluesky?
