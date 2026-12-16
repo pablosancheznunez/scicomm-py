@@ -26,6 +26,9 @@ nav:
       - News, agencies and press releases: news.md
       - From study to press release to news: chain.md
       - Who speaks: voices.md
+      - Exaggeration and health news quality: claims.md
+      - Retractions and citations: impact.md
+      - Gender, institutions, regions and countries: equity.md
       - Podcasts, Telegram and Wikipedia: channels.md
       - The research posts cite: cited.md
       - Fidelity to the research: fidelity.md
@@ -39,6 +42,7 @@ nav:
       - Engagement and comparisons: analysis.md
       - Responsible use: responsible.md
   - Report and manifest: report.md
+  - Observatory, open dataset and validation: observatory.md
   - Validation study: validation.md
   - Español: es.md
   - Reference: reference.md

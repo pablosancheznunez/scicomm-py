@@ -11,6 +11,17 @@ text = sc.transcribe(saved.loc[0, "audio_file"], language="es")  # local Whisper
 Episodes enter the post table (`platform` `podcast`) with date, duration and
 audio file; transcribe them locally and analyse them like any text.
 
+## Images of the news
+
+```python
+im = sc.article_images(news)  # lead image and figures, captions, credits
+im["source_kind"].value_counts()  # stock_or_agency, research, unknown
+codes = sc.code_news_images(im)  # CLIP, zero-shot (pip install "scicomm[embeddings]")
+```
+
+Which pictures illustrate science (scientists, labs, patients, microscopy,
+space, stock symbols such as glowing brains) and where they come from.
+
 ## Telegram
 
 ```python

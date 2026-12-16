@@ -4,8 +4,11 @@
 [![PyPI](https://img.shields.io/pypi/v/scicomm)](https://pypi.org/project/scicomm/)
 [![Docs](https://img.shields.io/badge/docs-online-blue)](https://pablosancheznunez.com/scicomm-py/)
 [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25276703.svg)](https://doi.org/10.5281/zenodo.25276703)
+[![ORCID](https://img.shields.io/badge/ORCID-0000--0001--7845--9506-A6CE39?logo=orcid&logoColor=white)](https://orcid.org/0000-0001-7845-9506)
 
 **Science communication on social media and the web, studied with people and language models.**
+
+Author: Pablo Sánchez-Núñez ([ORCID 0000-0001-7845-9506](https://orcid.org/0000-0001-7845-9506)).
 
 This is the Python package `scicomm` (imported as `import scicomm`). It is not the R package of the same
 name at [pablosancheznunez/scicomm](https://github.com/pablosancheznunez/scicomm), which assesses the
@@ -29,6 +32,11 @@ and whether those papers were later corrected or retracted.
 | **Press releases** | `eurekalert()`, `press_office_releases()`; `release_coverage()`, `churnalism()`, `chain_mentions()`, `timeline()`: study → release → news → social media |
 | **Voices and corrections** | `quotes()`, `voices()` (authors, independent experts, industry, officials); `revisit()` finds corrections and removals |
 | **More channels** | `podcast_episodes()`, `telegram_channel()`, `wikipedia_citations()`, `wikipedia_pageviews()`; news and rules in Catalan, Galician, Basque and Portuguese |
+| **Exaggeration** | `claim_strength()`, `exaggeration()`, `overclaiming()`, `health_news_criteria()` |
+| **Retractions and citations** | `retraction_status()`, `after_retraction()`, `citation_trajectory()`, `attention_and_citations()` |
+| **Equity** | `speaker_gender()`, `gender_balance()`, `named_institutions()` (Spanish regions), `research_origin()`, `feed_origin()` |
+| **Images** | `article_images()`, `code_news_images()` |
+| **Observatory and validation** | `observatory()`, `open_dataset()`, `validation_kit()`, `rule_accuracy()` |
 | **Report** | `report()` (HTML to share), `manifest()` (what someone needs to repeat the study) |
 | **Reproducibility** | `reproducibility_mentions()` (replication, preregistration, open data and code, open access, preprints, design, sample, limitations, uncertainty...), `study_practices()` (what the study did: PubMed Central full text, OpenAlex), `replications()`, `reproducibility_gap()`, `codebooks.reproducibility()`; `validation_sample()` and `rules_as_codes()` to validate the rules against people |
 | **Language** | `text_features()`, `claims()`, `fact_checks()`, `match_claims()`; embeddings (`st_encoder()`, `ollama_encoder()`, `tfidf_encoder()`), `topics()`, `semantic_search()`, `claim_support()`, `extract()` |

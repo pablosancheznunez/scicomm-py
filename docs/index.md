@@ -31,6 +31,10 @@ pip install git+https://github.com/pablosancheznunez/scicomm-py   # development 
 | What the cited research is, whether it was retracted, how fast it travelled | [The research posts cite](cited.md) |
 | Press releases (EurekAlert, press offices), which news cover them, how much they copy and what they lose | [From study to press release to news](chain.md) |
 | Who is quoted: authors, independent experts, industry, officials | [Who speaks](voices.md) |
+| Causal claims, advice, mice told as people, relative risks; health news criteria | [Exaggeration](claims.md) |
+| Retracted studies still in the news; attention and later citations | [Retractions and citations](impact.md) |
+| Gender of sources, institutions and regions, Spanish or foreign science, countries | [Equity](equity.md) |
+| A standing observatory, an open dataset and validation with people | [Observatory](observatory.md) |
 | Podcasts, Telegram channels and Wikipedia | [More channels](channels.md) |
 | A report to share and a manifest to repeat the study | [Report and manifest](report.md) |
 | Whether posts report the research faithfully | [Fidelity](fidelity.md) |

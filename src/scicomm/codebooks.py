@@ -14,10 +14,13 @@ from ._core.coding import Codebook, codebook
 
 __all__ = [
     "checkworthy",
+    "claims",
     "communicator",
     "fidelity",
     "generic_frames",
+    "health_news",
     "institutional",
+    "news_images",
     "purpose",
     "reproducibility",
     "science_frames",
@@ -561,4 +564,93 @@ def reproducibility() -> Codebook:
                 "replication are all there; a medRxiv preprint is free to read.",
             },
         ],
+    )
+
+
+def claims() -> Codebook:
+    """How strongly a piece claims, to validate :func:`scicomm.claim_strength` (Sumner et al., 2014; Adams et al., 2017)."""
+    return codebook(
+        {
+            "claim_level": {
+                "question": "What is the strongest claim the piece (headline or text) makes about the main finding?",
+                "categories": {
+                    "none": "No claim about a relation between two things.",
+                    "correlational": "A relation without cause: 'is associated with', 'linked to', 'more likely'.",
+                    "hedged": "A cause stated as possible: 'may reduce', 'could prevent', 'might cause'.",
+                    "causal": "A cause stated as fact: 'reduces', 'prevents', 'causes', 'cures'.",
+                },
+            },
+            "advice": {
+                "question": "Does the piece advise readers what to do (eat, avoid, take, should), beyond reporting?",
+                "categories": _YESNO,
+            },
+            "animal_to_human": {
+                "question": "Is research in animals or cells presented as if it applied to people "
+                "(the headline or a claim about people without saying it was in animals or cells)?",
+                "categories": {**_YESNO, "not_applicable": "The research was not in animals or cells."},
+            },
+            "relative_only": {
+                "question": "Are benefits or risks given only in relative terms (halves the risk, 30% less), "
+                "without absolute figures (3 in 1,000)?",
+                "categories": {**_YESNO, "not_applicable": "No benefits or risks are quantified."},
+            },
+        },
+        title="Claims and exaggeration",
+        version="1",
+    )
+
+
+def health_news() -> Codebook:
+    """The ten criteria of health news quality of HealthNewsReview.org and Media Doctor."""
+    yes_no_na = {**_YESNO, "not_applicable": "The criterion does not apply to this story."}
+
+    def item(q: str) -> dict[str, object]:
+        return {"question": q, "categories": yes_no_na}
+
+    return codebook(
+        {
+            "costs": item("Does the story discuss the costs of the intervention?"),
+            "benefits": item("Does the story quantify the benefits in a meaningful way (absolute terms)?"),
+            "harms": item("Does the story explain the harms or side effects?"),
+            "evidence": item("Does the story grasp the quality of the evidence (design, limitations)?"),
+            "disease_mongering": {
+                "question": "Does the story avoid disease mongering (exaggerating a condition, or "
+                "medicalising normal states)?",
+                "categories": yes_no_na,
+            },
+            "sources": item("Does the story use independent sources and identify conflicts of interest?"),
+            "alternatives": item("Does the story compare the new approach with existing alternatives?"),
+            "availability": item("Does the story establish the availability of the intervention?"),
+            "novelty": item("Does the story establish the true novelty of the approach?"),
+            "beyond_release": item("Does the story go beyond a press release (not relying on it alone)?"),
+        },
+        title="Health news quality (HealthNewsReview.org criteria)",
+        version="1",
+    )
+
+
+def news_images() -> Codebook:
+    """What the lead image of a science news story shows (for zero-shot coding with CLIP or for people)."""
+    return codebook(
+        {
+            "image_kind": {
+                "question": "What does the image mainly show?",
+                "categories": {
+                    "scientist": "a photo of a scientist or researcher at work, in a laboratory or field",
+                    "portrait": "a portrait photo of a person posing, looking at the camera",
+                    "laboratory": "a photo of laboratory equipment, test tubes, pipettes or a microscope",
+                    "patient_public": "a photo of patients, a doctor with a patient, or ordinary people",
+                    "nature": "a photo of animals, plants or a landscape",
+                    "microscopy": "a microscope image of cells, bacteria, viruses or molecules",
+                    "space": "an astronomical image of planets, stars, galaxies or space",
+                    "data": "a chart, graph, map or infographic",
+                    "symbolic_stock": "a stock illustration or symbolic image, such as a glowing brain, a DNA "
+                    "helix or pills on a table",
+                    "food_product": "a photo of food, drinks, medicines or a product",
+                    "other": "another kind of image",
+                },
+            },
+        },
+        title="Images of science news",
+        version="1",
     )

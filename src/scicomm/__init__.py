@@ -36,7 +36,15 @@ from ._core.visual import features, vis
 from ._version import __version__
 from .analysis import cliffs_delta, compare, engagement, over_time
 from .assist import review_queue, suggest_codebook
-from .chain import chain_mentions, chain_summary, churnalism, release_coverage, text_reuse, timeline
+from .chain import (
+    chain_mentions,
+    chain_summary,
+    churnalism,
+    release_coverage,
+    text_reuse,
+    timeline,
+    translated_reuse,
+)
 from .channels import (
     download_episodes,
     podcast_episodes,
@@ -44,8 +52,18 @@ from .channels import (
     wikipedia_citations,
     wikipedia_pageviews,
 )
+from .equity import REGIONS, gender_balance, named_institutions, research_origin, speaker_gender
+from .exaggeration import (
+    CLAIM_CUES,
+    CLAIM_LEVELS,
+    claim_strength,
+    exaggeration,
+    health_news_criteria,
+    overclaiming,
+)
 from .factcheck import fact_checks, match_claims
 from .fidelity import code_fidelity, fidelity_pairs
+from .impact import after_retraction, attention_and_citations, citation_trajectory, retraction_status
 from .institutions import INSTITUTIONS, funded_by, funded_works, institution_posts
 from .links import expand_links, extract_dois, scholarly_domain, science_links
 from .media import code_video, contact_sheet, frames, media_table, transcribe
@@ -53,6 +71,7 @@ from .news import (
     FEEDS,
     article_text,
     collect_news,
+    feed_origin,
     gdelt_news,
     google_news,
     load_news,
@@ -72,6 +91,15 @@ from .nlp import (
     tfidf_encoder,
     topics,
 )
+from .observatory import (
+    claims_as_codes,
+    code_corpus,
+    observatory,
+    open_dataset,
+    rule_accuracy,
+    validation_kit,
+)
+from .pictures import STOCK, article_images, code_news_images, images_from_html
 from .pressreleases import (
     EUREKALERT,
     PRESS_OFFICES,
@@ -116,6 +144,8 @@ from .text import LEXICONS, claims, text_features
 from .voices import VOICE_KINDS, quotes, voices
 
 __all__ = [
+    "CLAIM_CUES",
+    "CLAIM_LEVELS",
     "COLUMNS",
     "CORRECTION_NOTES",
     "EUREKALERT",
@@ -126,12 +156,17 @@ __all__ = [
     "OLLAMA",
     "PRESETS",
     "PRESS_OFFICES",
+    "REGIONS",
+    "STOCK",
     "TRANSPARENCY_ITEMS",
     "VOICE_KINDS",
     "Codebook",
     "TextEmbeddings",
     "__version__",
+    "after_retraction",
+    "article_images",
     "article_text",
+    "attention_and_citations",
     "availability",
     "bluesky_author",
     "bluesky_login",
@@ -140,13 +175,18 @@ __all__ = [
     "chain_mentions",
     "chain_summary",
     "churnalism",
+    "citation_trajectory",
     "cited_research",
+    "claim_strength",
     "claim_support",
     "claims",
+    "claims_as_codes",
     "claude_asker",
     "cliffs_delta",
+    "code_corpus",
     "code_fidelity",
     "code_images",
+    "code_news_images",
     "code_texts",
     "code_video",
     "codebook",
@@ -168,18 +208,23 @@ __all__ = [
     "estimate",
     "eurekalert",
     "evaluate",
+    "exaggeration",
     "expand_links",
     "extract",
     "extract_dois",
     "fact_checks",
     "features",
+    "feed_origin",
     "fidelity_pairs",
     "frames",
     "funded_by",
     "funded_works",
     "gap_summary",
     "gdelt_news",
+    "gender_balance",
     "google_news",
+    "health_news_criteria",
+    "images_from_html",
     "institution_posts",
     "krippendorff_alpha",
     "label_studio",
@@ -190,12 +235,16 @@ __all__ = [
     "mastodon_search",
     "match_claims",
     "media_table",
+    "named_institutions",
     "near_duplicates",
     "news_feeds",
+    "observatory",
     "ollama_encoder",
+    "open_dataset",
     "openai_asker",
     "outlets",
     "over_time",
+    "overclaiming",
     "paper_updates",
     "papers",
     "podcast_episodes",
@@ -215,13 +264,17 @@ __all__ = [
     "reproducibility_gap",
     "reproducibility_mentions",
     "reproducibility_profile",
+    "research_origin",
+    "retraction_status",
     "review_queue",
     "revisit",
     "revisit_corpus",
+    "rule_accuracy",
     "rules_as_codes",
     "scholarly_domain",
     "science_links",
     "semantic_search",
+    "speaker_gender",
     "st_encoder",
     "stability",
     "study_practices",
@@ -233,7 +286,9 @@ __all__ = [
     "timeline",
     "topics",
     "transcribe",
+    "translated_reuse",
     "transparency",
+    "validation_kit",
     "validation_sample",
     "vis",
     "voices",

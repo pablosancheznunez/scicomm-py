@@ -46,6 +46,19 @@ words also in the release; `release_used` the share of the release repeated;
 piece as `copy` (half or more copied), `heavy` (a fifth or more), `light` or
 `original`.
 
+## Across languages
+
+An English release translated into a Spanish story shares no words with it.
+With a multilingual encoder, `release_coverage()` links them, and
+`translated_reuse()` finds the sentences of the story that say what a
+sentence of the release says:
+
+```python
+enc = sc.st_encoder()  # multilingual E5 (pip install "scicomm[nlp]")
+coverage = sc.release_coverage(releases, pieces, encoder=enc, min_similarity=0.8)
+sc.translated_reuse(coverage, releases, pieces, enc, threshold=0.85)
+```
+
 ## What is kept, dropped and added
 
 ```python

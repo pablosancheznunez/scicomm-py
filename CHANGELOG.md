@@ -1,5 +1,41 @@
 # Changelog
 
+## 0.6.0 (2026-12-16)
+
+* **Exaggeration**: `claim_strength()` reads the strongest causal language
+  of each piece and headline (none, correlational, hedged, causal), advice to
+  readers, animal or cell research told as about people, relative risks
+  without absolute ones, boosters and hedges; `exaggeration()` compares
+  pieces with their press release and `overclaiming()` with the study's
+  design. Only sentences about research or health count.
+* **Health news quality**: `health_news_criteria()` (HealthNewsReview.org
+  and Media Doctor criteria, by rules); `codebooks.health_news()` and
+  `codebooks.claims()`.
+* **Retractions and citations**: `retraction_status()`,
+  `after_retraction()` (pieces citing retracted studies and whether they say
+  so), `citation_trajectory()` and `attention_and_citations()`.
+* **Equity**: `speaker_gender()` (grammatical gender of the source's role,
+  and names you give) and `gender_balance()`; `named_institutions()` with
+  Spanish autonomous communities (`REGIONS`); `research_origin()`.
+* **Images**: `article_images()` (lead images and figures, captions,
+  credits, stock or research), `code_news_images()` and
+  `codebooks.news_images()`.
+* **Across languages and countries**: `release_coverage(encoder=)` and
+  `translated_reuse()` find reuse of a release in another language;
+  `feed_origin()`; outlets from Argentina, Chile, Mexico, Brazil, the UK
+  Science Media Centre, France, Austria and Italy in `FEEDS`; feeds with
+  blank lines before the declaration or HTML entities are read.
+* **Observatory**: `code_corpus()`, `observatory()` (indicators by month,
+  outlet and country, report and manifest; `--report` in
+  `examples/collect_news.py`) and `open_dataset()` (codes without texts, to
+  deposit).
+* **Validation with people**: `validation_kit()` (sample, one sheet per
+  coder, the rules' answers kept apart) and `rule_accuracy()`;
+  `claims_as_codes()`.
+* `chain_mentions(aspects=)`; `report(sections=)`; quotes record how they
+  were attributed (`attribution`) and are attributed more often.
+* PyPI shows the author's ORCID and the documentation.
+
 ## 0.5.0 (2026-12-16)
 
 * **Press releases and the chain to the news**: `eurekalert()` reads

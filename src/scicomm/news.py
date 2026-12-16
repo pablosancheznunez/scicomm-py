@@ -51,6 +51,7 @@ __all__ = [
     "FEEDS",
     "article_text",
     "collect_news",
+    "feed_origin",
     "gdelt_news",
     "google_news",
     "load_news",
@@ -122,6 +123,54 @@ FEEDS: dict[str, dict[str, str]] = {
     # Portuguese
     "observador": _feed("Observador", "https://observador.pt/feed/", "pt", "PT", "newspaper"),
     # Latin America and international news in Spanish
+    "infobae_salud": _feed(
+        "Infobae (Salud)",
+        "https://www.infobae.com/arc/outboundfeeds/rss/category/salud/",
+        "es",
+        "AR",
+        "newspaper",
+    ),
+    "lanacion": _feed(
+        "La Nación (all sections)",
+        "https://www.lanacion.com.ar/arc/outboundfeeds/rss/?outputType=xml",
+        "es",
+        "AR",
+        "newspaper",
+    ),
+    "latercera": _feed(
+        "La Tercera (all sections)",
+        "https://www.latercera.com/arc/outboundfeeds/rss/?outputType=xml",
+        "es",
+        "CL",
+        "newspaper",
+    ),
+    "jornada_ciencias": _feed(
+        "La Jornada (Ciencias)", "https://www.jornada.com.mx/rss/ciencias.xml", "es", "MX", "newspaper"
+    ),
+    "conahcyt": _feed(
+        "Secihti / Conahcyt (México)", "https://conahcyt.mx/feed/", "es", "MX", "press_release"
+    ),
+    "folha_ciencia": _feed(
+        "Folha de S.Paulo (Ciência)",
+        "https://feeds.folha.uol.com.br/ciencia/rss091.xml",
+        "pt",
+        "BR",
+        "newspaper",
+    ),
+    "bbc_brasil": _feed(
+        "BBC News Brasil", "https://feeds.bbci.co.uk/portuguese/rss.xml", "pt", "GB", "broadcaster"
+    ),
+    # More of Europe
+    "smc_uk": _feed(
+        "Science Media Centre (UK)", "https://www.sciencemediacentre.org/feed/", "en", "GB", "expert_briefing"
+    ),
+    "figaro_sciences": _feed(
+        "Le Figaro (Sciences)", "https://www.lefigaro.fr/rss/figaro_sciences.xml", "fr", "FR", "newspaper"
+    ),
+    "derstandard_wissenschaft": _feed(
+        "Der Standard (Wissenschaft)", "https://www.derstandard.at/rss/wissenschaft", "de", "AT", "newspaper"
+    ),
+    "ilpost_scienza": _feed("Il Post (Scienza)", "https://www.ilpost.it/scienza/feed/", "it", "IT", "outlet"),
     "infobae_ciencia": _feed(
         "Infobae: ciencia",
         "https://www.infobae.com/arc/outboundfeeds/rss/category/america/ciencia-america/",
@@ -238,8 +287,31 @@ def _iso(value: str | None) -> str | None:
     return None if pd.isna(ts) else ts.strftime("%Y-%m-%dT%H:%M:%SZ")
 
 
+_XML_ENTITIES = {"amp", "lt", "gt", "quot", "apos"}
+
+
+def _xml_root(body: bytes) -> ET.Element:
+    """Parse a feed, forgiving what outlets often get wrong.
+
+    A BOM or blank lines before the declaration, and HTML entities (``&nbsp;``) that XML does not define.
+    """
+    data = body.lstrip(b"\xef\xbb\xbf").lstrip()
+    try:
+        return ET.fromstring(data)
+    except ET.ParseError:
+        from html.entities import name2codepoint
+
+        def fix(m: re.Match[bytes]) -> bytes:
+            name = m.group(1).decode("ascii")
+            if name in _XML_ENTITIES or name not in name2codepoint:
+                return m.group(0)
+            return f"&#{name2codepoint[name]};".encode("ascii")
+
+        return ET.fromstring(re.sub(rb"&([A-Za-z][A-Za-z0-9]{1,10});", fix, data))
+
+
 def _parse_feed(body: bytes, source: str, lang: str | None, query: str) -> list[dict[str, Any]]:
-    root = ET.fromstring(body)
+    root = _xml_root(body)
     channel = _child(root, "channel")
     feed_title = _text(_child(channel if channel is not None else root, "title"))
     rows = []
@@ -656,6 +728,22 @@ def outlets(articles: pd.DataFrame) -> pd.DataFrame:
         urlparse(FEEDS[str(h)]["url"]).netloc if str(h) in FEEDS else h for h in out["author_handle"]
     ]
     return out.sort_values("articles", ascending=False).reset_index(drop=True)
+
+
+def feed_origin(pieces: pd.DataFrame) -> pd.DataFrame:
+    """Add ``country``, ``feed_lang`` and ``feed_kind`` to pieces of :data:`FEEDS` (by ``author_handle``).
+
+    To compare countries or languages:
+    ``scicomm.reproducibility_profile(feed_origin(news), mentions, by="country")``.
+    Pieces from other sources get ``None``.
+    """
+    out = pieces.copy()
+    handle = out["author_handle"].astype(str)
+    for col, key in (("country", "country"), ("feed_lang", "lang"), ("feed_kind", "kind")):
+        out[col] = pd.Series(
+            [FEEDS[h][key] if h in FEEDS else None for h in handle], index=out.index, dtype=object
+        )
+    return out
 
 
 def load_news(folder: str | Path) -> pd.DataFrame:

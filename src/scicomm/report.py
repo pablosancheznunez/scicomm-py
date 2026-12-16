@@ -86,6 +86,7 @@ def report(
     voices: pd.DataFrame | None = None,
     by: str = "author_handle",
     notes: str | None = None,
+    sections: Mapping[str, pd.DataFrame] | None = None,
 ) -> Path:
     """Write a self-contained HTML report of a corpus and of what scicomm measured on it.
 
@@ -112,6 +113,9 @@ def report(
         Column of ``pieces`` to group by (outlet by default).
     notes
         A paragraph shown under the title (sources, period, caveats).
+    sections
+        More tables to show, by heading (exaggeration, gender of sources,
+        regions...). Columns named ``pct_*`` or ``share_*`` are drawn as bars.
 
     """
     from .chain import chain_summary
@@ -183,6 +187,9 @@ def report(
         tab.insert(0, "mean_speakers", g["n_speakers"].mean().round(2))
         tab.insert(0, "pieces", g.size())
         parts += ["<h2>Who speaks</h2>", _table(tab.sort_values("pieces", ascending=False).reset_index())]
+    for heading, table in (sections or {}).items():
+        pct = [c for c in table.columns if str(c).startswith(("pct_", "share_"))]
+        parts += [f"<h2>{escape(heading)}</h2>", _table(table, pct=pct)]
     parts.append('<p class="note">Made with scicomm (https://pablosancheznunez.com/scicomm-py/).</p>')
     html = f'<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>{escape(title)}</title><style>{_CSS}</style></head><body>{"".join(parts)}</body></html>'
     path = Path(file)

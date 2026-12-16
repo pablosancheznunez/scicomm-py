@@ -38,6 +38,15 @@ redes sociales y en la web, con personas y con modelos de lenguaje.
   de corrección y retiradas.
 * **Más canales y lenguas**: pódcasts, Telegram, Wikipedia; medios y reglas en
   catalán, gallego, euskera y portugués.
+* **Mide la exageración**: afirmaciones causales, consejos, resultados en
+  ratones contados como en personas, riesgos relativos; y los criterios de
+  calidad de las noticias de salud.
+* **Sigue a los estudios después**: retracciones que siguen circulando y
+  citas posteriores a la cobertura.
+* **Equidad**: género de las fuentes, instituciones y comunidades
+  autónomas, ciencia española o extranjera, comparación entre países.
+* **Observatorio**: indicadores mensuales, informe, conjunto de datos abierto
+  y un kit de validación con codificadores humanos.
 * **Comparte y repite**: un informe HTML y un manifiesto del estudio.
 * **Construye un corpus** día a día (`collect_news()`, con el programador de
   tareas) y **valida las reglas** con codificación humana

@@ -11,6 +11,9 @@
   science (:func:`scicomm.reproducibility_mentions`) along each link: kept,
   dropped, added or absent; :func:`chain_summary` says where information is
   lost.
+* :func:`translated_reuse` finds the sentences of a piece that say what a
+  sentence of the release says, also across languages (an English release
+  translated into a Spanish story), with a multilingual encoder.
 * :func:`timeline` gives, for each work, when its first release, news item
   and post appeared.
 """
@@ -26,10 +29,18 @@ import numpy as np
 import pandas as pd
 
 from .links import science_links
-from .nlp import tfidf_encoder
+from .nlp import Encoder, tfidf_encoder
 from .reproducibility import _fold
 
-__all__ = ["chain_mentions", "chain_summary", "churnalism", "release_coverage", "text_reuse", "timeline"]
+__all__ = [
+    "chain_mentions",
+    "chain_summary",
+    "churnalism",
+    "release_coverage",
+    "text_reuse",
+    "timeline",
+    "translated_reuse",
+]
 
 _WORD = re.compile(r"\w+", re.UNICODE)
 
@@ -62,6 +73,7 @@ def release_coverage(
     window_days: float = 14,
     min_similarity: float = 0.35,
     text_match: bool = True,
+    encoder: Encoder | None = None,
 ) -> pd.DataFrame:
     """Link press releases to the news items and posts that cover them.
 
@@ -81,6 +93,12 @@ def release_coverage(
         text, when release and piece share no DOI.
     text_match
         Also link by text; with ``False``, only shared DOIs count.
+    encoder
+        Encoder for the texts, such as :func:`scicomm.st_encoder` (a
+        multilingual model links an English release with a Spanish story);
+        TF-IDF by default, which only links texts in the same language. With
+        sentence embeddings, similarities run higher: raise
+        ``min_similarity`` (around 0.8 for E5 models) and check a sample.
 
     Returns
     -------
@@ -109,7 +127,7 @@ def release_coverage(
     if text_match:
         texts_r = [_text(r) for r in rel.to_dict("records")]
         texts_p = [_text(r) for r in pcs.to_dict("records")]
-        enc = tfidf_encoder(texts_r + texts_p, languages=("en", "es"))
+        enc = encoder or tfidf_encoder(texts_r + texts_p, languages=("en", "es"))
         a, b = _unit(enc(texts_r)), _unit(enc(texts_p))
         sim = a @ b.T
     d_rel, d_pcs = _dois(rel), _dois(pcs)
@@ -225,23 +243,31 @@ _ASPECTS = [
 ]
 
 
-def chain_mentions(coverage: pd.DataFrame, mentions: pd.DataFrame) -> pd.DataFrame:
+def chain_mentions(
+    coverage: pd.DataFrame, mentions: pd.DataFrame, *, aspects: Sequence[str] | None = None
+) -> pd.DataFrame:
     """For each link of release and piece, whether each aspect is kept, dropped, added or absent.
 
     ``mentions`` is :func:`scicomm.reproducibility_mentions` of releases and
-    pieces together. One row per link and aspect: ``in_release``,
+    pieces together, or any table of ``True``/``False`` columns per
+    ``unit_id`` (join :func:`scicomm.claim_strength` to follow advice,
+    animal-to-human claims or boosters, and name them in ``aspects``). One row per link and aspect:
+    ``in_release``,
     ``in_piece`` and ``status``: ``kept`` (in both), ``dropped`` (in the
     release, not in the piece), ``added`` (in the piece only) or ``absent``.
     """
     m = mentions.astype({"unit_id": str}).set_index("unit_id")
-    aspects = [a for a in _ASPECTS if a in m.columns]
+    aspects = [a for a in (aspects or _ASPECTS) if a in m.columns]
     rows = []
     for r in coverage.to_dict("records"):
         rid, uid = str(r["release_id"]), str(r["unit_id"])
         if rid not in m.index or uid not in m.index:
             continue
         for a in aspects:
-            x, y = bool(m.at[rid, a]), bool(m.at[uid, a])
+            x, y = (
+                bool(m.at[rid, a] is True or m.at[rid, a] == 1),
+                bool(m.at[uid, a] is True or m.at[uid, a] == 1),
+            )
             status = "kept" if x and y else "dropped" if x else "added" if y else "absent"
             rows.append(
                 {
@@ -325,3 +351,50 @@ def timeline(cited: pd.DataFrame) -> pd.DataFrame:
     out["news_to_social_h"] = hours("first_news", "first_social")
     out["release_to_social_h"] = hours("first_release", "first_social")
     return out.reset_index()
+
+
+_SENTENCE = re.compile(r"(?<=[.!?…])\s+")
+
+
+def translated_reuse(
+    coverage: pd.DataFrame,
+    releases: pd.DataFrame,
+    pieces: pd.DataFrame,
+    encoder: Encoder,
+    *,
+    threshold: float = 0.85,
+) -> pd.DataFrame:
+    """Sentences of each piece that say what a sentence of the release says, in any language.
+
+    Each sentence of the piece is matched with its most similar sentence of
+    the release (cosine of ``encoder``'s vectors; use a multilingual
+    :func:`scicomm.st_encoder`). Adds to ``coverage`` ``piece_sentences``,
+    ``reused_sentences`` (best match at or above ``threshold``),
+    ``reused_share`` and ``example`` (the closest pair). Close paraphrase and
+    translation are reuse too, which word sequences
+    (:func:`churnalism`) do not see. Check the threshold on a sample.
+    """
+    rel = {str(r["unit_id"]): _text(r) for r in releases.to_dict("records")}
+    pcs = {str(r["unit_id"]): _text(r) for r in pieces.to_dict("records")}
+    split = {k: [s for s in _SENTENCE.split(v) if len(s.split()) >= 5] for k, v in {**rel, **pcs}.items()}
+    rows: list[dict[str, Any]] = []
+    for rid, uid in zip(coverage["release_id"].astype(str), coverage["unit_id"].astype(str), strict=True):
+        a, b = split.get(rid, []), split.get(uid, [])
+        if not a or not b:
+            rows.append(
+                {"piece_sentences": len(b), "reused_sentences": 0, "reused_share": 0.0, "example": None}
+            )
+            continue
+        sim = _unit(np.asarray(encoder(b), dtype=float)) @ _unit(np.asarray(encoder(a), dtype=float)).T
+        best = sim.max(axis=1)
+        hit = best >= threshold
+        top = int(best.argmax())
+        rows.append(
+            {
+                "piece_sentences": len(b),
+                "reused_sentences": int(hit.sum()),
+                "reused_share": round(float(hit.mean()), 3),
+                "example": f"{b[top]} <> {a[int(sim[top].argmax())]}" if hit.any() else None,
+            }
+        )
+    return pd.concat([coverage.reset_index(drop=True), pd.DataFrame(rows)], axis=1)

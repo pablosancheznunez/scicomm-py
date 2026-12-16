@@ -24,7 +24,37 @@
 
 ::: scicomm.chain
     options:
-      members: [release_coverage, churnalism, text_reuse, chain_mentions, chain_summary, timeline]
+      members: [release_coverage, churnalism, text_reuse, translated_reuse, chain_mentions, chain_summary, timeline]
+
+## Exaggeration and health news
+
+::: scicomm.exaggeration
+    options:
+      members: [claim_strength, exaggeration, overclaiming, health_news_criteria, CLAIM_LEVELS]
+
+## Retractions and citations
+
+::: scicomm.impact
+    options:
+      members: [retraction_status, after_retraction, citation_trajectory, attention_and_citations]
+
+## Gender, institutions and regions
+
+::: scicomm.equity
+    options:
+      members: [speaker_gender, gender_balance, named_institutions, research_origin, REGIONS]
+
+## Images of the news
+
+::: scicomm.pictures
+    options:
+      members: [article_images, images_from_html, code_news_images]
+
+## Observatory, open dataset and validation
+
+::: scicomm.observatory
+    options:
+      members: [code_corpus, observatory, open_dataset, validation_kit, rule_accuracy, claims_as_codes]
 
 ## Who speaks
 
