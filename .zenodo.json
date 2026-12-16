@@ -1,0 +1,29 @@
+{
+  "title": "scicomm: Science communication on social media and the web, studied with people and language models",
+  "description": "A Python package that gathers posts about science from YouTube, Bluesky and the research exports of TikTok, Meta, X and Reddit into one table; finds the research each post points to; measures style, certainty and claims worth checking in English and Spanish; codes texts and images with ready-made codebooks by people and by language models; and reports intercoder reliability, the agreement of each model with people and its stability across runs.",
+  "upload_type": "software",
+  "license": "MIT",
+  "creators": [
+    {
+      "name": "Sánchez-Núñez, Pablo",
+      "orcid": "0000-0001-7845-9506"
+    }
+  ],
+  "keywords": [
+    "science communication",
+    "social media",
+    "framing",
+    "misinformation",
+    "content analysis",
+    "intercoder reliability",
+    "LLM evaluation",
+    "Python"
+  ],
+  "related_identifiers": [
+    {
+      "identifier": "10.5281/zenodo.25274619",
+      "relation": "references",
+      "scheme": "doi"
+    }
+  ]
+}

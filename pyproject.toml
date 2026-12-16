@@ -38,6 +38,7 @@ models = ["anthropic>=2.0"]
 embeddings = ["open_clip_torch>=2.20", "torch>=2.0"]
 video = ["opencv-python-headless>=4.8,<5", "faster-whisper>=1.0"]
 notebook = ["tqdm>=4.60"]
+docs = ["mkdocs-material>=9.5", "mkdocstrings[python]>=0.25"]
 dev = ["pytest>=7.4", "pytest-cov>=4.1", "ruff>=0.17,<0.18", "mypy>=1.8", "pandas-stubs", "types-requests"]
 
 [project.urls]

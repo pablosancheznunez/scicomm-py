@@ -1,6 +1,7 @@
 # scicomm (Python)
 
 [![CI](https://github.com/pablosancheznunez/scicomm-py/actions/workflows/ci.yml/badge.svg)](https://github.com/pablosancheznunez/scicomm-py/actions/workflows/ci.yml)
+[![Docs](https://img.shields.io/badge/docs-online-blue)](https://pablosancheznunez.com/scicomm-py/)
 
 **Science communication on social media and the web, studied with people and language models.**
 
@@ -64,6 +65,13 @@ eng = sc.engagement(posts)
 sc.compare(eng.merge(links, on="unit_id"), "percentile", by="cites_research")
 ```
 
+## Validation study
+
+`validation/study.py` runs a study comparing models, and the rule baseline,
+with human coders: collect, sample, coding sheets for people, coding by local
+and remote models, and the reliability, agreement and stability tables for a
+methods section. See the [guide](https://pablosancheznunez.com/scicomm-py/validation/).
+
 ## Responsible use
 
 * **Terms and access.** TikTok's Research API and Meta's Content Library
@@ -79,8 +87,12 @@ sc.compare(eng.merge(links, on="unit_id"), "percentile", by="cites_research")
 * **Samples, not censuses.** Platform search depends on ranking and changes
   over time; record queries and retrieval times (they are in every row).
 
+## Citation
+
+See [`CITATION.cff`](CITATION.cff); each release is archived in Zenodo with a DOI.
+
 ## Licence
 
 MIT. The image measures and perceptual hash are those of
-[archive-image](https://github.com/pablosancheznunez/archive-image) and give the
+[image-archives](https://github.com/pablosancheznunez/image-archives) and give the
 same numbers.

@@ -374,6 +374,8 @@ def bluesky_search(
 ) -> pd.DataFrame:
     """Search Bluesky posts (``app.bsky.feed.searchPosts``).
 
+    Call :func:`bluesky_login` first if the public interface refuses search.
+
     Parameters
     ----------
     query
@@ -386,8 +388,6 @@ def bluesky_search(
         Language of the posts (``"es"``).
     sort
         ``latest`` or ``top``.
-
-    Call :func:`bluesky_login` first if the public interface refuses search.
 
     """
     rows: list[dict[str, Any]] = []
@@ -573,6 +573,8 @@ def read_posts(
 ) -> pd.DataFrame:
     """Read posts exported from a platform's research tool (CSV, JSON, JSON lines, Excel, Parquet).
 
+    Columns that are not mapped are kept in ``source_record``.
+
     Parameters
     ----------
     source
@@ -588,8 +590,6 @@ def read_posts(
         nested JSON fields are written with dots (``author.username``).
     query
         Recorded in ``query``.
-
-    Columns that are not mapped are kept in ``source_record``.
 
     """
     if preset and preset not in PRESETS:

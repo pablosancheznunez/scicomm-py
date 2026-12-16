@@ -820,7 +820,7 @@ def code_images(
 
 
 code_model = code_images
-"""Alias of :func:`code_images`, the name used by archive-image."""
+"""Alias of :func:`code_images`, the name used by image-archives."""
 
 
 def stability(codes: pd.DataFrame, *, coder: str | None = None) -> pd.DataFrame:
@@ -1024,7 +1024,7 @@ def reliability(
                 "alpha": round(alpha, 3),
                 "alpha_low": round(low, 3),
                 "alpha_high": round(high, 3),
-                "kappa": round(float(np.nanmean(kappas)), 3) if kappas else np.nan,
+                "kappa": round(float(np.nanmean(kappas)), 3) if np.isfinite(kappas).any() else np.nan,
                 "reading": reading if np.isfinite(alpha) else None,
             }
         )

@@ -146,7 +146,7 @@ def image_inputs(x: ImagesLike, *, legal_basis: str | None = None, size: int = 5
     legal_basis
         Needed to analyse images whose ``reuse`` is not open.
     size
-        Kept for compatibility with archive-image; sources are read as they are.
+        Kept for compatibility with image-archives; sources are read as they are.
 
     """
     if not isinstance(x, pd.DataFrame):
@@ -226,7 +226,7 @@ def measure_rows(
     return pd.DataFrame(rows)
 
 
-# Image arithmetic shared by the measures (identical to archive-image and photoarchive).
+# Image arithmetic shared by the measures (identical to image-archives and photoarchive).
 
 
 def reduce(img: np.ndarray, max_side: int) -> np.ndarray:

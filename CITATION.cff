@@ -1,0 +1,39 @@
+cff-version: 1.2.0
+message: "If you use scicomm, please cite it as below."
+type: software
+title: "scicomm: Science communication on social media and the web, studied with people and language models"
+version: 0.1.0
+authors:
+  - family-names: "Sánchez-Núñez"
+    given-names: "Pablo"
+    orcid: "https://orcid.org/0000-0001-7845-9506"
+url: "https://pablosancheznunez.com/scicomm-py/"
+repository-code: "https://github.com/pablosancheznunez/scicomm-py"
+license: MIT
+keywords:
+  - science communication
+  - social media
+  - YouTube
+  - Bluesky
+  - framing
+  - misinformation
+  - content analysis
+  - intercoder reliability
+  - LLM evaluation
+  - Python
+abstract: >-
+  A Python package that gathers posts about science from YouTube, Bluesky and
+  the research exports of TikTok, Meta, X and Reddit into one table; finds the
+  research each post points to; measures style, certainty and claims worth
+  checking in English and Spanish; codes texts and images with ready-made
+  codebooks by people and by language models, local or remote; and reports
+  intercoder reliability, the agreement of each model with people and its
+  stability across runs.
+references:
+  - type: software
+    title: "image-archives: Images across digital archives: access, harmonisation, rights and analysis"
+    authors:
+      - family-names: "Sánchez-Núñez"
+        given-names: "Pablo"
+    doi: 10.5281/zenodo.25274619
+    repository-code: "https://github.com/pablosancheznunez/image-archives"
