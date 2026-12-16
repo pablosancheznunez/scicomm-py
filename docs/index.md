@@ -29,6 +29,10 @@ pip install git+https://github.com/pablosancheznunez/scicomm-py   # development 
 | Collect posts from YouTube, Bluesky, Mastodon and research exports | [Collecting posts](collect.md) |
 | Collect news from newspapers, agencies, magazines and press releases (RSS, GDELT, Google News) | [News](news.md) |
 | What the cited research is, whether it was retracted, how fast it travelled | [The research posts cite](cited.md) |
+| Press releases (EurekAlert, press offices), which news cover them, how much they copy and what they lose | [From study to press release to news](chain.md) |
+| Who is quoted: authors, independent experts, industry, officials | [Who speaks](voices.md) |
+| Podcasts, Telegram channels and Wikipedia | [More channels](channels.md) |
+| A report to share and a manifest to repeat the study | [Report and manifest](report.md) |
 | Whether posts report the research faithfully | [Fidelity](fidelity.md) |
 | What communication says about replication and open science, and what the studies did | [Reproducibility](reproducibility.md) |
 | Style, certainty, claims worth checking and published fact-checks | [Style, claims and fact-checks](research.md) |

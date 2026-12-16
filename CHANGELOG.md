@@ -1,5 +1,29 @@
 # Changelog
 
+## 0.5.0 (2026-12-16)
+
+* **Press releases and the chain to the news**: `eurekalert()` reads
+  EurekAlert releases (institution, journal, article, DOI, method, conflicts
+  of interest, text); `press_office_releases()` reads Spanish research press
+  offices (CNIO, CNIC, CSIC, UGR); `doi_from_title()`. `release_coverage()`
+  links each release to the news and posts that cover it, by DOI or by text;
+  `churnalism()` and `text_reuse()` measure how much they copy;
+  `chain_mentions()` and `chain_summary()` show what is kept, dropped and
+  added from release to piece; `timeline()` dates each study's first release,
+  news and post.
+* **Who speaks**: `quotes()` finds direct quotations and who said them;
+  `voices()` tells, per piece, whether authors, independent experts,
+  industry, officials or patients are heard.
+* **Corrections**: `revisit()` and `revisit_corpus()` read articles again and
+  find changes, correction notes and articles taken down.
+* **More languages**: reproducibility rules in Catalan, Galician, Basque and
+  Portuguese; Ara, VilaWeb, Nós Diario, Berria and Observador in `FEEDS`.
+* **More channels**: `podcast_episodes()` and `download_episodes()`,
+  `telegram_channel()`, `wikipedia_citations()` and `wikipedia_pageviews()`.
+* **Report and manifest**: `report()` writes a self-contained HTML report;
+  `manifest()` records versions, sources, queries, periods, codebooks and
+  models so the study can be repeated.
+
 ## 0.4.0 (2026-12-16)
 
 * **A news corpus over months**: `collect_news()` adds each run's new

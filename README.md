@@ -26,6 +26,10 @@ and whether those papers were later corrected or retracted.
 | **Protect** | `pseudonymise()`: stable pseudonyms for accounts and mentions, public institutions kept |
 | **The research cited** | `science_links()`; `cited_research()` (OpenAlex: journal, field, open access, citations, funders and awards; Crossref: retractions and corrections; days from publication to post); `diffusion()` |
 | **Fidelity** | `code_fidelity()` with `codebooks.fidelity()`: post against the abstract it cites (Sumner et al., 2014) |
+| **Press releases** | `eurekalert()`, `press_office_releases()`; `release_coverage()`, `churnalism()`, `chain_mentions()`, `timeline()`: study → release → news → social media |
+| **Voices and corrections** | `quotes()`, `voices()` (authors, independent experts, industry, officials); `revisit()` finds corrections and removals |
+| **More channels** | `podcast_episodes()`, `telegram_channel()`, `wikipedia_citations()`, `wikipedia_pageviews()`; news and rules in Catalan, Galician, Basque and Portuguese |
+| **Report** | `report()` (HTML to share), `manifest()` (what someone needs to repeat the study) |
 | **Reproducibility** | `reproducibility_mentions()` (replication, preregistration, open data and code, open access, preprints, design, sample, limitations, uncertainty...), `study_practices()` (what the study did: PubMed Central full text, OpenAlex), `replications()`, `reproducibility_gap()`, `codebooks.reproducibility()`; `validation_sample()` and `rules_as_codes()` to validate the rules against people |
 | **Language** | `text_features()`, `claims()`, `fact_checks()`, `match_claims()`; embeddings (`st_encoder()`, `ollama_encoder()`, `tfidf_encoder()`), `topics()`, `semantic_search()`, `claim_support()`, `extract()` |
 | **Institutions** | `institution_posts()` (SINC, ERC, Horizon Europe, CSIC, ISCIII, SMC España), `funded_works()` and `funded_by()` (ERC, MSCA, AEI, with CORDIS projects), `codebooks.institutional()` |

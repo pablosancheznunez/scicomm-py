@@ -24,6 +24,9 @@ nav:
   - Guide:
       - Collecting posts: collect.md
       - News, agencies and press releases: news.md
+      - From study to press release to news: chain.md
+      - Who speaks: voices.md
+      - Podcasts, Telegram and Wikipedia: channels.md
       - The research posts cite: cited.md
       - Fidelity to the research: fidelity.md
       - Reproducibility and open science: reproducibility.md
@@ -35,6 +38,7 @@ nav:
       - Images and video: media.md
       - Engagement and comparisons: analysis.md
       - Responsible use: responsible.md
+  - Report and manifest: report.md
   - Validation study: validation.md
   - Español: es.md
   - Reference: reference.md

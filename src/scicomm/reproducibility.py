@@ -240,6 +240,48 @@ MENTIONS: dict[str, re.Pattern[str]] = {
     ),
 }
 
+# Catalan, Galician, Portuguese and Basque, added to the Spanish and English patterns (folded text).
+_OTHER_LANGUAGES: dict[str, str] = {
+    "replication": r"\breplicaci(?:o|ons)\b|\breplicacao\b|\breplicacoes\b|\breproduibilitat\b|"
+    r"\breprodutibilidade\b|\breplicabilidade\b|\berreplika\w*",
+    "replication_failed": r"no s'ha (?:pogut|aconseguit) (?:replicar|reproduir)|nao (?:foi|foram) (?:possivel )?"
+    r"(?:replicar|reproduzir|replicad\w*|reproduzid\w*)|non se (?:puido|puideron|logrou) (?:replicar|reproducir)",
+    "replication_needed": r"\bcaldra (?:replicar|confirmar|reproduir)\b|\bcal (?:replicar|confirmar)\b|"
+    r"\b(?:e|sera) (?:preciso|necessario) (?:replicar|confirmar)\b|\bprecisa(?:m)? de ser (?:replicad|confirmad)\w*|"
+    r"\bcumpre (?:replicar|confirmar)\b",
+    "reproducibility_debate": r"crisi de (?:la )?(?:replicacio|reproduibilitat|replicabilitat)|crise de "
+    r"(?:replicacao|reprodutibilidade|replicabilidade)|\bciencia oberta\b|\bciencia aberta\b|\bzientzia irekia\b",
+    "preregistration": r"\bregistrat (?:previament|amb antelacio)\b|\bregistad[oa] previamente\b|\bpre-?registad\w*",
+    "open_data": r"\bdades obertes\b|\bdados abertos\b|\bdatos abertos\b|\bdatu irekiak?\b|\b(?:dades|dados)\b[^.]{0,60}?"
+    r"\b(?:disponibles|disponiveis|publiques|publicos|obertes|abertos)\b",
+    "open_code": r"\bcodi obert\b|\bcodigo aberto\b|\bprogramari lliure\b|\bsoftware livre\b|\bkode irekia\b",
+    "open_access": r"\bacces obert\b|\bacesso aberto\b|\bacceso aberto\b|\bsarbide irekia\b",
+    "preprint": r"\bpreimpressio\b|\bsense (?:revisio|revisar) (?:per|d'experts|de parells)\b|\bsem revisao (?:por|de) pares\b|"
+    r"\bencara no (?:ha estat|s'ha) revisat\b|\bainda nao (?:foi )?revist\w*|\bnon (?:foi )?revisad\w* por pares\b",
+    "peer_reviewed": r"\brevisat per (?:parells|experts|iguals)\b|\brevist[oa] por pares\b|\brevisao por pares\b",
+    "study_design": r"\bassaig clinic\b|\bensaio clinico\b|\baleatoritzat\b|\brandomizad\w*|\bcoorte\b|"
+    r"\bmetaanalisi\b|\bmeta-analise\b|\ben ratolins\b|\bem ratos\b|\bem camundongos\b|\benquesta\b|\binquerito\b|"
+    r"\bsaiakuntza kliniko\w*",
+    "sample_size": r"\b\d[\d.,]*\s*(?:participants|pacients|persones|pessoas|doentes|ratolins|camundongos|"
+    r"voluntaris|voluntarios|criancas|nens|dones|homes|mulheres|homens|lagun|gaixo)\b",
+    "limitations": r"\blimitaci(?:o|ons)\b|\blimitac(?:ao|oes)\b|\bcal (?:mes|mais) (?:recerca|estudis|investigacio)\b|"
+    r"\bsao necessarios mais estudos\b|\bfan falta mes estudis\b|\bamb (?:cautela|precaucio)\b|\bcom cautela\b|"
+    r"\bpreliminars?\b|\bmugak?\b",
+    "uncertainty": r"\binterval de confianca\b|\bintervalo de confianca\b|\bestadisticament significati\w*|"
+    r"\bestatisticamente significativ\w*|\bmarge d'error\b|\bmargem de erro\b",
+    "independent_expert": r"\bque no (?:ha )?participat (?:en|a) (?:l'estudi|la recerca|el treball)\b|"
+    r"\bque nao participou (?:no|do|na) (?:estudo|investigacao|trabalho)\b|\balie(?:n|na) a l'estudi\b",
+    "funding_conflicts": r"\bfinancat per\b|\bfinanciad[oa] pol[ao]\b|\bfinanciad[oa] pel[ao]\b|\bfinancament\b|"
+    r"\bfinanciamento\b|\bconflictes? d'interes\w*|\bconflitos? de interesses?\b|\bfinantzatu\w*",
+    "novelty_claim": r"\bper primera vegada\b|\bpela primeira vez\b|\bpor primeira vez\b|\binedit\w*|"
+    r"\brevolucionari\w*|\blehen aldiz\b",
+    "source_cited": r"\bpublicat (?:avui )?a la revista\b|\bpublicad[oa] na revista\b|\ba la revista\b|\bna revista\b|"
+    r"\baldizkari\w*",
+    "retraction": r"\bretractat\b|\bretratad[oa]\b|\bretratacao\b|\bfe d'errates\b|\berratas?\b",
+}
+for _k, _extra in _OTHER_LANGUAGES.items():
+    MENTIONS[_k] = re.compile(MENTIONS[_k].pattern + "|" + _extra)
+
 _BIOLOGY = re.compile(
     r"\bvir(?:us|al|ales|uses)\b|\bdna\b|\badn\b|\brna\b|\barn\b|\bgenom\w*|\bcelula\w*|\bcells?\b|\bbacteri\w*|"
     r"\bcromosom\w*|\bchromosom\w*|\bplasmid\w*|\bpatogen\w*|\bpathogen\w*|\bse replica en\b|\breplicates in\b"

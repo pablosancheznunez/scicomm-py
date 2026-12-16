@@ -55,6 +55,20 @@ use the outlet's archive, a press database or GDELT for them.
 
 `sc.outlets(news)` counts articles per outlet, with its kind and country.
 
+## Do outlets correct their articles?
+
+```python
+checks = sc.revisit_corpus("corpus", older_than_days=30)
+checks[checks["changed"]][["url", "similarity", "added", "removed", "correction_note"]]
+```
+
+`revisit()` reads articles again and compares them with the text collected
+before: whether they changed, how much, which sentences were added or removed,
+whether a correction or update note appeared, and whether the article was
+taken down. Run it weeks later, and after a study is retracted or fails to
+replicate, to see whether coverage followed. Each run is kept
+(`revisions-*.jsonl.gz`).
+
 ## Building a corpus over months
 
 Feeds only show their latest items. `collect_news()` adds, at each run, the

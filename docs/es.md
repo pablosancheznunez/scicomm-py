@@ -28,6 +28,17 @@ redes sociales y en la web, con personas y con modelos de lenguaje.
   preprints, diseño, muestra, limitaciones e incertidumbre; qué hizo de verdad
   el estudio (texto completo en PubMed Central, replicaciones posteriores en
   OpenAlex); y la brecha entre ambos.
+* **Sigue la cadena** estudio → nota de prensa → noticia → redes: notas de
+  EurekAlert y de gabinetes (CNIO, CNIC, CSIC, UGR), qué noticias las cubren,
+  cuánto copian (*churnalism*) y qué información sobre reproducibilidad se
+  pierde o se añade en cada paso.
+* **Identifica quién habla**: autores, expertos independientes, empresas,
+  autoridades o pacientes.
+* **Vigila correcciones**: vuelve a leer las noticias y detecta cambios, notas
+  de corrección y retiradas.
+* **Más canales y lenguas**: pódcasts, Telegram, Wikipedia; medios y reglas en
+  catalán, gallego, euskera y portugués.
+* **Comparte y repite**: un informe HTML y un manifiesto del estudio.
 * **Construye un corpus** día a día (`collect_news()`, con el programador de
   tareas) y **valida las reglas** con codificación humana
   (`validation_sample()`, `rules_as_codes()` y `evaluate()`).

@@ -112,6 +112,15 @@ FEEDS: dict[str, dict[str, str]] = {
     ),
     "xataka": _feed("Xataka", "https://www.xataka.com/index.xml", "es", "ES", "magazine"),
     "hipertextual": _feed("Hipertextual", "https://hipertextual.com/feed", "es", "ES", "magazine"),
+    # Catalan, Galician and Basque
+    "ara": _feed("Ara (all sections)", "https://www.ara.cat/rss/", "ca", "ES", "newspaper"),
+    "vilaweb": _feed("VilaWeb", "https://www.vilaweb.cat/feed/", "ca", "ES", "newspaper"),
+    "nosdiario": _feed("Nós Diario", "https://www.nosdiario.gal/rss", "gl", "ES", "newspaper"),
+    "berria": _feed(
+        "Berria", "https://www.berria.eus/uploads/feeds/feed_berria_eu.xml", "eu", "ES", "newspaper"
+    ),
+    # Portuguese
+    "observador": _feed("Observador", "https://observador.pt/feed/", "pt", "PT", "newspaper"),
     # Latin America and international news in Spanish
     "infobae_ciencia": _feed(
         "Infobae: ciencia",

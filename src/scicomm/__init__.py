@@ -36,6 +36,14 @@ from ._core.visual import features, vis
 from ._version import __version__
 from .analysis import cliffs_delta, compare, engagement, over_time
 from .assist import review_queue, suggest_codebook
+from .chain import chain_mentions, chain_summary, churnalism, release_coverage, text_reuse, timeline
+from .channels import (
+    download_episodes,
+    podcast_episodes,
+    telegram_channel,
+    wikipedia_citations,
+    wikipedia_pageviews,
+)
 from .factcheck import fact_checks, match_claims
 from .fidelity import code_fidelity, fidelity_pairs
 from .institutions import INSTITUTIONS, funded_by, funded_works, institution_posts
@@ -64,6 +72,15 @@ from .nlp import (
     tfidf_encoder,
     topics,
 )
+from .pressreleases import (
+    EUREKALERT,
+    PRESS_OFFICES,
+    doi_from_title,
+    eurekalert,
+    press_office_releases,
+    release_details,
+)
+from .report import manifest, report
 from .reproducibility import (
     MENTIONS,
     TRANSPARENCY_ITEMS,
@@ -79,6 +96,7 @@ from .reproducibility import (
     validation_sample,
 )
 from .research import cited_research, diffusion, paper_updates, papers
+from .revisions import CORRECTION_NOTES, revisit, revisit_corpus
 from .schema import COLUMNS, combine, conform, pseudonymise
 from .sources import (
     PRESETS,
@@ -95,16 +113,21 @@ from .sources import (
     youtube_videos,
 )
 from .text import LEXICONS, claims, text_features
+from .voices import VOICE_KINDS, quotes, voices
 
 __all__ = [
     "COLUMNS",
+    "CORRECTION_NOTES",
+    "EUREKALERT",
     "FEEDS",
     "INSTITUTIONS",
     "LEXICONS",
     "MENTIONS",
     "OLLAMA",
     "PRESETS",
+    "PRESS_OFFICES",
     "TRANSPARENCY_ITEMS",
+    "VOICE_KINDS",
     "Codebook",
     "TextEmbeddings",
     "__version__",
@@ -114,6 +137,9 @@ __all__ = [
     "bluesky_login",
     "bluesky_search",
     "bluesky_thread",
+    "chain_mentions",
+    "chain_summary",
+    "churnalism",
     "cited_research",
     "claim_support",
     "claims",
@@ -134,10 +160,13 @@ __all__ = [
     "conform",
     "contact_sheet",
     "diffusion",
+    "doi_from_title",
+    "download_episodes",
     "duplicates",
     "embed_texts",
     "engagement",
     "estimate",
+    "eurekalert",
     "evaluate",
     "expand_links",
     "extract",
@@ -155,6 +184,7 @@ __all__ = [
     "krippendorff_alpha",
     "label_studio",
     "load_news",
+    "manifest",
     "mastodon_account",
     "mastodon_hashtag",
     "mastodon_search",
@@ -168,18 +198,26 @@ __all__ = [
     "over_time",
     "paper_updates",
     "papers",
+    "podcast_episodes",
+    "press_office_releases",
     "pseudonymise",
+    "quotes",
     "read_articles",
     "read_codes",
     "read_feed",
     "read_posts",
     "readability",
+    "release_coverage",
+    "release_details",
     "reliability",
     "replications",
+    "report",
     "reproducibility_gap",
     "reproducibility_mentions",
     "reproducibility_profile",
     "review_queue",
+    "revisit",
+    "revisit_corpus",
     "rules_as_codes",
     "scholarly_domain",
     "science_links",
@@ -188,13 +226,19 @@ __all__ = [
     "stability",
     "study_practices",
     "suggest_codebook",
+    "telegram_channel",
     "text_features",
+    "text_reuse",
     "tfidf_encoder",
+    "timeline",
     "topics",
     "transcribe",
     "transparency",
     "validation_sample",
     "vis",
+    "voices",
+    "wikipedia_citations",
+    "wikipedia_pageviews",
     "youtube_comments",
     "youtube_search",
     "youtube_videos",

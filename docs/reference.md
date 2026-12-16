@@ -16,6 +16,40 @@
     options:
       members: [news_feeds, read_feed, gdelt_news, google_news, read_articles, article_text, collect_news, load_news, outlets, FEEDS]
 
+## Press releases and the chain to the news
+
+::: scicomm.pressreleases
+    options:
+      members: [eurekalert, press_office_releases, release_details, doi_from_title, PRESS_OFFICES]
+
+::: scicomm.chain
+    options:
+      members: [release_coverage, churnalism, text_reuse, chain_mentions, chain_summary, timeline]
+
+## Who speaks
+
+::: scicomm.voices
+    options:
+      members: [quotes, voices, VOICE_KINDS]
+
+## Corrections
+
+::: scicomm.revisions
+    options:
+      members: [revisit, revisit_corpus, CORRECTION_NOTES]
+
+## Podcasts, Telegram and Wikipedia
+
+::: scicomm.channels
+    options:
+      members: [podcast_episodes, download_episodes, telegram_channel, wikipedia_citations, wikipedia_pageviews]
+
+## Report and manifest
+
+::: scicomm.report
+    options:
+      members: [report, manifest]
+
 ## The research posts cite
 
 ::: scicomm.links
