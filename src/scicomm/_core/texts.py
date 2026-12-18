@@ -1,3 +1,4 @@
+# Copied from contentcoding by its tools/sync.py: edit it there, not here.
 """Text measures: readability and near duplicates.
 
 Readability in English (Flesch reading ease) and Spanish (Fernández Huerta),

@@ -1,3 +1,4 @@
+# Copied from contentcoding by its tools/sync.py: edit it there, not here.
 """Content analysis of texts and images: codebooks, coders and reliability.
 
 A study codes units (posts, articles, abstracts, images, video frames) with a

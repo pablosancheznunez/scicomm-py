@@ -1,3 +1,4 @@
+# Copied from contentcoding by its tools/sync.py: edit it there, not here.
 """Reading images for analysis, in memory.
 
 An image input is a file, a URL, a list of them, or a table with ``unit_id``

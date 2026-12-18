@@ -1,3 +1,4 @@
+# Copied from contentcoding by its tools/sync.py: edit it there, not here.
 """Finding the same image across sources with a perceptual hash.
 
 The hash is the 64-bit difference hash of photoarchive: the image is reduced,
@@ -151,7 +152,7 @@ def duplicates(
     robust: bool = False,
     legal_basis: str | None = None,
 ) -> pd.DataFrame:
-    """Find the same image published in different places (a figure reused across papers, a post reposted).
+    """Find the same image published more than once (in several sources, or twice in one).
 
     Parameters
     ----------

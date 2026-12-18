@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+* The modules in `_core` are copies of contentcoding, written by its
+  `tools/sync.py`; `core-sync.json` records the source commit and a test fails
+  if a copy is edited here instead of in contentcoding.
+
 ## 0.7.0 (2026-12-18)
 
 * **Models chosen by setting**: `configure(model=...)` and the environment

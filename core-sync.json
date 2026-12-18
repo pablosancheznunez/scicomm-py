@@ -1,0 +1,13 @@
+{
+  "source": "contentcoding",
+  "commit": "a05c98b2fe1203e57f4e05a5b327bdbc16e8f65f",
+  "files": {
+    "src/scicomm/_core/coding.py": "889ec272b6f15e1bf5e007f972415fdf4e18bf7c78cd76ed737198d14f80d621",
+    "src/scicomm/_core/dedup.py": "6331f61e53d14066caab8fd15bd865038666dfd8767acbca8b1d0afb69a68736",
+    "src/scicomm/_core/embeddings.py": "19b60b7297a2b5347ff0bf1ce443257295cb1494581cde7044fd5feb567291e6",
+    "src/scicomm/_core/http.py": "86bfb639d6aab3c90386ed8b7fd581be7da360e9561660380f4eb6e23cd9363a",
+    "src/scicomm/_core/images.py": "d517332d63301d23fe2719b191b1d2a4a98a229084f8d544f6e5d1cc4d88ffb2",
+    "src/scicomm/_core/texts.py": "37250e07f535ddc872f9301ae73870435b098bebd2b7d5c8d0a0b7a715a5087b",
+    "src/scicomm/_core/visual.py": "f0a7dd33badb276552a06a3e181a94f012037920033453f3c928d4ba8bcfac62"
+  }
+}

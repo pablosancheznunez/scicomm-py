@@ -1,3 +1,4 @@
+# Copied from contentcoding by its tools/sync.py: edit it there, not here.
 """Polite network access.
 
 Every request identifies the package and, when given, the researcher's

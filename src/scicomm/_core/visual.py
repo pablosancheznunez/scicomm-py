@@ -1,3 +1,4 @@
+# Copied from contentcoding by its tools/sync.py: edit it there, not here.
 """Visual features, quality control, visual communication and photographic technique.
 
 Every function takes image files or URLs (or a table with ``unit_id`` and
