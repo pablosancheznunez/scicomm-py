@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.7.0 (2026-12-18)
 
 * **Models chosen by setting**: `configure(model=...)` and the environment
   variable `SCICOMM_MODEL` set the model used when a function gets no `model`
