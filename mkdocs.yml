@@ -22,6 +22,7 @@ nav:
   - Home: index.md
   - Tutorial: tutorial.md
   - Studio (web interface): studio.md
+  - AI assistants (MCP): mcp.md
   - Guide:
       - Collecting posts: collect.md
       - News, agencies and press releases: news.md

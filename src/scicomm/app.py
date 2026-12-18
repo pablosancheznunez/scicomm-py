@@ -30,6 +30,8 @@ from scicomm.studio.exports import (
     script,
     to_excel,
 )
+from scicomm.studio.methods import methods_text
+from scicomm.studio.recipes import RECIPES, results_pack, run_recipe
 from scicomm.studio.theme import CSS, PLATFORM_COLOURS, altair_theme
 
 st.set_page_config(page_title="scicomm studio", page_icon=":material/forum:", layout="wide")
@@ -206,31 +208,97 @@ def page_gather() -> None:
                 "into the code.",
             )
         )
+        modes = {
+            T("Búsqueda", "Search"): "search",
+            T("Una cuenta", "One account"): "author",
+            T("Un hilo y sus respuestas", "A thread and its replies"): "thread",
+        }
+        mode = modes[
+            st.radio(T("Qué reunir", "What to gather"), list(modes), horizontal=True) or next(iter(modes))
+        ]
         with st.form("bluesky"):
-            query = st.text_input(T("Búsqueda", "Search"), placeholder="vaccine OR vacuna")
+            hint = {"search": "vaccine OR vacuna", "author": "name.bsky.social",
+                    "thread": "https://bsky.app/profile/…/post/…"}[mode]  # fmt: skip
+            label = {"search": T("Búsqueda", "Search"), "author": T("Cuenta", "Account"),
+                     "thread": T("Enlace de la publicación", "Link to the post")}[mode]  # fmt: skip
+            query = st.text_input(label, placeholder=hint)
             c1, c2, c3 = st.columns(3)
             handle = c1.text_input(T("Usuario", "Handle"), placeholder="name.bsky.social")
             password = c2.text_input(T("Contraseña de aplicación", "App password"), type="password")
             limit = c3.number_input(T("Máximo", "Maximum"), 25, 10000, 500, step=100)
             go = st.form_submit_button(T("Reunir", "Gather"), type="primary")
         if go:
-            if not query.strip():
-                st.error(T("Escribe una búsqueda.", "Give a search."))
+            q = query.strip()
+            if not q:
+                st.error(
+                    T("Escribe una búsqueda, una cuenta o un enlace.", "Give a search, an account or a link.")
+                )
                 return
+            if mode == "search":
+                call = f"sc.bluesky_search({q!r}, max_results={int(limit)})"
+            elif mode == "author":
+                call = f"sc.bluesky_author({q.lstrip('@')!r}, max_results={int(limit)})"
+            else:
+                call = f"sc.bluesky_thread({q!r})"
             with st.spinner("Bluesky…"):
                 try:
-                    sc.bluesky_login(handle or None, password or None)
-                    posts = sc.bluesky_search(query.strip(), max_results=int(limit))
+                    if handle or password or mode == "search":
+                        sc.bluesky_login(handle or None, password or None)
+                    if mode == "search":
+                        posts = sc.bluesky_search(q, max_results=int(limit))
+                    elif mode == "author":
+                        posts = sc.bluesky_author(q.lstrip("@"), max_results=int(limit))
+                    else:
+                        posts = sc.bluesky_thread(q)
                 except Exception as e:
                     fail("Bluesky", e)
-            code = [
-                "sc.bluesky_login()  # reads BLUESKY_HANDLE and BLUESKY_APP_PASSWORD",
-                f"posts = sc.bluesky_search({query.strip()!r}, max_results={int(limit)})",
-            ]
-            load(posts, f"Bluesky: {query.strip()}", code, add=add)
+            code = [f"posts = {call}"]
+            if handle or password or mode == "search":
+                code.insert(0, "sc.bluesky_login()  # reads BLUESKY_HANDLE and BLUESKY_APP_PASSWORD")
+            load(posts, f"Bluesky: {q}", code, add=add)
             st.rerun()
 
     elif source == 3:
+        comments = st.radio(
+            T("Qué reunir", "What to gather"),
+            [
+                T("Vídeos de una búsqueda", "Videos from a search"),
+                T("Comentarios de vídeos", "Comments on videos"),
+            ],
+            horizontal=True,
+        ) == T("Comentarios de vídeos", "Comments on videos")
+        if comments:
+            with st.form("youtube_comments"):
+                links = st.text_area(
+                    T(
+                        "Enlaces o identificadores de vídeos, uno por línea",
+                        "Video links or ids, one per line",
+                    ),
+                    placeholder="https://www.youtube.com/watch?v=…",
+                )
+                c1, c2 = st.columns(2)
+                key = c1.text_input(T("Clave de la API de YouTube", "YouTube API key"), type="password")
+                per = c2.number_input(T("Máximo por vídeo", "Maximum per video"), 20, 5000, 500, step=100)
+                go = st.form_submit_button(T("Reunir", "Gather"), type="primary")
+            if go:
+                ids = [sc.youtube_id(v) for v in links.splitlines() if v.strip()]
+                if not ids:
+                    st.error(T("Pega al menos un enlace.", "Paste at least one link."))
+                    return
+                with st.spinner("YouTube…"):
+                    try:
+                        posts = sc.youtube_comments(ids, max_per_video=int(per), api_key=key or None)
+                    except Exception as e:
+                        fail("YouTube", e)
+                code = [f"posts = sc.youtube_comments({ids!r}, max_per_video={int(per)})  # YOUTUBE_API_KEY"]
+                load(
+                    posts,
+                    T(f"Comentarios de {len(ids)} vídeos", f"Comments on {len(ids)} videos"),
+                    code,
+                    add=add,
+                )
+                st.rerun()
+            return
         with st.form("youtube"):
             query = st.text_input(T("Búsqueda", "Search"), placeholder="vacunas ARNm")
             c1, c2 = st.columns(2)
@@ -526,6 +594,19 @@ def tab_research(posts: pd.DataFrame) -> None:
         st.altair_chart(
             charts.bars(top, "posts", "dois", x_title=T("publicaciones", "posts")), width="stretch"
         )
+        every = dois.groupby("dois").size().sort_values(ascending=False).index
+        st.download_button(
+            T(f"Los {len(every)} DOI, para metascience", f"The {len(every)} DOIs, for metascience"),
+            "\n".join(every) + "\n",
+            "dois.txt",
+            "text/plain",
+            help=T(
+                "Ábrelos en metascience studio (Importar > Lista de DOI) para estudiar esa investigación: "
+                "impacto, acceso abierto, colaboración, integridad.",
+                "Open them in metascience studio (Import > List of DOIs) to study that research: impact, "
+                "open access, collaboration, integrity.",
+            ),
+        )
 
     st.subheader(T("Los estudios, en OpenAlex y Crossref", "The studies, in OpenAlex and Crossref"))
     st.caption(
@@ -585,10 +666,52 @@ def tab_voices(posts: pd.DataFrame) -> None:
         table(top.reset_index().head(20))
 
 
+def ready_question(posts: pd.DataFrame) -> None:
+    """One click runs every analysis that answers a research question."""
+    st.subheader(T("Responder una pregunta", "Answer a question"))
+    recipes = {T(*r.title): r for r in RECIPES.values()}
+    recipe = recipes[
+        st.selectbox(T("Pregunta", "Question"), list(recipes), key="recipe") or next(iter(recipes))
+    ]
+    st.caption(T(*recipe.question))
+    key = f"recipe:{recipe.id}"
+    if st.button(T("Responder", "Answer"), type="primary"):
+        with st.spinner(T("Calculando…", "Computing…")):
+            S.cache[key] = run_recipe(recipe, posts)
+    if key not in S.cache:
+        return
+    results, skipped = S.cache[key]
+    for step in recipe.steps:
+        if step.name in results:
+            record(step.code)
+            if isinstance(results[step.name], pd.DataFrame | pd.Series):
+                S.results[step.name] = results[step.name]
+    st.success(T(
+        f"Hecho: {len(results)} análisis. Míralos aquí o descárgalos juntos.",
+        f"Done: {len(results)} analyses. See them here or download them together.",
+    ))  # fmt: skip
+    if skipped:
+        st.caption(T("Sin datos para: ", "No data for: ") + ", ".join(T(*s.heading) for s in skipped))
+    for step in recipe.steps:
+        if step.name in results:
+            with st.expander(T(*step.heading)):
+                value = results[step.name]
+                if len(value):
+                    table(value, height=300)
+                else:
+                    st.caption(T("Nada que señalar con estos datos.", "Nothing to report with these data."))
+    pack = results_pack(recipe, posts, results, S.code, lang=S.lang, skipped=skipped)
+    st.download_button(T("Descargar la respuesta (informe, tablas, código y métodos)",
+                         "Download the answer (report, tables, code and methods)"),
+                       pack, f"{recipe.id}.zip", key="recipe_pack")  # fmt: skip
+    st.divider()
+
+
 def page_measure() -> None:
     """Measure reach, language, research and voices."""
     posts = S.posts
     st.header(T("Medir", "Measure"))
+    ready_question(posts)
     tabs = st.tabs(
         [
             T("Alcance", "Reach"),
@@ -709,21 +832,85 @@ def page_code() -> None:
         )
         table(agree)
 
-    with st.expander(T("Codificar con un modelo de lenguaje", "Code with a language model")):
-        st.write(
-            T(
-                "Un modelo puede codificar todo el corpus con el mismo libro, y compararse con las personas. "
-                "Necesita una clave de API; hazlo desde Python:",
-                "A model can code the whole corpus with the same book, and be compared with the people. "
-                "It needs an API key; do it from Python:",
-            )
+    st.subheader(T("3. Codificar con un modelo de lenguaje", "3. Code with a language model"))
+    model_coding(posts, book, make, S.results.get("codes"))
+
+
+PROVIDERS = {
+    "Claude (Anthropic)": ("anthropic", sc.default_model()),
+    "Ollama (local)": ("ollama", "llama3.1"),
+    T("Otro servidor compatible con OpenAI", "Other OpenAI-compatible server"): ("openai", "gpt-4o-mini"),
+}
+
+
+def model_coding(posts: pd.DataFrame, book: Any, make: str, human: pd.DataFrame | None) -> None:
+    """Code a sample with a language model and, if people coded it too, compare them."""
+    st.write(
+        T(
+            "Un modelo codifica las publicaciones con el mismo libro. Si ya has subido hojas de personas, "
+            "se compara con ellas: así sabes si puedes fiarte del modelo antes de codificar todo el corpus.",
+            "A model codes the posts with the same book. If you uploaded people's sheets, it is compared "
+            "with them: so you know whether to trust the model before coding the whole corpus.",
         )
-        st.code(
-            f"{make}\n"
-            "model_codes = sc.code_texts(posts, book)  # ANTHROPIC_API_KEY, or configure(model=...)\n"
-            "sc.evaluate(sc.read_codes(['coding_sheet.xlsx'], book=book), model_codes)",
-            language="python",
+    )
+    c1, c2, c3 = st.columns(3)
+    provider_label = c1.selectbox(T("Modelo de", "Model from"), list(PROVIDERS)) or next(iter(PROVIDERS))
+    provider, default = PROVIDERS[provider_label]
+    model = c2.text_input(T("Modelo", "Model"), default)
+    n = int(c3.number_input(T("Publicaciones", "Posts"), 5, max(5, len(posts)), min(50, len(posts))))
+    base_url = ""
+    if provider == "openai":
+        base_url = st.text_input(T("Dirección del servidor", "Server address"), "https://api.openai.com/v1")
+    key = ""
+    if provider != "ollama":
+        key = st.text_input(
+            T("Clave de la API", "API key"),
+            type="password",
+            help=T("Solo se usa en esta sesión; no se guarda ni se escribe en el código.",
+                   "Only used in this session; never saved or written into the code."),
+        )  # fmt: skip
+    sample = posts.sample(n=min(n, len(posts)), random_state=1)
+    cost = sc.estimate(sample, book)
+    st.caption(
+        T(
+            f"{cost['calls']} llamadas, unos {cost['input_tokens']:,} tokens de entrada y {cost['output_tokens']:,} de salida.",
+            f"{cost['calls']} calls, about {cost['input_tokens']:,} input and {cost['output_tokens']:,} output tokens.",
         )
+    )
+    if not st.button(T("Codificar con el modelo", "Code with the model")):
+        if "model_codes" in S.results:
+            table(S.results["model_codes"], height=300)
+        return
+    try:
+        if provider == "anthropic":
+            import anthropic
+
+            ask = sc.claude_asker(model, client=anthropic.Anthropic(api_key=key or None))
+            spec = f"model={model!r}"
+        elif provider == "ollama":
+            ask = sc.openai_asker(model, base_url="http://localhost:11434/v1")
+            spec = f"ask=sc.openai_asker({model!r}, base_url='http://localhost:11434/v1')"
+        else:
+            ask = sc.openai_asker(model, base_url=base_url, api_key=key or None)
+            spec = f"ask=sc.openai_asker({model!r}, base_url={base_url!r})  # OPENAI_API_KEY"
+        with st.spinner(T("El modelo está codificando…", "The model is coding…")):
+            codes = sc.code_texts(sample, book, ask=ask, coder=f"model:{model}")
+    except Exception as e:
+        fail(T("Modelo", "Model"), e)
+    record(make)
+    record(f"model_codes = sc.code_texts(posts.sample(n={len(sample)}, random_state=1), book, {spec})")
+    S.results["model_codes"] = codes
+    table(codes, height=300)
+    if human is not None and len(human):
+        both = pd.concat([human, codes], ignore_index=True)
+        people = sorted(set(human["coder"]))
+        try:
+            S.results["model_vs_people"] = sc.evaluate(both, people, candidates=[f"model:{model}"])
+        except Exception as e:
+            fail(T("Comparación", "Comparison"), e)
+        record("model_vs_people = sc.evaluate(pd.concat([codes, model_codes]), sorted(set(codes['coder'])))")
+        st.caption(T("Acuerdo del modelo con las personas", "Agreement of the model with the people"))
+        table(S.results["model_vs_people"])
 
 
 # -- 5. export -------------------------------------------------------------------------------------
@@ -762,6 +949,20 @@ def page_export() -> None:
         c3.download_button(
             T("Descargar el informe", "Download the report"), S.report, "report.html", "text/html"
         )
+
+    st.subheader(T("Texto de métodos", "Methods text"))
+    st.caption(
+        T(
+            "Un borrador de la sección de métodos de tu artículo, escrito a partir de lo que has hecho, "
+            "con sus referencias. Revísalo y añade lo que solo tú sabes.",
+            "A draft of your paper's methods section, written from what you did, with its references. "
+            "Check it and add what only you know.",
+        )
+    )
+    methods = methods_text(S.code, n=len(posts), lang=S.lang)
+    with st.container(border=True, height=420):
+        st.markdown(methods.replace("## ", "##### "))
+    st.download_button(T("Métodos (Markdown)", "Methods (Markdown)"), methods, "methods.md", "text/markdown")
 
     st.subheader(T("Código", "Code"))
     st.caption(

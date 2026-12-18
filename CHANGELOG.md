@@ -1,5 +1,28 @@
 # Changelog
 
+## 0.9.0 (2026-12-18)
+
+* **Ready questions** in the studio: *Is the science exaggerated?*, *Who
+  speaks?* and *Reach and conversation* run every measure that answers them in
+  one click and download as one results pack (HTML report, Excel, Python code,
+  methods text). The engine is `scicomm.studio.recipes`.
+* **Methods text** (`scicomm.studio.methods.methods_text`): a draft methods
+  section, with references, written from the recorded code; in the studio's
+  Export step.
+* The studio gathers Bluesky accounts and threads and YouTube comments.
+  `bluesky_thread()` takes bsky.app links (`bluesky_uri()`), and
+  `youtube_comments()` takes video links (`youtube_id()`).
+* The studio codes with a language model (Claude, Ollama or an
+  OpenAI-compatible server), shows the expected tokens first and compares the
+  model with human coders.
+* The DOIs of the research cited in a corpus download as `dois.txt`, which
+  metascience studio opens.
+* **MCP server** (`scicomm mcp`, extra `mcp`): AI assistants gather posts,
+  answer the ready questions and save results packs, with every step recorded
+  as code (`scicomm.mcp_server`).
+* **Hosting**: `streamlit_app.py`, `requirements.txt` and
+  `.streamlit/config.toml` let Streamlit Community Cloud host the studio.
+
 ## 0.8.0 (2026-12-18)
 
 * **scicomm studio**, the web interface for people who do not program

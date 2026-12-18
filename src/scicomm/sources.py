@@ -220,10 +220,13 @@ def youtube_comments(
     order: str = "relevance",
     api_key: str | None = None,
 ) -> pd.DataFrame:
-    """Top-level comments of YouTube videos (``kind="comment"``, ``parent_id`` the video)."""
+    """Top-level comments of YouTube videos (``kind="comment"``, ``parent_id`` the video).
+
+    ``video_ids`` are ids or links (``watch?v=``, ``youtu.be/``, ``shorts/``).
+    """
     key = _key(api_key)
     rows = []
-    for vid in video_ids:
+    for vid in (youtube_id(v) for v in video_ids):
         token, n = None, 0
         while n < max_per_video:
             try:
@@ -637,8 +640,31 @@ def bluesky_author(actor: str, *, max_results: int = 500, include_reposts: bool 
     return conform(rows)
 
 
+def youtube_id(video: str) -> str:
+    """Return the id of a YouTube video from its id or any of its links."""
+    video = video.strip()
+    m = re.search(r"(?:v=|youtu\.be/|shorts/|embed/|live/)([\w-]{11})", video)
+    return m.group(1) if m else video
+
+
+def bluesky_uri(post: str) -> str:
+    """Return the ``at://`` address of a Bluesky post from its address or its bsky.app link."""
+    post = post.strip()
+    m = re.match(r"https?://bsky\.app/profile/([^/]+)/post/([^/?#]+)", post)
+    if not m:
+        return post
+    actor, rkey = m.groups()
+    if not actor.startswith("did:"):
+        actor = _bsky("com.atproto.identity.resolveHandle", {"handle": actor})["did"]
+    return f"at://{actor}/app.bsky.feed.post/{rkey}"
+
+
 def bluesky_thread(uri: str, *, depth: int = 10) -> pd.DataFrame:
-    """A Bluesky post and its replies, flattened (``parent_id`` links each reply to its parent)."""
+    """A Bluesky post and its replies, flattened (``parent_id`` links each reply to its parent).
+
+    ``uri`` is the post's ``at://`` address or its bsky.app link.
+    """
+    uri = bluesky_uri(uri)
     data = _bsky("app.bsky.feed.getPostThread", {"uri": uri, "depth": depth})
     rows: list[dict[str, Any]] = []
 

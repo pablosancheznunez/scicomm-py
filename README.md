@@ -53,16 +53,22 @@ pip install scicomm
 pip install "scicomm[models]"   # Claude
 pip install "scicomm[video]"    # frames and transcripts
 pip install "scicomm[app]"      # scicomm studio, the web interface: scicomm app
+pip install "scicomm[mcp]"      # for AI assistants: scicomm mcp
 pip install git+https://github.com/pablosancheznunez/scicomm-py   # development version
 ```
 
 ## Without programming
 
-`scicomm app` opens **scicomm studio** in the browser, in Spanish or English:
-gather posts (Mastodon, Bluesky, YouTube, news, exported files), read them,
-measure reach, language, research and voices, prepare coding sheets and measure
-agreement, and export to Excel, an HTML report, a project file and the Python
-code of every step.
+`scicomm app` opens **scicomm studio** in the browser, in Spanish or English
+(in one line: `uvx --from "scicomm[app]" scicomm app`): gather posts
+(Mastodon, Bluesky searches, accounts and threads, YouTube videos and comments,
+news, exported files), read them, answer ready research questions in one click,
+prepare coding sheets, measure agreement, code with a language model and
+compare it with people, and export to Excel, an HTML report, a draft methods
+section, a project file and the Python code of every step.
+
+`scicomm mcp` serves the same questions to Claude and other AI assistants
+through the Model Context Protocol.
 
 ## Example: how is mRNA research framed on YouTube and Bluesky?
 

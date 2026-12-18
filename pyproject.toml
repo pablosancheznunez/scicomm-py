@@ -43,7 +43,8 @@ embeddings = ["open_clip_torch>=2.20", "torch>=2.0"]
 nlp = ["sentence-transformers>=3.0"]
 video = ["opencv-python-headless>=4.8,<5", "faster-whisper>=1.0"]
 notebook = ["tqdm>=4.60"]
-app = ["streamlit>=1.40", "altair>=5", "openpyxl>=3.1"]
+app = ["streamlit>=1.40,<2", "altair>=5,<7", "openpyxl>=3.1,<4"]
+mcp = ["mcp>=1.2,<3", "openpyxl>=3.1,<4"]
 docs = ["mkdocs-material>=9.5", "mkdocstrings[python]>=0.25"]
 dev = ["pytest>=7.4", "pytest-cov>=4.1", "ruff>=0.17,<0.18", "mypy>=1.8", "pandas-stubs", "types-requests"]
 
@@ -79,6 +80,9 @@ ignore = ["D105", "D107", "D203", "D213", "D401", "RUF001", "RUF002", "RUF003"]
 "src/scicomm/links.py" = ["E501"]  # domain tables
 "src/scicomm/text.py" = ["E501"]  # lexicons
 "src/scicomm/app.py" = ["E501"]  # interface text in two languages
+"src/scicomm/studio/methods.py" = ["E501"]  # sentences in two languages
+"src/scicomm/studio/recipes.py" = ["E501"]  # one step per line
+"src/scicomm/mcp_server.py" = ["E501"]  # tool descriptions
 
 [tool.mypy]
 python_version = "3.10"

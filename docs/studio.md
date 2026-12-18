@@ -10,6 +10,13 @@ pip install "scicomm[app]"
 scicomm app
 ```
 
+Or, with [uv](https://docs.astral.sh/uv/), in one line and without installing
+anything permanently:
+
+```bash
+uvx --from "scicomm[app]" scicomm app
+```
+
 The studio opens in the browser, in Spanish or English (choose in the
 sidebar). The conversation is its look: every page opens with a speech
 bubble, posts appear as the messages they were, each platform keeps one
@@ -23,11 +30,13 @@ line.
   ([`example_posts()`](reference.md)). No account wrote them; use them to
   learn, not as data.
 * **Mastodon**: a hashtag on any server, without an account.
-* **Bluesky**: a search; it asks for an *app password*, never the account
+* **Bluesky**: a search, one account, or a thread and all its replies (paste
+  the bsky.app link). Searching asks for an *app password*, never the account
   password. The password stays in the session and is not written into the
   code, which reads `BLUESKY_HANDLE` and `BLUESKY_APP_PASSWORD` instead.
-* **YouTube**: a search, with a free YouTube Data API key (not written into the
-  code either; the script reads `YOUTUBE_API_KEY`).
+* **YouTube**: the videos of a search, or the comments on videos (paste their
+  links), with a free YouTube Data API key (not written into the code either;
+  the script reads `YOUTUBE_API_KEY`).
 * **News**: Google News (about 100 recent headlines) or GDELT (world news of
   the last three months).
 * **Exported file**: exports of TikTok's Research API, Meta's Content Library,
@@ -44,11 +53,28 @@ and words, which can replace the data with the posts that pass.
 
 ## 3. Measure
 
+### Answer a question
+
+At the top of the page, three ready questions run every measure that answers
+them in one click:
+
+| Question | What it runs |
+|---|---|
+| Is the science exaggerated? | Claim strength (Sumner et al., 2014), engagement by claim strength, checkable claims, reproducibility mentions, health news criteria |
+| Who speaks? | Direct quotes, voices per piece, gender balance of sources, institutions named |
+| Reach and conversation | Posts per month and platform, engagement and its differences between platforms, links to research, text features, account profiles |
+
+**Download the answer** gives one zip with a report (HTML), every table
+(Excel), the Python code that repeats it and a draft of the methods section
+with its references. In Python the engine is `scicomm.studio.recipes`.
+
+### The tabs
+
 | Tab | What it shows | Functions |
 |---|---|---|
 | Reach | Interactions per platform (one dot per post, median), accounts | `engagement()` |
 | Language | Style per platform, strength of claims, whether stronger claims travel further, claims worth checking | `text_features()`, `claim_strength()`, `compare()`, `claims()` |
-| Research | Posts that link to research, most linked studies; on request, the studies in OpenAlex and Crossref, with retractions and corrections | `science_links()`, `cited_research()`, `diffusion()` |
+| Research | Posts that link to research, most linked studies (and all their DOIs, as `dois.txt` for metascience studio); on request, the studies in OpenAlex and Crossref, with retractions and corrections | `science_links()`, `cited_research()`, `diffusion()` |
 | Voices | Who is quoted, women among sources, institutions named | `quotes()`, `speaker_gender()`, `gender_balance()`, `named_institutions()` |
 
 ## 4. Code
@@ -57,13 +83,37 @@ Choose a ready-made codebook (news frames, science frames, worth checking,
 claims, communicator, purpose, tone, health news quality, institutional
 communication, reproducibility, stance on a topic), draw a sample and
 download the coding sheet with its codebook. Upload the filled sheets, one per
-person, to get Krippendorff's alpha for each variable. Coding with a language
-model needs an API key and is done from Python; the studio shows the code.
+person, to get Krippendorff's alpha for each variable.
+
+Then a language model can code a sample with the same codebook: Claude (with an
+Anthropic API key), a local model through Ollama (no key, nothing leaves the
+computer) or any OpenAI-compatible server. The studio shows the expected
+number of calls and tokens first. If people coded too, the model is compared
+with them (`evaluate()`), so you know whether to trust it before coding the
+whole corpus. The key is used in the session only and never written into the
+code.
 
 ## 5. Export
 
 * **Excel** with the posts and every table computed, **CSV** of the posts.
 * **HTML report**, the same as [`report()`](report.md).
+* **Methods text**: a draft of the methods section of your paper, written from
+  what you did, with the version, the date and the references
+  (`scicomm.studio.methods.methods_text`).
 * **Python code** of everything done, to run again or put in a paper's
   materials.
 * **Project file** (zip with the posts and the code), to carry on another day.
+
+## Online
+
+The repository has what [Streamlit Community Cloud](https://streamlit.io/cloud)
+needs to host the studio (`streamlit_app.py`, `requirements.txt` and
+`.streamlit/config.toml`); it always installs the version released on PyPI.
+A hosted studio suits teaching and the example; for posts you collected, run it
+on your computer.
+
+## Through an AI assistant
+
+`scicomm mcp` (with `pip install "scicomm[mcp]"`) serves the same ready
+questions to Claude and other assistants through the Model Context Protocol;
+see [AI assistants](mcp.md).

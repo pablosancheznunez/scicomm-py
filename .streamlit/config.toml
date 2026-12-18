@@ -1,0 +1,9 @@
+# The studio's look, for `streamlit run` from this folder and for Streamlit Community Cloud.
+# Written from STREAMLIT_FLAGS in src/scicomm/studio/theme.py; a test keeps them equal.
+
+[theme]
+base = "light"
+primaryColor = "#B3195C"
+backgroundColor = "#F5F3FA"
+secondaryBackgroundColor = "#EBE6F5"
+textColor = "#24163A"
