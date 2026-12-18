@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.8.0 (2026-12-18)
 
 * **scicomm studio**, the web interface for people who do not program
   (`pip install "scicomm[app]"`, then `scicomm app`): gather posts from
