@@ -3,6 +3,11 @@
 `scicomm` es un paquete de Python para estudiar la comunicación científica en
 redes sociales y en la web, con personas y con modelos de lenguaje.
 
+* **Sin programar**: `pip install "scicomm[app]"` y `scicomm app` abren
+  **scicomm studio** en el navegador, en español o inglés: reunir
+  publicaciones, leerlas, medirlas, preparar hojas de codificación, calcular el
+  acuerdo y exportar a Excel, un informe HTML, un proyecto y el código Python de
+  cada paso ([más](studio.md)).
 * **Recoge** publicaciones de YouTube y Bluesky, y lee las exportaciones de
   TikTok Research API, Meta Content Library, X y Reddit, en una misma tabla.
 * **Enlaza** cada publicación con la investigación que cita (DOI, arXiv,

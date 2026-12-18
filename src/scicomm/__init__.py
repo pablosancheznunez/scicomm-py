@@ -64,6 +64,7 @@ from .exaggeration import (
     health_news_criteria,
     overclaiming,
 )
+from .examples import example_posts
 from .factcheck import fact_checks, match_claims
 from .fidelity import code_fidelity, fidelity_pairs
 from .impact import after_retraction, attention_and_citations, citation_trajectory, retraction_status
@@ -215,6 +216,7 @@ __all__ = [
     "eurekalert",
     "evaluate",
     "exaggeration",
+    "example_posts",
     "expand_links",
     "extract",
     "extract_dois",

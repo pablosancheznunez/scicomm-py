@@ -1,0 +1,55 @@
+"""scicomm studio, driven as a person would (no network: the example corpus)."""
+
+from pathlib import Path
+
+import pytest
+
+pytest.importorskip("streamlit")
+pytest.importorskip("altair")
+from streamlit.testing.v1 import AppTest
+
+APP = Path(__file__).parents[1] / "src" / "scicomm" / "app.py"
+
+
+def start() -> AppTest:
+    at = AppTest.from_file(str(APP), default_timeout=240)
+    at.run()
+    return at
+
+
+def test_opens_on_gather() -> None:
+    at = start()
+    assert not at.exception
+    assert at.header[0].value == "Reunir publicaciones"
+
+
+def test_example_through_every_step() -> None:
+    at = start()
+    at.button[0].click().run()  # load the example
+    assert not at.exception, at.exception
+    assert "360" in at.sidebar.success[0].value
+    for step in (1, 2, 3, 4):
+        at.sidebar.radio[0].set_value(at.sidebar.radio[0].options[step]).run()
+        assert not at.exception, (step, at.exception)
+    code = at.code[0].value
+    assert "posts = sc.example_posts()" in code
+    assert "sc.claim_strength(posts)" in code and "sc.quotes(posts)" in code
+    labels = [b.label for b in at.get("download_button")]
+    assert {"Excel", "CSV"} <= set(labels)
+    # The recorded code runs on its own and gives the same tables.
+    namespace: dict = {}
+    exec(code, namespace)
+    assert len(namespace["posts"]) == 360 and "claim_level" in namespace["strength"]
+
+
+def test_english() -> None:
+    at = start()
+    at.sidebar.selectbox[0].set_value("English").run()
+    assert at.header[0].value == "Gather posts"
+
+
+def test_mastodon_needs_a_hashtag() -> None:
+    at = start()
+    at.radio[0].set_value("Mastodon").run()
+    at.button[0].click().run()
+    assert at.error and "etiqueta" in at.error[0].value

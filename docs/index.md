@@ -18,6 +18,7 @@ and the evaluation of models against people that a methods section needs.
 pip install scicomm
 pip install "scicomm[models]"   # Claude
 pip install "scicomm[video]"    # frames and transcripts
+pip install "scicomm[app]"      # scicomm studio, the web interface: scicomm app
 pip install git+https://github.com/pablosancheznunez/scicomm-py   # development version
 ```
 

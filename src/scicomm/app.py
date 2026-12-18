@@ -1,0 +1,797 @@
+"""scicomm studio: the package with a web interface, for people who do not program.
+
+Start it with ``scicomm app`` (needs ``pip install "scicomm[app]"``). The
+studio follows five steps, Gather, Read, Measure, Code and Export, and records
+every step as Python code, so a study made with the mouse can be saved,
+shared and run again as a script.
+"""
+
+from __future__ import annotations
+
+import tempfile
+from collections.abc import Callable
+from html import escape
+from pathlib import Path
+from typing import Any, NoReturn
+
+import altair as alt
+import pandas as pd
+import streamlit as st
+
+import scicomm as sc
+from scicomm import codebooks
+from scicomm.studio import charts
+from scicomm.studio.exports import (
+    coding_pack,
+    flat,
+    load_project,
+    posts_html,
+    save_project,
+    script,
+    to_excel,
+)
+from scicomm.studio.theme import CSS, PLATFORM_COLOURS, altair_theme
+
+st.set_page_config(page_title="scicomm studio", page_icon=":material/forum:", layout="wide")
+st.markdown(CSS, unsafe_allow_html=True)
+alt.theme.register("scicomm", enable=True)(altair_theme)  # type: ignore[arg-type]
+
+STATE: dict[str, Any] = {"lang": "es", "posts": None, "code": [], "results": {}, "label": "", "cache": {}}
+for key, value in STATE.items():
+    if key not in st.session_state:
+        st.session_state[key] = value if not isinstance(value, list | dict) else type(value)()
+S = st.session_state
+
+
+def T(es: str, en: str) -> str:  # noqa: N802
+    """Text in the language chosen in the sidebar."""
+    return es if S.lang == "es" else en
+
+
+def record(line: str) -> None:
+    """Add a line to the Python code of the session (once)."""
+    if line not in S.code:
+        S.code.append(line)
+
+
+def load(posts: pd.DataFrame, label: str, code: list[str], *, add: bool = False) -> None:
+    """Make ``posts`` the data of the session, or add them to the posts already there."""
+    if add and S.posts is not None:
+        posts = sc.combine(S.posts, posts)
+        code = [
+            *S.code,
+            *[c.replace("posts = ", "new = ", 1) for c in code],
+            "posts = sc.combine(posts, new)",
+        ]
+        label = f"{S.label} + {label}"
+    S.posts, S.label, S.results, S.cache = posts, label, {}, {}
+    S.code = list(code)
+
+
+def compute(name: str, code: str, fn: Callable[[], Any]) -> Any:
+    """Run an analysis once per data and settings, keep its tables for export and record its code."""
+    if code not in S.cache:
+        S.cache[code] = fn()
+    result = S.cache[code]
+    if isinstance(result, pd.DataFrame | pd.Series):
+        S.results[name] = result
+    record(code)
+    return result
+
+
+def table(df: pd.DataFrame | pd.Series, height: int | None = None) -> None:
+    """Show a table with lists as text and decimals rounded."""
+    df = flat(df)
+    floats = df.select_dtypes("float").columns
+    df[floats] = df[floats].round(3)
+    if height and len(df) > 8:
+        st.dataframe(df, hide_index=True, height=height)
+    else:
+        st.dataframe(df, hide_index=True)
+
+
+def fail(where: str, error: Exception) -> NoReturn:
+    """Say what went wrong and stop this page."""
+    st.error(f"{where}: {error}")
+    st.stop()
+    raise AssertionError  # st.stop() does not return
+
+
+# -- sidebar ---------------------------------------------------------------------------------------
+
+with st.sidebar:
+    st.title("scicomm studio")
+    S.lang = {"Español": "es", "English": "en"}[
+        st.selectbox("Idioma / Language", ["Español", "English"], index=0 if S.lang == "es" else 1)
+        or "Español"
+    ]
+    steps = [
+        T("1. Reunir", "1. Gather"),
+        T("2. Leer", "2. Read"),
+        T("3. Medir", "3. Measure"),
+        T("4. Codificar", "4. Code"),
+        T("5. Exportar", "5. Export"),
+    ]
+    step = steps.index(st.radio(T("Paso", "Step"), steps, label_visibility="collapsed") or steps[0])
+    if S.posts is not None:
+        st.success(T(f"{len(S.posts):,} publicaciones", f"{len(S.posts):,} posts"))
+        st.caption(S.label)
+    else:
+        st.info(T("Empieza reuniendo publicaciones.", "Start by gathering posts."))
+    st.divider()
+    st.caption(
+        T(
+            "scicomm estudia cómo se comunica la ciencia en redes sociales y medios. Cada paso queda "
+            "escrito como código Python.",
+            "scicomm studies how science is communicated on social media and in the news. Every step "
+            "is written down as Python code.",
+        )
+    )
+
+
+# -- 1. gather -------------------------------------------------------------------------------------
+
+
+def page_gather() -> None:
+    """Load posts from the example, a platform, the news, a file or a project."""
+    st.header(T("Reunir publicaciones", "Gather posts"))
+    st.write(
+        T(
+            "Elige de dónde vienen las publicaciones. Puedes juntar varias plataformas: marca "
+            "«Añadir a las que ya tengo».",
+            "Choose where the posts come from. You can put several platforms together: tick "
+            "“Add to the posts I have”.",
+        )
+    )
+    options = [
+        T("Ejemplo para practicar", "Example to practise"),
+        "Mastodon",
+        "Bluesky",
+        "YouTube",
+        T("Noticias", "News"),
+        T("Archivo exportado", "Exported file"),
+        T("Abrir un proyecto", "Open a project"),
+    ]
+    source = options.index(st.radio(T("Origen", "Source"), options, horizontal=True) or options[0])
+    add = False
+    if S.posts is not None and source not in (0, 6):
+        add = st.checkbox(T("Añadir a las que ya tengo", "Add to the posts I have"))
+
+    if source == 0:
+        st.write(
+            T(
+                "360 publicaciones **inventadas** sobre cinco estudios reales (AlphaFold, la vacuna de "
+                "Pfizer, la replicación en psicología, los bulos en Twitter y el artículo retractado de "
+                "Wakefield), en YouTube, Bluesky, Mastodon, TikTok y prensa. Sirven para aprender, no "
+                "como datos.",
+                "360 **invented** posts about five real studies (AlphaFold, the Pfizer vaccine, "
+                "replication in psychology, false news on Twitter and the retracted Wakefield paper), "
+                "on YouTube, Bluesky, Mastodon, TikTok and the news. Use them to learn, not as data.",
+            )
+        )
+        if st.button(T("Cargar el ejemplo", "Load the example"), type="primary"):
+            load(
+                sc.example_posts(), T("Ejemplo inventado", "Invented example"), ["posts = sc.example_posts()"]
+            )
+            st.rerun()
+
+    elif source == 1:
+        with st.form("mastodon"):
+            tag = st.text_input(T("Etiqueta", "Hashtag"), placeholder="vacunas")
+            c1, c2 = st.columns(2)
+            instance = c1.text_input(T("Servidor", "Server"), "mastodon.social")
+            limit = c2.number_input(T("Máximo", "Maximum"), 20, 5000, 400, step=100)
+            go = st.form_submit_button(T("Reunir", "Gather"), type="primary")
+        if go:
+            if not tag.strip():
+                st.error(T("Escribe una etiqueta.", "Give a hashtag."))
+                return
+            call = f"sc.mastodon_hashtag({tag.strip()!r}, instance={instance!r}, max_results={int(limit)})"
+            with st.spinner("Mastodon…"):
+                try:
+                    posts = sc.mastodon_hashtag(tag.strip(), instance=instance, max_results=int(limit))
+                except Exception as e:
+                    fail("Mastodon", e)
+            load(posts, f"Mastodon #{tag.strip().lstrip('#')}", [f"posts = {call}"], add=add)
+            st.rerun()
+
+    elif source == 2:
+        st.caption(
+            T(
+                "Bluesky pide iniciar sesión con una contraseña de aplicación (Ajustes > Privacidad y "
+                "seguridad > Contraseñas de aplicación), nunca la de la cuenta. Solo se guarda en esta "
+                "sesión y no se escribe en el código.",
+                "Bluesky asks you to sign in with an app password (Settings > Privacy and security > App "
+                "passwords), never the account password. It stays in this session and is not written "
+                "into the code.",
+            )
+        )
+        with st.form("bluesky"):
+            query = st.text_input(T("Búsqueda", "Search"), placeholder="vaccine OR vacuna")
+            c1, c2, c3 = st.columns(3)
+            handle = c1.text_input(T("Usuario", "Handle"), placeholder="name.bsky.social")
+            password = c2.text_input(T("Contraseña de aplicación", "App password"), type="password")
+            limit = c3.number_input(T("Máximo", "Maximum"), 25, 10000, 500, step=100)
+            go = st.form_submit_button(T("Reunir", "Gather"), type="primary")
+        if go:
+            if not query.strip():
+                st.error(T("Escribe una búsqueda.", "Give a search."))
+                return
+            with st.spinner("Bluesky…"):
+                try:
+                    sc.bluesky_login(handle or None, password or None)
+                    posts = sc.bluesky_search(query.strip(), max_results=int(limit))
+                except Exception as e:
+                    fail("Bluesky", e)
+            code = [
+                "sc.bluesky_login()  # reads BLUESKY_HANDLE and BLUESKY_APP_PASSWORD",
+                f"posts = sc.bluesky_search({query.strip()!r}, max_results={int(limit)})",
+            ]
+            load(posts, f"Bluesky: {query.strip()}", code, add=add)
+            st.rerun()
+
+    elif source == 3:
+        with st.form("youtube"):
+            query = st.text_input(T("Búsqueda", "Search"), placeholder="vacunas ARNm")
+            c1, c2 = st.columns(2)
+            key = c1.text_input(
+                T("Clave de la API de YouTube", "YouTube API key"),
+                type="password",
+                help=T(
+                    "Gratis en Google Cloud Console. No se escribe en el código.",
+                    "Free from Google Cloud Console. It is not written into the code.",
+                ),
+            )
+            limit = c2.number_input(T("Máximo de vídeos", "Maximum videos"), 10, 2000, 200, step=50)
+            go = st.form_submit_button(T("Reunir", "Gather"), type="primary")
+        if go:
+            if not query.strip():
+                st.error(T("Escribe una búsqueda.", "Give a search."))
+                return
+            with st.spinner("YouTube…"):
+                try:
+                    posts = sc.youtube_search(query.strip(), max_results=int(limit), api_key=key or None)
+                except Exception as e:
+                    fail("YouTube", e)
+            code = [
+                f"posts = sc.youtube_search({query.strip()!r}, max_results={int(limit)})  # YOUTUBE_API_KEY"
+            ]
+            load(posts, f"YouTube: {query.strip()}", code, add=add)
+            st.rerun()
+
+    elif source == 4:
+        with st.form("news"):
+            query = st.text_input(T("Búsqueda", "Search"), placeholder="vacuna")
+            engine = st.radio(
+                T("Buscador", "Search engine"),
+                [
+                    T(
+                        "Google Noticias (unos 100 titulares recientes)",
+                        "Google News (about 100 recent headlines)",
+                    ),
+                    T("GDELT (prensa mundial, últimos tres meses)", "GDELT (world news, last three months)"),
+                ],
+            )
+            c1, c2 = st.columns(2)
+            lang = c1.text_input(T("Idioma", "Language"), "es", max_chars=2)
+            country = c2.text_input(T("País", "Country"), "ES", max_chars=2)
+            go = st.form_submit_button(T("Reunir", "Gather"), type="primary")
+        if go:
+            if not query.strip():
+                st.error(T("Escribe una búsqueda.", "Give a search."))
+                return
+            q = query.strip()
+            if str(engine).startswith("Google"):
+                call = f"sc.google_news({q!r}, lang={lang!r}, country={country.upper()!r})"
+
+                def run() -> pd.DataFrame:
+                    return sc.google_news(q, lang=lang, country=country.upper())
+
+            else:
+                call = f"sc.gdelt_news({q!r}, timespan='3m')"
+
+                def run() -> pd.DataFrame:
+                    return sc.gdelt_news(q, timespan="3m")
+
+            with st.spinner(T("Buscando noticias…", "Searching the news…")):
+                try:
+                    posts = run()
+                except Exception as e:
+                    fail(T("Noticias", "News"), e)
+            load(posts, T("Noticias: ", "News: ") + q, [f"posts = {call}"], add=add)
+            st.rerun()
+
+    elif source == 5:
+        presets = ["scicomm", *sorted(sc.PRESETS)]
+        preset = st.selectbox(
+            T("Formato", "Format"),
+            presets,
+            help=T(
+                "tiktok: Research API; meta_*: Content Library; x: API v2; reddit; mediacloud. "
+                "«scicomm» es una tabla guardada por scicomm.",
+                "tiktok: Research API; meta_*: Content Library; x: API v2; reddit; mediacloud. "
+                "“scicomm” is a table saved by scicomm.",
+            ),
+        )
+        files = st.file_uploader(
+            T("Archivos (CSV, JSON, Excel, Parquet)", "Files (CSV, JSON, Excel, Parquet)"),
+            accept_multiple_files=True,
+        )
+        if files and st.button(T("Leer los archivos", "Read the files"), type="primary"):
+            with tempfile.TemporaryDirectory() as tmp:
+                paths = []
+                for f in files:
+                    p = Path(tmp) / f.name
+                    p.write_bytes(f.getvalue())
+                    paths.append(p)
+                try:
+                    posts = sc.read_posts(paths, preset=None if preset == "scicomm" else preset)
+                except Exception as e:
+                    fail(T("Lectura", "Reading"), e)
+            names = [f.name for f in files]
+            arg = "" if preset == "scicomm" else f", preset={preset!r}"
+            load(posts, ", ".join(names), [f"posts = sc.read_posts({names!r}{arg})"], add=add)
+            st.rerun()
+
+    else:
+        project = st.file_uploader(T("Proyecto (.zip)", "Project (.zip)"), type="zip")
+        if project is not None and st.button(T("Abrir", "Open"), type="primary"):
+            try:
+                posts, code, meta = load_project(project.getvalue())
+            except Exception as e:
+                fail(T("Proyecto", "Project"), e)
+            load(posts, project.name, code)
+            S.lang = meta.get("settings", {}).get("lang", S.lang)
+            st.rerun()
+
+
+# -- 2. read ---------------------------------------------------------------------------------------
+
+
+def engagement_of(posts: pd.DataFrame) -> pd.DataFrame:
+    """Engagement of every post, merged with the post table."""
+    eng = compute("engagement", "eng = sc.engagement(posts)", lambda: sc.engagement(posts))
+    return posts.merge(eng.drop(columns=["platform"]), on="unit_id", how="left")
+
+
+def page_read() -> None:
+    """Show what was said, where and when, and let the user narrow it down."""
+    posts = S.posts
+    st.header(T("Leer la conversación", "Read the conversation"))
+    when = pd.to_datetime(posts["created_at"], errors="coerce", utc=True)
+    c = st.columns(4)
+    c[0].metric(T("Publicaciones", "Posts"), f"{len(posts):,}")
+    c[1].metric(T("Plataformas", "Platforms"), posts["platform"].nunique())
+    c[2].metric(T("Cuentas", "Accounts"), posts["author_handle"].nunique())
+    if when.notna().any():
+        months = (when.max().year - when.min().year) * 12 + when.max().month - when.min().month + 1
+        c[3].metric(T("Meses", "Months"), months, help=f"{when.min():%Y-%m-%d} / {when.max():%Y-%m-%d}")
+
+    periods = {T("semana", "week"): "W", T("mes", "month"): "MS", T("trimestre", "quarter"): "QS"}
+    period = st.segmented_control(T("Agrupar por", "Group by"), list(periods), default=T("mes", "month"))
+    freq = periods.get(period or "", "MS")
+    per = compute(
+        "over_time",
+        f"per_period = sc.over_time(posts, freq={freq!r}, by='platform')",
+        lambda: sc.over_time(posts, freq=freq, by="platform"),
+    )
+    if len(per):
+        st.altair_chart(
+            charts.over_time(per, y_title=T("publicaciones", "posts"), freq=freq), width="stretch"
+        )
+
+    st.subheader(T("Lo que más se compartió", "What travelled furthest"))
+    st.caption(
+        T(
+            "Las publicaciones con más interacciones dentro de su plataforma (percentil), con su texto.",
+            "The posts with most interactions within their platform (percentile), with their text.",
+        )
+    )
+    merged = engagement_of(posts).sort_values(["percentile", "interactions"], ascending=False)
+    labels = {
+        "views": T("vistas", "views"),
+        "likes": T("me gusta", "likes"),
+        "shares": T("compartidos", "shares"),
+        "replies": T("respuestas", "replies"),
+    }
+    st.markdown(posts_html(merged, PLATFORM_COLOURS, limit=6, labels=labels), unsafe_allow_html=True)
+
+    st.subheader(T("Filtrar", "Filter"))
+    f1, f2 = st.columns(2)
+    platforms = sorted(posts["platform"].dropna().unique())
+    chosen = f1.multiselect(T("Plataformas", "Platforms"), platforms, default=platforms)
+    words = f2.text_input(T("Palabras en el texto", "Words in the text"))
+    view = posts[posts["platform"].isin(chosen)]
+    if words.strip():
+        text = view["text"].fillna("") + " " + view["title"].fillna("")
+        view = view[text.str.contains(words.strip(), case=False, regex=False)]
+    st.caption(T(f"{len(view):,} de {len(posts):,} publicaciones", f"{len(view):,} of {len(posts):,} posts"))
+    cols = ["platform", "author_handle", "created_at", "title", "text", "likes", "shares", "views", "url"]
+    table(view[[c for c in cols if c in view]], height=320)
+    if len(view) < len(posts) and st.button(T("Quedarme solo con estas", "Keep only these")):
+        code = [f"posts = posts[posts['platform'].isin({chosen!r})]"]
+        if words.strip():
+            code.append(
+                "posts = posts[(posts['text'].fillna('') + ' ' + posts['title'].fillna(''))"
+                f".str.contains({words.strip()!r}, case=False, regex=False)]"
+            )
+        load(view.reset_index(drop=True), S.label + T(" (filtrado)", " (filtered)"), [*S.code, *code])
+        st.rerun()
+
+
+# -- 3. measure ------------------------------------------------------------------------------------
+
+
+def tab_reach(posts: pd.DataFrame) -> None:
+    """Engagement per platform and the accounts that reach furthest."""
+    merged = engagement_of(posts)
+    st.subheader(T("Interacciones por plataforma", "Interactions per platform"))
+    st.caption(
+        T(
+            "Cada punto es una publicación; la raya, la mediana. Las plataformas cuentan distinto: "
+            "compara percentiles, no cifras brutas, entre plataformas.",
+            "Each dot is a post; the bar is the median. Platforms count differently: compare "
+            "percentiles, not raw numbers, across platforms.",
+        )
+    )
+    st.altair_chart(
+        charts.engagement(merged, y_title=T("interacciones (escala log)", "interactions (log scale)")),
+        width="stretch",
+    )
+    st.subheader(T("Cuentas", "Accounts"))
+    accounts = compute(
+        "accounts",
+        "accounts = posts.merge(eng.drop(columns='platform'), on='unit_id').groupby(['platform', 'author_handle'])"
+        ".agg(posts=('unit_id', 'size'), median_percentile=('percentile', 'median'))"
+        ".reset_index().sort_values('posts', ascending=False)",
+        lambda: (
+            merged.groupby(["platform", "author_handle"])
+            .agg(posts=("unit_id", "size"), median_percentile=("percentile", "median"))
+            .reset_index()
+            .sort_values("posts", ascending=False)
+        ),
+    )
+    table(accounts, height=300)
+
+
+def tab_language(posts: pd.DataFrame) -> None:
+    """Style, certainty and the strength of claims, and the claims worth checking."""
+    feats = compute("text_features", "features = sc.text_features(posts)", lambda: sc.text_features(posts))
+    by_platform = posts[["unit_id", "platform"]].merge(feats, on="unit_id")
+    cols = ["readability", "certainty", "hedges", "boosters", "questions", "exclamations", "numbers", "emoji"]
+    summary = (
+        by_platform.groupby("platform")[[c for c in cols if c in by_platform]].mean().round(2).reset_index()
+    )
+    S.results["style_by_platform"] = summary
+    st.subheader(T("Estilo por plataforma", "Style per platform"))
+    st.caption(
+        T(
+            "Medias por publicación. «certainty» resta las cautelas (hedges) a las rotundidades (boosters).",
+            "Means per post. “certainty” is boosters minus hedges.",
+        )
+    )
+    table(summary)
+
+    st.subheader(T("Fuerza de las afirmaciones", "Strength of claims"))
+    strength = compute(
+        "claim_strength", "strength = sc.claim_strength(posts)", lambda: sc.claim_strength(posts)
+    )
+    levels = posts[["unit_id", "platform"]].merge(strength[["unit_id", "claim_level"]], on="unit_id")
+    st.altair_chart(charts.shares(levels, "claim_level", x_title=T("proporción", "share")), width="stretch")
+    eng = engagement_of(posts)[["unit_id", "percentile"]]
+    versus = compute(
+        "engagement_by_claim",
+        "by_claim = sc.compare(strength.merge(eng, on='unit_id'), 'percentile', 'claim_level')",
+        lambda: sc.compare(strength.merge(eng, on="unit_id"), "percentile", "claim_level"),
+    )
+    st.caption(
+        T(
+            "¿Llegan más lejos las afirmaciones más rotundas? Percentil de interacciones por nivel, con la "
+            "delta de Cliff frente al grupo mayor.",
+            "Do stronger claims travel further? Engagement percentile per level, with Cliff's delta "
+            "against the largest group.",
+        )
+    )
+    table(versus)
+
+    st.subheader(T("Afirmaciones que conviene comprobar", "Claims worth checking"))
+    found = compute("claims", "claims = sc.claims(posts)", lambda: sc.claims(posts))
+    if found.empty:
+        st.write(T("No hay frases con forma de afirmación.", "No sentences look like claims."))
+        return
+    found = found.assign(
+        _plain=found["sentence"].str.replace(r"#\w+|https?://\S+", "", regex=True).str.strip(" .").str.lower()
+    )
+    top = found.sort_values("score", ascending=False).drop_duplicates("_plain").head(12)
+    items = "".join(
+        f'<li><span class="sc-check">{escape(str(r.sentence))}</span> '
+        f'<small style="color:#6B6280">{escape(str(r.cues))}</small></li>'
+        for r in top.itertuples()
+    )
+    st.markdown(f"<ul>{items}</ul>", unsafe_allow_html=True)
+
+
+def tab_research(posts: pd.DataFrame) -> None:
+    """The research posts point to: links found offline, then the studies in OpenAlex and Crossref."""
+    links = compute("science_links", "links = sc.science_links(posts)", lambda: sc.science_links(posts))
+    d = posts[["unit_id", "platform"]].merge(links[["unit_id", "cites_research", "dois"]], on="unit_id")
+    share = (d.groupby("platform")["cites_research"].mean() * 100).round(1).rename("pct").reset_index()
+    st.subheader(T("Publicaciones que enlazan investigación", "Posts that link to research"))
+    st.altair_chart(charts.bars(share, "pct", "platform", x_title="%"), width="stretch")
+    dois = d.explode("dois").dropna(subset=["dois"])
+    if len(dois):
+        top = dois.groupby("dois").size().rename("posts").sort_values(ascending=False).head(15).reset_index()
+        S.results["top_dois"] = top
+        st.subheader(T("Estudios más enlazados", "Most linked studies"))
+        st.altair_chart(
+            charts.bars(top, "posts", "dois", x_title=T("publicaciones", "posts")), width="stretch"
+        )
+
+    st.subheader(T("Los estudios, en OpenAlex y Crossref", "The studies, in OpenAlex and Crossref"))
+    st.caption(
+        T(
+            "Busca cada estudio citado: revista, año, citas, acceso abierto y si se ha retractado o "
+            "corregido. Necesita conexión.",
+            "Looks up each cited study: journal, year, citations, open access, and whether it was "
+            "retracted or corrected. Needs a connection.",
+        )
+    )
+    key = "cited = sc.cited_research(posts)"
+    if key in S.cache or st.button(T("Buscar los estudios", "Look up the studies")):
+        with st.spinner("OpenAlex, Crossref…"):
+            try:
+                cited = compute("cited_research", key, lambda: sc.cited_research(posts))
+                life = compute("diffusion", "life = sc.diffusion(cited)", lambda: sc.diffusion(cited))
+            except Exception as e:
+                st.error(f"OpenAlex: {e}")
+                return
+        table(life, height=320)
+
+
+def tab_voices(posts: pd.DataFrame) -> None:
+    """Who is quoted, which kinds of voices are heard, women among sources, institutions named."""
+    found = compute("quotes", "found = sc.quotes(posts)", lambda: sc.quotes(posts))
+    if found.empty:
+        st.write(
+            T(
+                "No hay citas directas. Suelen estar en noticias y notas de prensa, no en publicaciones cortas.",
+                "There are no direct quotations. They are usually in news and press releases, not short posts.",
+            )
+        )
+        return
+    kinds = found.groupby("voice").size().rename("quotes").reset_index()
+    st.subheader(T("Quién habla", "Who speaks"))
+    st.altair_chart(charts.bars(kinds, "quotes", "voice", x_title=T("citas", "quotations")), width="stretch")
+    gender = compute(
+        "gender_balance",
+        "gender = sc.gender_balance(sc.speaker_gender(found))",
+        lambda: sc.gender_balance(sc.speaker_gender(found)),
+    )
+    st.caption(
+        T(
+            "Mujeres entre las fuentes citadas, por el nombre o el tratamiento; muchas fuentes quedan sin "
+            "género conocido.",
+            "Women among the sources quoted, from names and forms of address; many sources stay unknown.",
+        )
+    )
+    table(gender)
+    table(found[["unit_id", "speaker", "role", "voice", "quote"]], height=260)
+    inst = compute(
+        "institutions", "institutions = sc.named_institutions(posts)", lambda: sc.named_institutions(posts)
+    )
+    if len(inst):
+        st.subheader(T("Instituciones nombradas", "Institutions named"))
+        top = inst.groupby(["institution", "kind"]).size().rename("pieces").sort_values(ascending=False)
+        table(top.reset_index().head(20))
+
+
+def page_measure() -> None:
+    """Measure reach, language, research and voices."""
+    posts = S.posts
+    st.header(T("Medir", "Measure"))
+    tabs = st.tabs(
+        [
+            T("Alcance", "Reach"),
+            T("Lenguaje", "Language"),
+            T("Investigación", "Research"),
+            T("Voces", "Voices"),
+        ]
+    )
+    with tabs[0]:
+        tab_reach(posts)
+    with tabs[1]:
+        tab_language(posts)
+    with tabs[2]:
+        tab_research(posts)
+    with tabs[3]:
+        tab_voices(posts)
+
+
+# -- 4. code ---------------------------------------------------------------------------------------
+
+BOOKS = {
+    "generic_frames": ("Encuadres genéricos de noticia", "Generic news frames"),
+    "science_frames": ("Encuadres de la ciencia", "Science frames"),
+    "checkworthy": ("¿Merece comprobarse?", "Worth checking?"),
+    "claims": ("Afirmaciones", "Claims"),
+    "communicator": ("Quién comunica", "Who communicates"),
+    "purpose": ("Propósito", "Purpose"),
+    "sentiment": ("Tono", "Sentiment"),
+    "health_news": ("Calidad de la información de salud", "Health news quality"),
+    "institutional": ("Comunicación institucional", "Institutional communication"),
+    "reproducibility": ("Reproducibilidad", "Reproducibility"),
+    "stance": ("Postura sobre un tema", "Stance on a topic"),
+}
+
+
+def record_sheet(make: str, n: int, seed: int) -> None:
+    """Record the code that writes the coding sheet."""
+    record(make)
+    record(f"sc.coding_sheet(posts.sample(n={n}, random_state={seed}), book, 'coding_sheet.xlsx')")
+
+
+def page_code() -> None:
+    """Hand coding: a codebook, a sheet for coders, and agreement between them."""
+    posts = S.posts
+    st.header(T("Codificar", "Code"))
+    st.write(
+        T(
+            "Para medir lo que las reglas no ven (encuadres, tono, calidad), varias personas codifican "
+            "una muestra con el mismo libro de códigos. Después se mide su acuerdo.",
+            "To measure what rules cannot see (frames, tone, quality), several people code a sample with "
+            "the same codebook. Then their agreement is measured.",
+        )
+    )
+    books = {f"{T(*names)} ({n})": n for n, names in BOOKS.items()}
+    name = books[st.selectbox(T("Libro de códigos", "Codebook"), list(books)) or next(iter(books))]
+    target = ""
+    if name == "stance":
+        target = st.text_input(T("Tema de la postura", "Topic of the stance"), "COVID-19 vaccines")
+    book = getattr(codebooks, name)(target) if name == "stance" else getattr(codebooks, name)()
+    make = f"book = sc.codebooks.{name}({target!r})" if name == "stance" else f"book = sc.codebooks.{name}()"
+    summary = pd.DataFrame(
+        [
+            {"variable": v.name, "question": v.question, "categories": ", ".join(v.categories)}
+            for v in book.variables
+        ]
+    )
+    table(summary, height=240)
+
+    st.subheader(T("1. Hoja para codificar", "1. Coding sheet"))
+    c1, c2 = st.columns(2)
+    n = c1.number_input(
+        T("Tamaño de la muestra", "Sample size"), 10, max(10, len(posts)), min(100, len(posts))
+    )
+    seed = c2.number_input(
+        T("Semilla", "Seed"),
+        1,
+        10_000,
+        1,
+        help=T("La misma semilla da la misma muestra.", "The same seed gives the same sample."),
+    )
+    st.download_button(
+        T("Descargar la hoja y el libro de códigos", "Download the sheet and the codebook"),
+        coding_pack(posts, book, n=int(n), seed=int(seed)),
+        file_name=f"coding_{name}.zip",
+        mime="application/zip",
+        type="primary",
+        on_click=lambda: record_sheet(make, int(n), int(seed)),
+    )
+
+    st.subheader(T("2. Acuerdo entre codificadores", "2. Agreement between coders"))
+    filled = st.file_uploader(
+        T("Hojas rellenas, una por persona", "Filled sheets, one per person"),
+        type=["xlsx", "csv"],
+        accept_multiple_files=True,
+    )
+    if filled:
+        sheets = []
+        for f in filled:
+            sheet = pd.read_excel(f) if f.name.endswith(".xlsx") else pd.read_csv(f)
+            if not sheet.get("coder", pd.Series(dtype=str)).astype(str).str.strip().any():
+                sheet["coder"] = Path(f.name).stem
+            sheets.append(sheet)
+        try:
+            codes = sc.read_codes(sheets, book=book)
+            agree = sc.reliability(codes, book=book)
+        except Exception as e:
+            fail(T("Hojas", "Sheets"), e)
+        names = [f.name for f in filled]
+        record(make)
+        record(f"codes = sc.read_codes({names!r}, book=book)")
+        record("agreement = sc.reliability(codes, book=book)")
+        S.results["codes"], S.results["agreement"] = codes, agree
+        st.caption(
+            T(
+                "Alfa de Krippendorff por variable: desde 0,80 es fiable; entre 0,67 y 0,80, provisional.",
+                "Krippendorff's alpha per variable: 0.80 or more is reliable; 0.67 to 0.80, tentative.",
+            )
+        )
+        table(agree)
+
+    with st.expander(T("Codificar con un modelo de lenguaje", "Code with a language model")):
+        st.write(
+            T(
+                "Un modelo puede codificar todo el corpus con el mismo libro, y compararse con las personas. "
+                "Necesita una clave de API; hazlo desde Python:",
+                "A model can code the whole corpus with the same book, and be compared with the people. "
+                "It needs an API key; do it from Python:",
+            )
+        )
+        st.code(
+            f"{make}\n"
+            "model_codes = sc.code_texts(posts, book)  # ANTHROPIC_API_KEY, or configure(model=...)\n"
+            "sc.evaluate(sc.read_codes(['coding_sheet.xlsx'], book=book), model_codes)",
+            language="python",
+        )
+
+
+# -- 5. export -------------------------------------------------------------------------------------
+
+
+def page_export() -> None:
+    """Download the posts, every table, a report, the code and the project."""
+    posts = S.posts
+    st.header(T("Exportar", "Export"))
+    tables = {"posts": posts, **S.results}
+    st.write(
+        T(
+            f"Las publicaciones y las {len(S.results)} tablas calculadas en los pasos anteriores.",
+            f"The posts and the {len(S.results)} tables computed in the earlier steps.",
+        )
+    )
+    c1, c2, c3 = st.columns(3)
+    c1.download_button("Excel", to_excel(tables), "scicomm.xlsx", type="primary")
+    c2.download_button("CSV", flat(posts).to_csv(index=False).encode("utf-8"), "posts.csv")
+    if c3.button(T("Informe HTML", "HTML report")):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "report.html"
+            sections = {k: v for k, v in S.results.items() if isinstance(v, pd.DataFrame) and k != "voices"}
+            voices = S.cache.get("found = sc.quotes(posts)")
+            sc.report(
+                posts,
+                path,
+                title=S.label or "scicomm",
+                by="author_handle",
+                voices=sc.voices(posts, voices) if voices is not None and len(voices) else None,
+                sections=sections,
+            )
+            S.report = path.read_bytes()
+        record("sc.report(posts, 'report.html', by='author_handle')")
+    if S.get("report"):
+        c3.download_button(
+            T("Descargar el informe", "Download the report"), S.report, "report.html", "text/html"
+        )
+
+    st.subheader(T("Código", "Code"))
+    st.caption(
+        T(
+            "Todo lo que has hecho, como un programa de Python que da los mismos resultados.",
+            "Everything you did, as a Python program that gives the same results.",
+        )
+    )
+    code = script(S.code)
+    st.code(code, language="python")
+    st.download_button(T("Descargar el código", "Download the code"), code, "analysis.py", "text/x-python")
+
+    st.subheader(T("Proyecto", "Project"))
+    st.caption(
+        T(
+            "Guarda las publicaciones y el código para seguir otro día (Reunir > Abrir un proyecto).",
+            "Save the posts and the code to carry on another day (Gather > Open a project).",
+        )
+    )
+    st.download_button(
+        T("Guardar el proyecto", "Save the project"),
+        save_project(posts, S.code, settings={"lang": S.lang}),
+        "scicomm_project.zip",
+        "application/zip",
+    )
+
+
+if step == 0 or S.posts is None:
+    if step != 0:
+        st.info(T("Primero reúne publicaciones.", "Gather posts first."))
+    page_gather()
+else:
+    [page_gather, page_read, page_measure, page_code, page_export][step]()

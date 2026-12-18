@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+* **scicomm studio**, the web interface for people who do not program
+  (`pip install "scicomm[app]"`, then `scicomm app`): gather posts from
+  Mastodon, Bluesky, YouTube, the news and exported files, read them, measure
+  reach, language, research and voices, prepare coding sheets and measure
+  agreement, and export to Excel, CSV, an HTML report, a project file and the
+  Python code of every step. In Spanish and English. New command `scicomm`.
+* `example_posts()`: 360 invented posts about five real studies, to practise
+  with offline.
 * The modules in `_core` are copies of contentcoding, written by its
   `tools/sync.py`; `core-sync.json` records the source commit and a test fails
   if a copy is edited here instead of in contentcoding.

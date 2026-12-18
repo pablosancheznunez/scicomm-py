@@ -52,8 +52,17 @@ and whether those papers were later corrected or retracted.
 pip install scicomm
 pip install "scicomm[models]"   # Claude
 pip install "scicomm[video]"    # frames and transcripts
+pip install "scicomm[app]"      # scicomm studio, the web interface: scicomm app
 pip install git+https://github.com/pablosancheznunez/scicomm-py   # development version
 ```
+
+## Without programming
+
+`scicomm app` opens **scicomm studio** in the browser, in Spanish or English:
+gather posts (Mastodon, Bluesky, YouTube, news, exported files), read them,
+measure reach, language, research and voices, prepare coding sheets and measure
+agreement, and export to Excel, an HTML report, a project file and the Python
+code of every step.
 
 ## Example: how is mRNA research framed on YouTube and Bluesky?
 
