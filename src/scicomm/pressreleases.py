@@ -35,8 +35,9 @@ import pandas as pd
 
 from . import _net
 from ._core import http
+from .catalogs import catalog_entries
 from .links import extract_dois
-from .news import _extract, _feed, _iso, _strip, read_feed
+from .news import _extract, _iso, _strip, read_feed
 from .schema import combine, conform, to_json, utc_now
 
 __all__ = [
@@ -50,14 +51,7 @@ __all__ = [
 
 EUREKALERT = "https://www.eurekalert.org"
 
-PRESS_OFFICES: dict[str, dict[str, str]] = {
-    "cnio": _feed("CNIO: noticias", "https://www.cnio.es/feed/", "es", "ES", "press_office"),
-    "cnic": _feed("CNIC: news", "https://www.cnic.es/es/rss.xml", "es", "ES", "press_office"),
-    "csic": _feed("CSIC: actualidad", "https://www.csic.es/es/rss.xml", "es", "ES", "press_office"),
-    "ugr": _feed(
-        "Universidad de Granada: Canal UGR", "https://canal.ugr.es/feed/", "es", "ES", "press_office"
-    ),
-}
+PRESS_OFFICES: dict[str, dict[str, str]] = catalog_entries("press_offices.json")
 
 RELEASE_COLUMNS = [
     "institution",

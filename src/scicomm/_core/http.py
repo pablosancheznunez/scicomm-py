@@ -75,9 +75,13 @@ class _Settings:
     workers: int = 4
     progress: bool = True
     agent: str = f"scicomm/{__version__}"
+    model: str | None = None
 
 
-_settings = _Settings(contact=os.environ.get("SCICOMM_CONTACT") or None)
+_settings = _Settings(
+    contact=os.environ.get("SCICOMM_CONTACT") or None,
+    model=os.environ.get("SCICOMM_MODEL") or None,
+)
 _last_request: dict[str, float] = {}
 _lock = threading.Lock()
 
@@ -90,8 +94,9 @@ def configure(
     workers: int | None = None,
     progress: bool | None = None,
     agent: str | None = None,
+    model: str | None = None,
 ) -> None:
-    """Set how scicomm identifies itself and where it caches responses.
+    """Set how scicomm identifies itself, where it caches responses and which model codes.
 
     Parameters
     ----------
@@ -115,6 +120,12 @@ def configure(
     agent
         Name and version of the package making the requests (``name/version``);
         by default ``scicomm/<version>``.
+    model
+        The language model used when a function is not given ``ask`` or
+        ``model``: a Claude model (``"claude-opus-5-5"``), or a provider and
+        model, ``"openai:gpt-5"`` or ``"ollama:qwen2.5:14b"``. The environment
+        variable ``SCICOMM_MODEL`` is used when this is not set, so a study can
+        move to a newer or a local model without changing its code.
 
     """
     if contact is not None:
@@ -131,6 +142,8 @@ def configure(
         _settings.progress = bool(progress)
     if agent is not None:
         _settings.agent = agent
+    if model is not None:
+        _settings.model = model or None
 
 
 def user_agent(contact: str | None = None) -> str:

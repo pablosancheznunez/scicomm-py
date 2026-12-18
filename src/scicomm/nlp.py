@@ -34,7 +34,7 @@ from typing import Any
 import numpy as np
 import pandas as pd
 
-from ._core.coding import DEFAULT_MODEL, OLLAMA, Asker, claude_asker
+from ._core.coding import OLLAMA, Asker, asker_for
 from ._core.texts import sentences, words
 from .research import _work_id
 
@@ -638,7 +638,7 @@ def topics(
     docs = [_tokens(texts[i], stop) for i in emb.ids]
     keys = _keywords(docs, labels, keywords)
     assign = pd.DataFrame({"unit_id": emb.ids, "topic": labels, "similarity": sim.round(4)})
-    asker: Asker | None = (claude_asker(DEFAULT_MODEL) if label is True else label) or None
+    asker: Asker | None = (asker_for() if label is True else label) or None
     rows = []
     for t in range(chosen_k):
         members = assign[assign["topic"] == t].sort_values("similarity", ascending=False)
@@ -752,7 +752,7 @@ def extract(
     *,
     text: str | Sequence[str] = ("title", "text"),
     ask: Asker | None = None,
-    model: str = DEFAULT_MODEL,
+    model: str | None = None,
     language: str = "en",
     max_chars: int = 6000,
 ) -> pd.DataFrame:
@@ -809,7 +809,7 @@ def extract(
         "required": [*spec, "rationale"],
         "additionalProperties": False,
     }
-    asker = ask or claude_asker(model)
+    asker = ask or asker_for(model)
     lang = (
         " Write descriptions in Spanish; keep names as written." if language.lower().startswith("es") else ""
     )

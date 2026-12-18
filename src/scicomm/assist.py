@@ -21,7 +21,7 @@ from typing import Any
 
 import pandas as pd
 
-from ._core.coding import DEFAULT_MODEL, Asker, Codebook, claude_asker, codebook
+from ._core.coding import Asker, Codebook, asker_for, codebook
 
 __all__ = ["review_queue", "suggest_codebook"]
 
@@ -88,7 +88,7 @@ def suggest_codebook(
     categories: tuple[int, int] = (3, 7),
     language: str = "en",
     ask: Asker | None = None,
-    model: str = DEFAULT_MODEL,
+    model: str | None = None,
     seed: int = 1,
     max_chars: int = 600,
 ) -> Codebook:
@@ -110,7 +110,7 @@ def suggest_codebook(
         ``"es"`` asks for questions and definitions in Spanish (identifiers
         stay in lower-case ASCII).
     ask, model
-        The model, as in :func:`scicomm.code_texts` (by default Claude).
+        The model, as in :func:`scicomm.code_texts` (by default :func:`scicomm.default_model`).
     seed
         Seed of the sample.
     max_chars
@@ -142,7 +142,7 @@ def suggest_codebook(
         language=lang,
         posts=shown,
     )
-    asker = ask or claude_asker(model)
+    asker = ask or asker_for(model)
     answer = dict(asker(prompt, _SCHEMA, None))
     if answer.get("_status", "ok") != "ok":
         raise RuntimeError(f"The model gave no codebook ({answer['_status']}).")

@@ -295,14 +295,14 @@ def code_video(
     """
     import json as _json
 
-    from ._core.coding import DEFAULT_MODEL, _resolve, _run_coder
+    from ._core.coding import _resolve, _run_coder
 
     if isinstance(videos, pd.DataFrame):
         table = videos.copy()
     else:
         items = [videos] if isinstance(videos, str | Path) else list(videos)
         table = pd.DataFrame({"unit_id": [Path(v).stem for v in items], "file": [str(v) for v in items]})
-    asker, name = _resolve(ask, model or DEFAULT_MODEL, None, coder)
+    asker, name = _resolve(ask, model, None, coder)
     out = Path(folder)
     units: list[tuple[str, str, bytes | None]] = []
     for rec in table.to_dict("records"):

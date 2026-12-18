@@ -17,7 +17,7 @@ from typing import Any
 import pandas as pd
 
 from . import codebooks
-from ._core.coding import DEFAULT_MODEL, Asker, Codebook, code_texts
+from ._core.coding import Asker, Codebook, code_texts
 from .research import _work_id
 
 __all__ = ["code_fidelity", "fidelity_pairs"]
@@ -93,7 +93,7 @@ def code_fidelity(
     book: Codebook | None = None,
     *,
     ask: Asker | None = None,
-    model: str = DEFAULT_MODEL,
+    model: str | None = None,
     coder: str | None = None,
     runs: int = 1,
     language: str = "en",

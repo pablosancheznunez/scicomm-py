@@ -1,0 +1,387 @@
+{
+  "sinc": {
+    "name": "Agencia SINC (FECYT): noticias",
+    "url": "https://www.agenciasinc.es/feed/Noticias",
+    "lang": "es",
+    "country": "ES",
+    "kind": "agency"
+  },
+  "sinc_salud": {
+    "name": "Agencia SINC: salud",
+    "url": "https://www.agenciasinc.es/feed/Salud",
+    "lang": "es",
+    "country": "ES",
+    "kind": "agency"
+  },
+  "sinc_ciencia": {
+    "name": "Agencia SINC: ciencia",
+    "url": "https://www.agenciasinc.es/feed/Ciencia",
+    "lang": "es",
+    "country": "ES",
+    "kind": "agency"
+  },
+  "sinc_tierra": {
+    "name": "Agencia SINC: tierra",
+    "url": "https://www.agenciasinc.es/feed/Tierra",
+    "lang": "es",
+    "country": "ES",
+    "kind": "agency"
+  },
+  "sinc_tecnologia": {
+    "name": "Agencia SINC: tecnología",
+    "url": "https://www.agenciasinc.es/feed/Tecnologia",
+    "lang": "es",
+    "country": "ES",
+    "kind": "agency"
+  },
+  "infosalus": {
+    "name": "Europa Press, Infosalus: investigación",
+    "url": "https://www.europapress.es/rss/rss.aspx?ch=00667",
+    "lang": "es",
+    "country": "ES",
+    "kind": "agency"
+  },
+  "smc_es": {
+    "name": "Science Media Centre España",
+    "url": "https://sciencemediacentre.es/rss.xml",
+    "lang": "es",
+    "country": "ES",
+    "kind": "expert_briefing"
+  },
+  "elpais_ciencia": {
+    "name": "El País: ciencia",
+    "url": "https://feeds.elpais.com/mrss-s/pages/ep/site/elpais.com/section/ciencia/portada",
+    "lang": "es",
+    "country": "ES",
+    "kind": "newspaper"
+  },
+  "elmundo_ciencia": {
+    "name": "El Mundo: ciencia y salud",
+    "url": "https://www.elmundo.es/rss/ciencia-y-salud.xml",
+    "lang": "es",
+    "country": "ES",
+    "kind": "newspaper"
+  },
+  "abc_ciencia": {
+    "name": "ABC: ciencia",
+    "url": "https://www.abc.es/rss/2.0/ciencia/",
+    "lang": "es",
+    "country": "ES",
+    "kind": "newspaper"
+  },
+  "lavanguardia_ciencia": {
+    "name": "La Vanguardia: ciencia",
+    "url": "https://www.lavanguardia.com/rss/ciencia.xml",
+    "lang": "es",
+    "country": "ES",
+    "kind": "newspaper"
+  },
+  "20minutos_ciencia": {
+    "name": "20minutos: ciencia",
+    "url": "https://www.20minutos.es/rss/ciencia/",
+    "lang": "es",
+    "country": "ES",
+    "kind": "newspaper"
+  },
+  "eldiario": {
+    "name": "elDiario.es (all sections)",
+    "url": "https://www.eldiario.es/rss/",
+    "lang": "es",
+    "country": "ES",
+    "kind": "newspaper"
+  },
+  "conversation_es": {
+    "name": "The Conversation España",
+    "url": "https://theconversation.com/es/articles.atom",
+    "lang": "es",
+    "country": "ES",
+    "kind": "outlet"
+  },
+  "muyinteresante": {
+    "name": "Muy Interesante",
+    "url": "https://www.muyinteresante.com/feed/",
+    "lang": "es",
+    "country": "ES",
+    "kind": "magazine"
+  },
+  "xataka": {
+    "name": "Xataka",
+    "url": "https://www.xataka.com/index.xml",
+    "lang": "es",
+    "country": "ES",
+    "kind": "magazine"
+  },
+  "hipertextual": {
+    "name": "Hipertextual",
+    "url": "https://hipertextual.com/feed",
+    "lang": "es",
+    "country": "ES",
+    "kind": "magazine"
+  },
+  "ara": {
+    "name": "Ara (all sections)",
+    "url": "https://www.ara.cat/rss/",
+    "lang": "ca",
+    "country": "ES",
+    "kind": "newspaper"
+  },
+  "vilaweb": {
+    "name": "VilaWeb",
+    "url": "https://www.vilaweb.cat/feed/",
+    "lang": "ca",
+    "country": "ES",
+    "kind": "newspaper"
+  },
+  "nosdiario": {
+    "name": "Nós Diario",
+    "url": "https://www.nosdiario.gal/rss",
+    "lang": "gl",
+    "country": "ES",
+    "kind": "newspaper"
+  },
+  "berria": {
+    "name": "Berria",
+    "url": "https://www.berria.eus/uploads/feeds/feed_berria_eu.xml",
+    "lang": "eu",
+    "country": "ES",
+    "kind": "newspaper"
+  },
+  "observador": {
+    "name": "Observador",
+    "url": "https://observador.pt/feed/",
+    "lang": "pt",
+    "country": "PT",
+    "kind": "newspaper"
+  },
+  "infobae_salud": {
+    "name": "Infobae (Salud)",
+    "url": "https://www.infobae.com/arc/outboundfeeds/rss/category/salud/",
+    "lang": "es",
+    "country": "AR",
+    "kind": "newspaper"
+  },
+  "lanacion": {
+    "name": "La Nación (all sections)",
+    "url": "https://www.lanacion.com.ar/arc/outboundfeeds/rss/?outputType=xml",
+    "lang": "es",
+    "country": "AR",
+    "kind": "newspaper"
+  },
+  "latercera": {
+    "name": "La Tercera (all sections)",
+    "url": "https://www.latercera.com/arc/outboundfeeds/rss/?outputType=xml",
+    "lang": "es",
+    "country": "CL",
+    "kind": "newspaper"
+  },
+  "jornada_ciencias": {
+    "name": "La Jornada (Ciencias)",
+    "url": "https://www.jornada.com.mx/rss/ciencias.xml",
+    "lang": "es",
+    "country": "MX",
+    "kind": "newspaper"
+  },
+  "conahcyt": {
+    "name": "Secihti / Conahcyt (México)",
+    "url": "https://conahcyt.mx/feed/",
+    "lang": "es",
+    "country": "MX",
+    "kind": "press_release"
+  },
+  "folha_ciencia": {
+    "name": "Folha de S.Paulo (Ciência)",
+    "url": "https://feeds.folha.uol.com.br/ciencia/rss091.xml",
+    "lang": "pt",
+    "country": "BR",
+    "kind": "newspaper"
+  },
+  "bbc_brasil": {
+    "name": "BBC News Brasil",
+    "url": "https://feeds.bbci.co.uk/portuguese/rss.xml",
+    "lang": "pt",
+    "country": "GB",
+    "kind": "broadcaster"
+  },
+  "smc_uk": {
+    "name": "Science Media Centre (UK)",
+    "url": "https://www.sciencemediacentre.org/feed/",
+    "lang": "en",
+    "country": "GB",
+    "kind": "expert_briefing"
+  },
+  "figaro_sciences": {
+    "name": "Le Figaro (Sciences)",
+    "url": "https://www.lefigaro.fr/rss/figaro_sciences.xml",
+    "lang": "fr",
+    "country": "FR",
+    "kind": "newspaper"
+  },
+  "derstandard_wissenschaft": {
+    "name": "Der Standard (Wissenschaft)",
+    "url": "https://www.derstandard.at/rss/wissenschaft",
+    "lang": "de",
+    "country": "AT",
+    "kind": "newspaper"
+  },
+  "ilpost_scienza": {
+    "name": "Il Post (Scienza)",
+    "url": "https://www.ilpost.it/scienza/feed/",
+    "lang": "it",
+    "country": "IT",
+    "kind": "outlet"
+  },
+  "infobae_ciencia": {
+    "name": "Infobae: ciencia",
+    "url": "https://www.infobae.com/arc/outboundfeeds/rss/category/america/ciencia-america/",
+    "lang": "es",
+    "country": "AR",
+    "kind": "newspaper"
+  },
+  "clarin_sociedad": {
+    "name": "Clarín: sociedad",
+    "url": "https://www.clarin.com/rss/sociedad/",
+    "lang": "es",
+    "country": "AR",
+    "kind": "newspaper"
+  },
+  "bbc_mundo": {
+    "name": "BBC News Mundo",
+    "url": "https://feeds.bbci.co.uk/mundo/rss.xml",
+    "lang": "es",
+    "country": "GB",
+    "kind": "broadcaster"
+  },
+  "guardian_science": {
+    "name": "The Guardian: science",
+    "url": "https://www.theguardian.com/science/rss",
+    "lang": "en",
+    "country": "GB",
+    "kind": "newspaper"
+  },
+  "bbc_science": {
+    "name": "BBC News: science and environment",
+    "url": "https://feeds.bbci.co.uk/news/science_and_environment/rss.xml",
+    "lang": "en",
+    "country": "GB",
+    "kind": "broadcaster"
+  },
+  "nyt_science": {
+    "name": "The New York Times: science",
+    "url": "https://rss.nytimes.com/services/xml/rss/nyt/Science.xml",
+    "lang": "en",
+    "country": "US",
+    "kind": "newspaper"
+  },
+  "washingtonpost_health": {
+    "name": "The Washington Post: health and science",
+    "url": "https://feeds.washingtonpost.com/rss/national/health-science",
+    "lang": "en",
+    "country": "US",
+    "kind": "newspaper"
+  },
+  "npr_science": {
+    "name": "NPR: science",
+    "url": "https://feeds.npr.org/1007/rss.xml",
+    "lang": "en",
+    "country": "US",
+    "kind": "broadcaster"
+  },
+  "statnews": {
+    "name": "STAT",
+    "url": "https://www.statnews.com/feed/",
+    "lang": "en",
+    "country": "US",
+    "kind": "outlet"
+  },
+  "nature": {
+    "name": "Nature (news and papers)",
+    "url": "https://www.nature.com/nature.rss",
+    "lang": "en",
+    "country": "GB",
+    "kind": "journal"
+  },
+  "science_news": {
+    "name": "Science: news",
+    "url": "https://www.science.org/rss/news_current.xml",
+    "lang": "en",
+    "country": "US",
+    "kind": "journal"
+  },
+  "newscientist": {
+    "name": "New Scientist",
+    "url": "https://www.newscientist.com/feed/home/",
+    "lang": "en",
+    "country": "GB",
+    "kind": "magazine"
+  },
+  "sciencenews": {
+    "name": "Science News",
+    "url": "https://www.sciencenews.org/feed",
+    "lang": "en",
+    "country": "US",
+    "kind": "magazine"
+  },
+  "scientificamerican": {
+    "name": "Scientific American",
+    "url": "https://www.scientificamerican.com/platform/syndication/rss/",
+    "lang": "en",
+    "country": "US",
+    "kind": "magazine"
+  },
+  "quanta": {
+    "name": "Quanta Magazine",
+    "url": "https://www.quantamagazine.org/feed/",
+    "lang": "en",
+    "country": "US",
+    "kind": "magazine"
+  },
+  "livescience": {
+    "name": "Live Science",
+    "url": "https://www.livescience.com/feeds/all",
+    "lang": "en",
+    "country": "US",
+    "kind": "magazine"
+  },
+  "sciencedaily": {
+    "name": "ScienceDaily",
+    "url": "https://www.sciencedaily.com/rss/all.xml",
+    "lang": "en",
+    "country": "US",
+    "kind": "press_release"
+  },
+  "physorg": {
+    "name": "Phys.org",
+    "url": "https://phys.org/rss-feed/",
+    "lang": "en",
+    "country": "GB",
+    "kind": "press_release"
+  },
+  "medicalxpress": {
+    "name": "Medical Xpress",
+    "url": "https://medicalxpress.com/rss-feed/",
+    "lang": "en",
+    "country": "GB",
+    "kind": "press_release"
+  },
+  "lemonde_sciences": {
+    "name": "Le Monde: sciences",
+    "url": "https://www.lemonde.fr/sciences/rss_full.xml",
+    "lang": "fr",
+    "country": "FR",
+    "kind": "newspaper"
+  },
+  "spiegel_wissenschaft": {
+    "name": "Der Spiegel: Wissenschaft",
+    "url": "https://www.spiegel.de/wissenschaft/index.rss",
+    "lang": "de",
+    "country": "DE",
+    "kind": "newspaper"
+  },
+  "repubblica_scienze": {
+    "name": "la Repubblica: scienze",
+    "url": "https://www.repubblica.it/rss/scienze/rss2.0.xml",
+    "lang": "it",
+    "country": "IT",
+    "kind": "newspaper"
+  }
+}

@@ -1,0 +1,30 @@
+{
+  "cnio": {
+    "name": "CNIO: noticias",
+    "url": "https://www.cnio.es/feed/",
+    "lang": "es",
+    "country": "ES",
+    "kind": "press_office"
+  },
+  "cnic": {
+    "name": "CNIC: news",
+    "url": "https://www.cnic.es/es/rss.xml",
+    "lang": "es",
+    "country": "ES",
+    "kind": "press_office"
+  },
+  "csic": {
+    "name": "CSIC: actualidad",
+    "url": "https://www.csic.es/es/rss.xml",
+    "lang": "es",
+    "country": "ES",
+    "kind": "press_office"
+  },
+  "ugr": {
+    "name": "Universidad de Granada: Canal UGR",
+    "url": "https://canal.ugr.es/feed/",
+    "lang": "es",
+    "country": "ES",
+    "kind": "press_office"
+  }
+}

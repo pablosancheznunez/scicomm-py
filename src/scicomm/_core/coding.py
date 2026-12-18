@@ -29,6 +29,7 @@ from __future__ import annotations
 import base64
 import io
 import json
+import os
 import re
 from collections.abc import Callable, Iterable, Mapping, Sequence
 from dataclasses import dataclass, field
@@ -38,6 +39,7 @@ from typing import Any
 import numpy as np
 import pandas as pd
 
+from .http import _settings
 from .images import ImagesLike, image_inputs, progress, read_image
 
 __all__ = [
@@ -45,6 +47,7 @@ __all__ = [
     "Asker",
     "Codebook",
     "Variable",
+    "asker_for",
     "claude_asker",
     "code_clip",
     "code_images",
@@ -53,6 +56,7 @@ __all__ = [
     "codebook",
     "coding_sheet",
     "compare_coders",
+    "default_model",
     "estimate",
     "evaluate",
     "krippendorff_alpha",
@@ -548,8 +552,45 @@ def parse_answer(text: str) -> dict[str, Any]:
     return out
 
 
+def default_model() -> str:
+    """Return the model used when a function is given neither ``ask`` nor ``model``.
+
+    It is the one set with ``configure(model=...)``, else the environment
+    variable ``SCICOMM_MODEL``, else :data:`DEFAULT_MODEL`.
+    """
+    return _settings.model or os.environ.get("SCICOMM_MODEL") or DEFAULT_MODEL
+
+
+def asker_for(model: str | None = None, *, effort: str | None = None) -> Asker:
+    """Return an :data:`Asker` from a model name.
+
+    ``"ollama:<model>"`` uses a local Ollama server, ``"openai:<model>"`` the
+    OpenAI API, and ``"anthropic:<model>"`` or a bare name Claude. With no
+    name, :func:`default_model` decides. This lets a study switch provider
+    with one setting instead of passing ``ask`` to every function.
+    """
+    provider, name = _split_model(model or default_model())
+    if provider == "ollama":
+        return openai_asker(name, base_url=OLLAMA)
+    if provider == "openai":
+        return openai_asker(name)
+    return claude_asker(name, effort=effort)
+
+
+def _split_model(spec: str) -> tuple[str, str]:
+    head, sep, rest = spec.partition(":")
+    if sep and head.lower() in {"ollama", "openai", "anthropic"}:
+        return head.lower(), rest
+    return "anthropic", spec
+
+
+def _coder_name(spec: str) -> str:
+    provider, name = _split_model(spec)
+    return f"model:{name}" if provider == "anthropic" else f"model:{provider}:{name}"
+
+
 def claude_asker(
-    model: str = DEFAULT_MODEL, *, effort: str | None = None, client: Any = None
+    model: str | None = None, *, effort: str | None = None, client: Any = None
 ) -> Asker:  # pragma: no cover - calls the API
     """Return an :data:`Asker` that codes with Claude, through the Anthropic API.
 
@@ -562,6 +603,7 @@ def claude_asker(
     except ImportError as e:
         raise ImportError('Coding with Claude needs: pip install "scicomm[models]"') from e
     api = client or anthropic.Anthropic()
+    model = _split_model(model or default_model())[1]
 
     def ask(prompt: str, schema: dict[str, Any], image: bytes | None) -> Mapping[str, Any]:
         content: list[dict[str, Any]] = []
@@ -787,9 +829,12 @@ def _run_coder(
     return pd.DataFrame(rows)
 
 
-def _resolve(ask: Asker | None, model: str, effort: str | None, coder: str | None) -> tuple[Asker, str]:
-    asker = ask or claude_asker(model, effort=effort)
-    name = coder or (f"model:{model}" if ask is None else "model:custom")
+def _resolve(
+    ask: Asker | None, model: str | None, effort: str | None, coder: str | None
+) -> tuple[Asker, str]:
+    spec = model or default_model()
+    asker = ask or asker_for(spec, effort=effort)
+    name = coder or (_coder_name(spec) if ask is None else "model:custom")
     return asker, name
 
 
@@ -800,7 +845,7 @@ def code_texts(
     text: str = "text",
     context: Sequence[str] = ("title",),
     ask: Asker | None = None,
-    model: str = DEFAULT_MODEL,
+    model: str | None = None,
     effort: str | None = None,
     coder: str | None = None,
     runs: int = 1,
@@ -827,9 +872,11 @@ def code_texts(
         Other columns given to the model, labelled.
     ask
         The model: :func:`openai_asker` (OpenAI, Ollama, vLLM...),
-        :func:`claude_asker`, or any :data:`Asker`. By default Claude.
+        :func:`claude_asker`, or any :data:`Asker`.
     model, effort
-        Claude model and effort when ``ask`` is not given.
+        Model (``"claude-opus-5-5"``, ``"openai:gpt-5"``, ``"ollama:qwen2.5:14b"``)
+        and Claude effort when ``ask`` is not given; by default
+        :func:`default_model`.
     coder
         Name of the coder in the results (by default ``model:<model>``).
     runs
@@ -940,7 +987,7 @@ def code_images(
     *,
     context: Sequence[str] = ("title", "text", "caption"),
     ask: Asker | None = None,
-    model: str = DEFAULT_MODEL,
+    model: str | None = None,
     effort: str | None = None,
     coder: str | None = None,
     runs: int = 1,
@@ -979,7 +1026,7 @@ def code_images(
 
 
 code_model = code_images
-"""Alias of :func:`code_images`, the name used by image-archives."""
+"""Alias of :func:`code_images`, the name used by image-archive."""
 
 
 def stability(codes: pd.DataFrame, *, coder: str | None = None) -> pd.DataFrame:

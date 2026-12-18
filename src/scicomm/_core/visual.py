@@ -2,7 +2,7 @@
 
 Every function takes image files or URLs (or a table with ``unit_id`` and
 ``file`` or ``url``) and returns one row per image with ``unit_id``. The
-measures, their names and their algorithms are those of image-archives and the R
+measures, their names and their algorithms are those of image-archive and the R
 package photoarchive, so results can be compared across packages. Features
 describe images; they do not judge them.
 """

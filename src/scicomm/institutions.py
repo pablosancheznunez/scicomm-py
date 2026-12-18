@@ -28,71 +28,14 @@ from typing import Any
 
 import pandas as pd
 
+from .catalogs import catalog_entries
 from .research import _now, _openalex, _paper_row
 from .schema import combine
 from .sources import bluesky_author
 
 __all__ = ["INSTITUTIONS", "funded_by", "funded_works", "institution_posts"]
 
-INSTITUTIONS: dict[str, dict[str, Any]] = {
-    "sinc": {
-        "name": "Agencia SINC (FECYT)",
-        "kind": "science news agency",
-        "country": "ES",
-        "bluesky": ["agenciasinc.es"],
-        "funders": [],
-    },
-    "smc_es": {
-        "name": "Science Media Centre España",
-        "kind": "science media centre",
-        "country": "ES",
-        "bluesky": ["sciencemediacentre.es"],
-        "funders": [],
-    },
-    "erc": {
-        "name": "European Research Council",
-        "kind": "funder",
-        "country": "EU",
-        "bluesky": ["erc.europa.eu"],
-        # ERC as a whole, and as recorded under FP7, H2020 and Horizon Europe
-        "funders": ["F4320334678", "F4320338352", "F4320338335", "F4320338453"],
-    },
-    "msca": {
-        "name": "Marie Skłodowska-Curie Actions",
-        "kind": "funder",
-        "country": "EU",
-        "bluesky": [],  # no official account found on Bluesky; projects and networks post on their own
-        "funders": ["F4320338368", "F4320338337", "F4320338438"],  # FP7, H2020, Horizon Europe
-    },
-    "horizon_europe": {
-        "name": "Horizon Europe / EU Science, Research & Innovation",
-        "kind": "funder",
-        "country": "EU",
-        "bluesky": ["horizoneu.bsky.social", "scienceinnovation.ec.europa.eu"],
-        "funders": [],
-    },
-    "aei": {
-        "name": "Agencia Estatal de Investigación",
-        "kind": "funder",
-        "country": "ES",
-        "bluesky": [],
-        "funders": ["F4320335598"],
-    },
-    "csic": {
-        "name": "Consejo Superior de Investigaciones Científicas",
-        "kind": "research organisation",
-        "country": "ES",
-        "bluesky": ["csic.es", "csicdivulga.bsky.social"],
-        "funders": [],
-    },
-    "isciii": {
-        "name": "Instituto de Salud Carlos III",
-        "kind": "research organisation",
-        "country": "ES",
-        "bluesky": ["isciiisalud.bsky.social"],
-        "funders": [],
-    },
-}
+INSTITUTIONS: dict[str, dict[str, Any]] = catalog_entries("institutions.json")
 
 
 def _registry(extra: Mapping[str, Mapping[str, Any]] | None) -> dict[str, dict[str, Any]]:

@@ -221,3 +221,22 @@ def test_code_clip_with_given_embeddings():
     assert out.set_index("unit_id")["value"].to_dict() == {"a": "yes", "b": "no"}
     assert set(out["coder"]) == {"clip:fake"}
     assert (out["score"] > 0.99).all()
+
+
+def test_default_model_follows_configure_and_environment(monkeypatch):
+    import scicomm
+    from scicomm._core import coding
+    from scicomm._core.http import _settings
+
+    monkeypatch.setattr(_settings, "model", None)
+    monkeypatch.delenv("SCICOMM_MODEL", raising=False)
+    assert scicomm.default_model() == coding.DEFAULT_MODEL
+    monkeypatch.setenv("SCICOMM_MODEL", "openai:gpt-5")
+    assert scicomm.default_model() == "openai:gpt-5"
+    scicomm.configure(model="ollama:qwen2.5:14b")
+    assert scicomm.default_model() == "ollama:qwen2.5:14b"
+    _, name = coding._resolve(None, None, None, None)
+    assert name == "model:ollama:qwen2.5:14b"
+    assert coding._coder_name("claude-opus-5-5") == "model:claude-opus-5-5"
+    assert coding._split_model("anthropic:claude-opus-5-5") == ("anthropic", "claude-opus-5-5")
+    assert coding._split_model("qwen2.5:14b") == ("anthropic", "qwen2.5:14b")
