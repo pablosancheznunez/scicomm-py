@@ -10,7 +10,7 @@ same = sc.duplicates(imgs, verify=True)  # the same image posted again, even mir
 ```
 
 The measures are those of
-[image-archives](https://github.com/pablosancheznunez/image-archives) and the R
+[image-archive](https://github.com/pablosancheznunez/image-archive-py) and the R
 package photoarchive, and give the same numbers.
 
 ## Video

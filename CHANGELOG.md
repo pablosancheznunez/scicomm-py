@@ -1,5 +1,21 @@
 # Changelog
 
+## Unreleased
+
+* **Models chosen by setting**: `configure(model=...)` and the environment
+  variable `SCICOMM_MODEL` set the model used when a function gets no `model`
+  or `ask`; `"openai:<model>"` and `"ollama:<model>"` choose the provider.
+  New `default_model()` and `asker_for()`. Functions that took
+  `model="claude-opus-5-5"` by default now take `model=None`, which means
+  `default_model()`: the result is the same unless you configure another.
+* **Reference tables updated without a release**: `FEEDS`, `PRESS_OFFICES`
+  and `INSTITUTIONS` are now the tables `feeds.json`, `press_offices.json`
+  and `institutions.json`; `update_catalogs()`, `catalog_info()`,
+  `reset_catalogs()` and `read_catalog()` manage them.
+* **Weekly live check** of every platform, news source and feed, which opens
+  an issue when one breaks (`validation/live_check.py`).
+* New page: Stability and updates (versions, deprecations, tables, models).
+
 ## 0.6.0 (2026-12-16)
 
 * **Exaggeration**: `claim_strength()` reads the strongest causal language

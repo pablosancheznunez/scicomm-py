@@ -136,7 +136,7 @@
 
 ::: scicomm._core.coding
     options:
-      members: [codebook, Codebook, coding_sheet, label_studio, read_codes, code_texts, code_images, code_clip, estimate, claude_asker, openai_asker, reliability, compare_coders, evaluate, stability, krippendorff_alpha]
+      members: [codebook, Codebook, coding_sheet, label_studio, read_codes, code_texts, code_images, code_clip, estimate, default_model, asker_for, claude_asker, openai_asker, reliability, compare_coders, evaluate, stability, krippendorff_alpha]
 
 ## Images and video
 
@@ -165,6 +165,10 @@
       members: [engagement, over_time, compare, cliffs_delta]
 
 ## Network
+
+::: scicomm.catalogs
+    options:
+      members: [update_catalogs, catalog_info, reset_catalogs, read_catalog, catalog_entries, data_dir, CATALOGS]
 
 ::: scicomm._core.http
     options:

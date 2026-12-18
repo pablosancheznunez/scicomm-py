@@ -123,5 +123,5 @@ This DOI always resolves to the latest version; each release has its own (see [`
 ## Licence
 
 MIT. The image measures and perceptual hash are those of
-[image-archives](https://github.com/pablosancheznunez/image-archives) and give the
+[image-archive](https://github.com/pablosancheznunez/image-archive-py) and give the
 same numbers.
