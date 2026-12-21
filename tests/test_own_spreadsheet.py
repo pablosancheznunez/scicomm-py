@@ -14,7 +14,11 @@ def test_own_table_of_posts(tmp_path) -> None:
         encoding="cp1252",
     )
     guessed = guess_columns(read_spreadsheet(path), ROLES)
-    assert guessed["text"] == "Texto del tuit" and guessed["created_at"] == "Fecha" and guessed["likes"] == "Me gusta"
+    assert (
+        guessed["text"] == "Texto del tuit"
+        and guessed["created_at"] == "Fecha"
+        and guessed["likes"] == "Me gusta"
+    )
     posts = sc.read_posts(path, columns={v: k for k, v in guessed.items() if v}, platform="x")
     assert list(posts["unit_id"]) == ["x:1", "x:2"]
     assert list(posts["created_at"]) == ["2024-03-01T10:00:00Z", "2024-03-02T00:00:00Z"]

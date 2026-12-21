@@ -98,7 +98,9 @@ def about(code: str, result: Any = None) -> None:
             notes = []
     if e is None and not notes:
         return
-    with st.popover(T("Qué significa y cómo contarlo", "What it means and how to report it"), icon=":material/help:"):
+    with st.popover(
+        T("Qué significa y cómo contarlo", "What it means and how to report it"), icon=":material/help:"
+    ):
         if e is not None:
             st.markdown(f"**{e.get('title', S.lang)}.** {e.get('what', S.lang)}")
             st.markdown(f"**{T('En el artículo', 'In the paper')}:** {e.get('report', S.lang)}")
@@ -139,7 +141,9 @@ def pick_columns(frame: pd.DataFrame, roles: list[Any]) -> dict[str, str | None]
     if chosen:
         st.caption(T("Así se leerán las primeras filas:", "This is how the first rows will be read:"))
         st.dataframe(apply_columns(frame.head(5), mapping)[chosen], hide_index=True)
-    missing = [T(*r.description).split(". ")[0].rstrip(".") for r in roles if r.required and not mapping[r.name]]
+    missing = [
+        T(*r.description).split(". ")[0].rstrip(".") for r in roles if r.required and not mapping[r.name]
+    ]
     if missing:
         st.warning(T("Falta indicar: ", "Still needed: ") + ", ".join(missing))
         return None
@@ -201,9 +205,14 @@ def own_spreadsheet(add: bool) -> None:
             "tool or one you copied by hand.",
         )
     )
-    st.download_button(T("Plantilla vacía (Excel)", "Empty template (Excel)"), template(ROLES, S.lang), "scicomm_template.xlsx")
+    st.download_button(
+        T("Plantilla vacía (Excel)", "Empty template (Excel)"),
+        template(ROLES, S.lang),
+        "scicomm_template.xlsx",
+    )
     upload = st.file_uploader(
-        T("Tu hoja de cálculo", "Your spreadsheet"), type=["xlsx", "xls", "csv", "tsv", "txt", "json", "jsonl", "parquet"]
+        T("Tu hoja de cálculo", "Your spreadsheet"),
+        type=["xlsx", "xls", "csv", "tsv", "txt", "json", "jsonl", "parquet"],
     )
     if upload is None:
         return
@@ -214,8 +223,24 @@ def own_spreadsheet(add: bool) -> None:
     mapping = pick_columns(frame, ROLES)
     if mapping is None:
         return
-    platforms = ["other", "x", "bluesky", "mastodon", "youtube", "tiktok", "instagram", "facebook", "reddit", "news", "web"]
-    platform = st.selectbox(T("Plataforma", "Platform"), platforms, help=T("De dónde son las publicaciones.", "Where the posts come from."))
+    platforms = [
+        "other",
+        "x",
+        "bluesky",
+        "mastodon",
+        "youtube",
+        "tiktok",
+        "instagram",
+        "facebook",
+        "reddit",
+        "news",
+        "web",
+    ]
+    platform = st.selectbox(
+        T("Plataforma", "Platform"),
+        platforms,
+        help=T("De dónde son las publicaciones.", "Where the posts come from."),
+    )
     if not st.button(T("Leer", "Read"), type="primary"):
         return
     columns = {column: role for role, column in mapping.items() if column}
@@ -233,44 +258,52 @@ def own_spreadsheet(add: bool) -> None:
 
 KEY_STEPS = {
     "bluesky": (
-        ("Cómo conseguir una contraseña de aplicación de Bluesky (2 minutos)",
-         "How to get a Bluesky app password (2 minutes)"),
-        ("1. Entra en https://bsky.app con tu cuenta (crea una si no la tienes: es gratis).\n"
-         "2. Abre **Ajustes → Privacidad y seguridad → Contraseñas de aplicación**.\n"
-         "3. Pulsa **Añadir contraseña de aplicación**, llámala *scicomm* y cópiala (tiene la forma "
-         "`xxxx-xxxx-xxxx-xxxx`).\n"
-         "4. Pégala abajo junto a tu usuario (por ejemplo `nombre.bsky.social`).\n\n"
-         "Nunca uses la contraseña de tu cuenta. La contraseña de aplicación solo vive en esta sesión, no se "
-         "escribe en el código y puedes borrarla en el mismo sitio cuando acabes. Para el código descargado, "
-         "guárdala en las variables de entorno `BLUESKY_HANDLE` y `BLUESKY_APP_PASSWORD`.",
-         "1. Sign in at https://bsky.app (create an account if you have none: it is free).\n"
-         "2. Open **Settings → Privacy and security → App passwords**.\n"
-         "3. Click **Add App Password**, name it *scicomm* and copy it (it looks like "
-         "`xxxx-xxxx-xxxx-xxxx`).\n"
-         "4. Paste it below with your handle (for example `name.bsky.social`).\n\n"
-         "Never use your account password. The app password only lives in this session, is not written into "
-         "the code, and you can delete it in the same place when you are done. For the downloaded code, keep it "
-         "in the environment variables `BLUESKY_HANDLE` and `BLUESKY_APP_PASSWORD`."),
+        (
+            "Cómo conseguir una contraseña de aplicación de Bluesky (2 minutos)",
+            "How to get a Bluesky app password (2 minutes)",
+        ),
+        (
+            "1. Entra en https://bsky.app con tu cuenta (crea una si no la tienes: es gratis).\n"
+            "2. Abre **Ajustes → Privacidad y seguridad → Contraseñas de aplicación**.\n"
+            "3. Pulsa **Añadir contraseña de aplicación**, llámala *scicomm* y cópiala (tiene la forma "
+            "`xxxx-xxxx-xxxx-xxxx`).\n"
+            "4. Pégala abajo junto a tu usuario (por ejemplo `nombre.bsky.social`).\n\n"
+            "Nunca uses la contraseña de tu cuenta. La contraseña de aplicación solo vive en esta sesión, no se "
+            "escribe en el código y puedes borrarla en el mismo sitio cuando acabes. Para el código descargado, "
+            "guárdala en las variables de entorno `BLUESKY_HANDLE` y `BLUESKY_APP_PASSWORD`.",
+            "1. Sign in at https://bsky.app (create an account if you have none: it is free).\n"
+            "2. Open **Settings → Privacy and security → App passwords**.\n"
+            "3. Click **Add App Password**, name it *scicomm* and copy it (it looks like "
+            "`xxxx-xxxx-xxxx-xxxx`).\n"
+            "4. Paste it below with your handle (for example `name.bsky.social`).\n\n"
+            "Never use your account password. The app password only lives in this session, is not written into "
+            "the code, and you can delete it in the same place when you are done. For the downloaded code, keep it "
+            "in the environment variables `BLUESKY_HANDLE` and `BLUESKY_APP_PASSWORD`.",
+        ),
     ),
     "youtube": (
-        ("Cómo conseguir una clave gratuita de la API de YouTube (5 minutos)",
-         "How to get a free YouTube API key (5 minutes)"),
-        ("1. Entra en https://console.cloud.google.com con una cuenta de Google.\n"
-         "2. Arriba, en el selector de proyectos, pulsa **Proyecto nuevo**, llámalo *scicomm* y créalo.\n"
-         "3. En **APIs y servicios → Biblioteca**, busca **YouTube Data API v3** y pulsa **Habilitar**.\n"
-         "4. En **APIs y servicios → Credenciales**, pulsa **Crear credenciales → Clave de API** y cópiala.\n"
-         "5. (Recomendado) Edita la clave y restríngela a *YouTube Data API v3*.\n\n"
-         "No hace falta tarjeta. La cuota gratuita es de 10.000 unidades al día: una búsqueda cuesta 100 y "
-         "cada página de 100 comentarios, 1. La clave no se escribe en el código: para el código descargado, "
-         "guárdala en la variable de entorno `YOUTUBE_API_KEY`.",
-         "1. Go to https://console.cloud.google.com with a Google account.\n"
-         "2. In the project picker at the top, click **New project**, name it *scicomm* and create it.\n"
-         "3. In **APIs & Services → Library**, find **YouTube Data API v3** and click **Enable**.\n"
-         "4. In **APIs & Services → Credentials**, click **Create credentials → API key** and copy it.\n"
-         "5. (Recommended) Edit the key and restrict it to *YouTube Data API v3*.\n\n"
-         "No card is needed. The free quota is 10,000 units a day: a search costs 100 and each page of 100 "
-         "comments, 1. The key is not written into the code: for the downloaded code, keep it in the "
-         "environment variable `YOUTUBE_API_KEY`."),
+        (
+            "Cómo conseguir una clave gratuita de la API de YouTube (5 minutos)",
+            "How to get a free YouTube API key (5 minutes)",
+        ),
+        (
+            "1. Entra en https://console.cloud.google.com con una cuenta de Google.\n"
+            "2. Arriba, en el selector de proyectos, pulsa **Proyecto nuevo**, llámalo *scicomm* y créalo.\n"
+            "3. En **APIs y servicios → Biblioteca**, busca **YouTube Data API v3** y pulsa **Habilitar**.\n"
+            "4. En **APIs y servicios → Credenciales**, pulsa **Crear credenciales → Clave de API** y cópiala.\n"
+            "5. (Recomendado) Edita la clave y restríngela a *YouTube Data API v3*.\n\n"
+            "No hace falta tarjeta. La cuota gratuita es de 10.000 unidades al día: una búsqueda cuesta 100 y "
+            "cada página de 100 comentarios, 1. La clave no se escribe en el código: para el código descargado, "
+            "guárdala en la variable de entorno `YOUTUBE_API_KEY`.",
+            "1. Go to https://console.cloud.google.com with a Google account.\n"
+            "2. In the project picker at the top, click **New project**, name it *scicomm* and create it.\n"
+            "3. In **APIs & Services → Library**, find **YouTube Data API v3** and click **Enable**.\n"
+            "4. In **APIs & Services → Credentials**, click **Create credentials → API key** and copy it.\n"
+            "5. (Recommended) Edit the key and restrict it to *YouTube Data API v3*.\n\n"
+            "No card is needed. The free quota is 10,000 units a day: a search costs 100 and each page of 100 "
+            "comments, 1. The key is not written into the code: for the downloaded code, keep it in the "
+            "environment variable `YOUTUBE_API_KEY`.",
+        ),
     ),
 }
 
@@ -510,7 +543,10 @@ def page_gather() -> None:
             st.rerun()
 
     elif source == 5:
-        kinds = [T("Exportación de una plataforma", "Export from a platform"), T("Mi propia hoja de cálculo", "My own spreadsheet")]
+        kinds = [
+            T("Exportación de una plataforma", "Export from a platform"),
+            T("Mi propia hoja de cálculo", "My own spreadsheet"),
+        ]
         if kinds.index(st.radio(T("Tipo de archivo", "Kind of file"), kinds, horizontal=True)) == 1:
             own_spreadsheet(add)
             return
@@ -986,14 +1022,20 @@ def browser_coding(sample: pd.DataFrame, book: Any, make: str, n: int, seed: int
         st.session_state[pos_key] = next((i for i, u in enumerate(units) if u not in done), len(units))
     i = st.session_state[pos_key]
     coded = sum(u in done for u in units)
-    st.progress(coded / len(units), T(f"{coded} de {len(units)} codificadas", f"{coded} of {len(units)} coded"))
+    st.progress(
+        coded / len(units), T(f"{coded} de {len(units)} codificadas", f"{coded} of {len(units)} coded")
+    )
     if i >= len(units):
         st.success(T("Has codificado toda la muestra.", "You have coded the whole sample."))
     else:
         post = sample.iloc[i]
         with st.container(border=True):
-            meta = " · ".join(str(x) for x in (post.get("platform"), post.get("created_at")) if pd.notna(x) and x)
-            st.caption(T(f"Publicación {i + 1} de {len(units)}", f"Post {i + 1} of {len(units)}") + f" · {meta}")
+            meta = " · ".join(
+                str(x) for x in (post.get("platform"), post.get("created_at")) if pd.notna(x) and x
+            )
+            st.caption(
+                T(f"Publicación {i + 1} de {len(units)}", f"Post {i + 1} of {len(units)}") + f" · {meta}"
+            )
             if pd.notna(post.get("title")) and post.get("title"):
                 st.markdown(f"**{post.get('title')}**")
             st.write(str(post.get("text") or ""))
@@ -1052,7 +1094,9 @@ def page_code() -> None:
         if name == "stance":
             target = st.text_input(T("Tema de la postura", "Topic of the stance"), "COVID-19 vaccines")
         book = getattr(codebooks, name)(target) if name == "stance" else getattr(codebooks, name)()
-        make = f"book = sc.codebooks.{name}({target!r})" if name == "stance" else f"book = sc.codebooks.{name}()"
+        make = (
+            f"book = sc.codebooks.{name}({target!r})" if name == "stance" else f"book = sc.codebooks.{name}()"
+        )
     summary = pd.DataFrame(
         [
             {"variable": v.name, "question": v.question, "categories": ", ".join(v.categories)}
@@ -1076,7 +1120,9 @@ def page_code() -> None:
     here, sheet = st.tabs([T("Aquí, publicación a publicación", "Here, post by post"),
                            T("En una hoja de cálculo", "In a spreadsheet")])  # fmt: skip
     with here:
-        browser_coding(posts.sample(n=min(int(n), len(posts)), random_state=int(seed)), book, make, int(n), int(seed))
+        browser_coding(
+            posts.sample(n=min(int(n), len(posts)), random_state=int(seed)), book, make, int(n), int(seed)
+        )
     sheet.download_button(
         T("Descargar la hoja y el libro de códigos", "Download the sheet and the codebook"),
         coding_pack(posts, book, n=int(n), seed=int(seed)),
@@ -1226,7 +1272,9 @@ def paper_section(n: int) -> None:
     if key not in S.cache and st.button(T("Escribir el borrador", "Write the draft"), type="primary"):
         from scicomm.studio.draft import figures_zip, paper_draft
 
-        with st.spinner(T("Escribiendo el borrador, las tablas y las figuras…", "Writing the draft, tables and figures…")):
+        with st.spinner(
+            T("Escribiendo el borrador, las tablas y las figuras…", "Writing the draft, tables and figures…")
+        ):
             S.cache[key] = (
                 paper_draft(S.results, S.code, n=n, lang=S.lang, title=title or None),
                 figures_zip(S.results, S.code, lang=S.lang),
@@ -1243,7 +1291,9 @@ def page_export() -> None:
     """Download the posts, every table, a report, the code and the project."""
     posts = S.posts
     st.header(T("Exportar", "Export"))
-    with st.expander(T("Seudonimizar las cuentas antes de compartir", "Pseudonymise the accounts before sharing")):
+    with st.expander(
+        T("Seudonimizar las cuentas antes de compartir", "Pseudonymise the accounts before sharing")
+    ):
         st.caption(T(
             "Sustituye usuarios, nombres e identificadores de cuenta (y las @menciones del texto) por un seudónimo "
             "estable, y quita los enlaces a las publicaciones. Los análisis por cuenta siguen funcionando. Las "
