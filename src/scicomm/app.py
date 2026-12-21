@@ -547,7 +547,10 @@ def page_gather() -> None:
             T("Exportación de una plataforma", "Export from a platform"),
             T("Mi propia hoja de cálculo", "My own spreadsheet"),
         ]
-        if kinds.index(st.radio(T("Tipo de archivo", "Kind of file"), kinds, horizontal=True)) == 1:
+        if (
+            kinds.index(st.radio(T("Tipo de archivo", "Kind of file"), kinds, horizontal=True) or kinds[0])
+            == 1
+        ):
             own_spreadsheet(add)
             return
         presets = ["scicomm", *sorted(sc.PRESETS)]
@@ -1054,7 +1057,7 @@ def browser_coding(sample: pd.DataFrame, book: Any, make: str, n: int, seed: int
                 st.warning(T("Responde a todas las preguntas.", "Answer every question."))
             else:
                 for name, value in answers.items():
-                    store[(book.title, coder, units[i], name)] = value
+                    store[(book.title, coder, units[i], name)] = str(value)
                 st.session_state[pos_key] = i + 1
                 st.rerun()
         if i > 0 and b2.button(T("Anterior", "Back"), key="hand_back"):
@@ -1117,13 +1120,13 @@ def page_code() -> None:
         1,
         help=T("La misma semilla da la misma muestra.", "The same seed gives the same sample."),
     )
-    here, sheet = st.tabs([T("Aquí, publicación a publicación", "Here, post by post"),
+    here, sheet_tab = st.tabs([T("Aquí, publicación a publicación", "Here, post by post"),
                            T("En una hoja de cálculo", "In a spreadsheet")])  # fmt: skip
     with here:
         browser_coding(
             posts.sample(n=min(int(n), len(posts)), random_state=int(seed)), book, make, int(n), int(seed)
         )
-    sheet.download_button(
+    sheet_tab.download_button(
         T("Descargar la hoja y el libro de códigos", "Download the sheet and the codebook"),
         coding_pack(posts, book, n=int(n), seed=int(seed)),
         file_name=f"coding_{name}.zip",

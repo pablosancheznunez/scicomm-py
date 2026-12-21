@@ -227,7 +227,7 @@ def _levels(column: str) -> Callable[[pd.DataFrame], pd.DataFrame]:
     def count(df: pd.DataFrame) -> pd.DataFrame:
         n = df[column].value_counts()
         return pd.DataFrame(
-            {column.replace("_", " "): n.index, "posts": n.values, "share": n.values / n.sum()}
+            {column.replace("_", " "): n.index, "posts": n.to_numpy(), "share": (n / n.sum()).to_numpy()}
         )
 
     return count
@@ -256,7 +256,7 @@ def _sum_by(column: str, value: str | None = None) -> Callable[[pd.DataFrame], p
 
 
 def _periods(df: pd.DataFrame) -> pd.DataFrame:
-    return df.groupby("period", as_index=False)["posts"].sum() if "posts" in df else df
+    return pd.DataFrame(df.groupby("period", as_index=False)["posts"].sum()) if "posts" in df else df
 
 
 # How each per-post result becomes the table a paper shows.
