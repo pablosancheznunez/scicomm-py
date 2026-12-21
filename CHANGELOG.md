@@ -1,5 +1,24 @@
 # Changelog
 
+## 0.10.0 (2026-12-21)
+
+* The studio is for writing papers:
+  * **Paper draft (Word)**: methods with references, a sentence, an APA table
+    and a figure for each result, limitations and data availability; figures
+    as PNG (300 dpi) and SVG. The ready questions' zip carries it too.
+  * **What it means and how to report it** under every result.
+* **Coding in the browser**: build your own codebook in a table, code a sample
+  post by post (several people, each with their name) and get Krippendorff's
+  alpha at once; codes download as CSV.
+* **Own spreadsheets**: `read_posts(path, columns=…)` reads any table of posts,
+  with the columns guessed and checked in the studio, and a template.
+* Step-by-step help to get a Bluesky app password and a YouTube API key.
+* **Pseudonymised exports** in the studio (`pseudonymise()`), with a note on
+  platform terms.
+* `google_news()` and `search_news()` default to English and the US; the studio
+  opens in English (Spanish stays in the sidebar).
+* Installers for Windows and macOS are attached to every release.
+
 ## 0.9.0 (2026-12-18)
 
 * **Ready questions** in the studio: *Is the science exaggerated?*, *Who

@@ -59,13 +59,17 @@ pip install git+https://github.com/pablosancheznunez/scicomm-py   # development 
 
 ## Without programming
 
-`scicomm app` opens **scicomm studio** in the browser, in Spanish or English
-(in one line: `uvx --from "scicomm[app]" scicomm app`): gather posts
-(Mastodon, Bluesky searches, accounts and threads, YouTube videos and comments,
-news, exported files), read them, answer ready research questions in one click,
-prepare coding sheets, measure agreement, code with a language model and
-compare it with people, and export to Excel, an HTML report, a draft methods
-section, a project file and the Python code of every step.
+`scicomm app` opens **scicomm studio** in the browser, in English with Spanish
+(installers to double-click for [Windows](https://github.com/pablosancheznunez/scicomm-py/releases/latest/download/install-scicomm-windows.bat) and
+[macOS](https://github.com/pablosancheznunez/scicomm-py/releases/latest/download/install-scicomm-mac.command); in one line:
+`uvx --from "scicomm[app]" scicomm app`): gather posts (Mastodon, Bluesky
+searches, accounts and threads, YouTube videos and comments, news, exported
+files, your own spreadsheet), read them, answer ready research questions in one
+click, build a codebook and code posts in the browser with several people,
+measure agreement, code with a language model and compare it with people, and
+export a **Word draft of the paper** with APA tables and figures, Excel
+(pseudonymised if you wish), an HTML report, a project file and the Python code
+of every step.
 
 `scicomm mcp` serves the same questions to Claude and other AI assistants
 through the Model Context Protocol.

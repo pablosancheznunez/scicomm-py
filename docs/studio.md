@@ -17,8 +17,12 @@ anything permanently:
 uvx --from "scicomm[app]" scicomm app
 ```
 
-The studio opens in the browser, in Spanish or English (choose in the
-sidebar). The conversation is its look: every page opens with a speech
+Without a terminal: download the installer for
+[Windows](https://github.com/pablosancheznunez/scicomm-py/releases/latest/download/install-scicomm-windows.bat) or
+[macOS](https://github.com/pablosancheznunez/scicomm-py/releases/latest/download/install-scicomm-mac.command) and double-click it. It installs what
+is needed and opens the studio; run it again to open the studio another day.
+
+The studio opens in the browser, in English (Spanish is in the sidebar). The conversation is its look: every page opens with a speech
 bubble, posts appear as the messages they were, each platform keeps one
 colour in every chart, and claims worth checking are underlined with a wavy
 line.
@@ -32,15 +36,20 @@ line.
 * **Mastodon**: a hashtag on any server, without an account.
 * **Bluesky**: a search, one account, or a thread and all its replies (paste
   the bsky.app link). Searching asks for an *app password*, never the account
-  password. The password stays in the session and is not written into the
+  password; *How to get a Bluesky app password* walks you through it. The password stays in the session and is not written into the
   code, which reads `BLUESKY_HANDLE` and `BLUESKY_APP_PASSWORD` instead.
 * **YouTube**: the videos of a search, or the comments on videos (paste their
   links), with a free YouTube Data API key (not written into the code either;
-  the script reads `YOUTUBE_API_KEY`).
+  the script reads `YOUTUBE_API_KEY`). *How to get a free YouTube API key*
+  gives the five steps in Google Cloud Console and the daily quota.
 * **News**: Google News (about 100 recent headlines) or GDELT (world news of
   the last three months).
 * **Exported file**: exports of TikTok's Research API, Meta's Content Library,
   X, Reddit or Media Cloud, or a table saved by scicomm.
+* **My own spreadsheet**: any table of posts (Excel or CSV, any separator or
+  encoding). Download the template or upload your own; the studio guesses
+  which column is the text, date, account, link…, you check it, and dates are
+  read in day-first or ISO form (`read_posts(path, columns=…)`).
 * **Open a project** saved in step 5.
 
 Tick *Add to the posts I have* to put several platforms together in one table.
@@ -81,9 +90,17 @@ with its references. In Python the engine is `scicomm.studio.recipes`.
 
 Choose a ready-made codebook (news frames, science frames, worth checking,
 claims, communicator, purpose, tone, health news quality, institutional
-communication, reproducibility, stance on a topic), draw a sample and
-download the coding sheet with its codebook. Upload the filled sheets, one per
-person, to get Krippendorff's alpha for each variable.
+communication, reproducibility, stance on a topic) or **build your own** in a
+table (a name, a question and categories per variable; download it as CSV, or
+upload one). Then draw a sample and code it:
+
+* **Here, post by post**: write your name, read each post and answer the
+  questions; the studio keeps your place. Several people can take turns, or
+  code on their own computers and download their codes.
+* **In a spreadsheet**: download the coding sheet with its codebook.
+
+Upload the codes or filled sheets, one per person, to get Krippendorff's alpha
+for each variable; with two people coding here, it appears at once.
 
 Then a language model can code a sample with the same codebook: Claude (with an
 Anthropic API key), a local model through Ollama (no key, nothing leaves the
@@ -94,6 +111,15 @@ whole corpus. The key is used in the session only and never written into the
 code.
 
 ## 5. Export
+
+* **Paper draft (Word)**: methods with their references, a sentence, an APA
+  table and a figure for each result, limitations and the data availability
+  statement; figures as PNG (300 dpi) and SVG. Under every result, *What it
+  means and how to report it* explains the measure and its limitations.
+* **Pseudonymise the accounts before sharing**: handles, names and account ids
+  (and @mentions) become stable pseudonyms made with a secret key, and links
+  to posts are removed (`pseudonymise()`). Platform terms usually ask you to
+  share post identifiers rather than texts.
 
 * **Excel** with the posts and every table computed, **CSV** of the posts.
 * **HTML report**, the same as [`report()`](report.md).
