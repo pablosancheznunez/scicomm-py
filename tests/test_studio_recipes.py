@@ -30,7 +30,7 @@ def test_recipes_answer_on_the_example(recipe) -> None:
     assert not skipped and set(results) == {s.name for s in recipe.steps}
     code = ["posts = sc.example_posts()"] + [s.code for s in recipe.steps]
     pytest.importorskip("openpyxl")
-    pack = zipfile.ZipFile(io.BytesIO(results_pack(recipe, posts, results, code, lang="es")))
+    pack = zipfile.ZipFile(io.BytesIO(results_pack(recipe, posts, results, code, lang="es", paper=False)))
     assert set(pack.namelist()) == {"report.html", "tables.xlsx", "analysis.py", "methods.md", "README.txt"}
     assert recipe.title[0] in pack.read("report.html").decode()
     space: dict = {}

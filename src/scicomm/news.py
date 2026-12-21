@@ -340,7 +340,7 @@ def gdelt_news(
     return d.drop_duplicates("unit_id").head(max_results).reset_index(drop=True)
 
 
-def google_news(query: str, *, lang: str = "es", country: str = "ES") -> pd.DataFrame:
+def google_news(query: str, *, lang: str = "en", country: str = "US") -> pd.DataFrame:
     """Headlines that match ``query`` in Google News (about 100, recent), with their outlets.
 
     Useful to find which outlets covered a study or topic. The addresses lead

@@ -156,11 +156,15 @@ def results_pack(
     *,
     lang: str = "en",
     skipped: Sequence[Step] = (),
+    paper: bool = True,
 ) -> bytes:
-    """Return the answer to a recipe as a zip: report (HTML), tables (Excel), code and methods.
+    """Return the answer to a recipe as a zip: report (HTML), tables (Excel), code, methods and paper draft.
 
     ``code`` is the whole analysis as recorded (loading the data included), so
     that ``analysis.py`` runs on its own.
+
+    With ``paper`` (and python-docx and matplotlib installed), the zip also
+    holds ``paper.docx``, a Word draft of the paper, and its figures.
     """
     es = lang == "es"
     i = 0 if es else 1
@@ -198,11 +202,40 @@ def results_pack(
         else "report.html: the report. tables.xlsx: every table. analysis.py: the code that repeats it.\n"
         "methods.md: a draft of the methods section, with its references.\n"
     )
+    draft = _paper(tables, code, len(posts), lang, recipe, headings) if paper else None
+    if draft:
+        readme += (
+            "paper.docx: un borrador del artículo en Word, con tablas APA y figuras. figures/: las figuras (PNG y SVG).\n"
+            if es
+            else "paper.docx: a Word draft of the paper, with APA tables and figures. figures/: the figures (PNG and SVG).\n"
+        )
     buffer = io.BytesIO()
     with zipfile.ZipFile(buffer, "w", zipfile.ZIP_DEFLATED) as zf:
         zf.writestr("report.html", html)
         zf.writestr("tables.xlsx", to_excel(tables or {"posts": posts}))
         zf.writestr("analysis.py", script(code))
         zf.writestr("methods.md", methods)
+        if draft:
+            zf.writestr("paper.docx", draft[0])
+            for fname, data in draft[1].items():
+                zf.writestr(f"figures/{fname}", data)
         zf.writestr("README.txt", readme)
     return buffer.getvalue()
+
+
+def _paper(
+    tables: dict[str, Any], code: Sequence[str], n: int, lang: str, recipe: Recipe, headings: dict[str, str]
+) -> tuple[bytes, dict[str, bytes]] | None:
+    """The Word draft and its figures, or None when python-docx or matplotlib is missing."""
+    try:
+        import docx  # noqa: F401
+        import matplotlib  # noqa: F401
+    except ImportError:
+        return None
+    from .draft import figures, paper_draft
+
+    i = 0 if lang == "es" else 1
+    doc = paper_draft(
+        tables, code, n=n, lang=lang, title=recipe.title[i], question=recipe.question[i], headings=headings
+    )
+    return doc, figures(tables, code, lang, headings)

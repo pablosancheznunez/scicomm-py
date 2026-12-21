@@ -20,7 +20,7 @@ def start() -> AppTest:
 def test_opens_on_gather() -> None:
     at = start()
     assert not at.exception
-    assert at.header[0].value == "Reunir publicaciones"
+    assert at.header[0].value == "Gather posts"
 
 
 def test_example_through_every_step() -> None:
@@ -42,29 +42,42 @@ def test_example_through_every_step() -> None:
     assert len(namespace["posts"]) == 360 and "claim_level" in namespace["strength"]
 
 
-def test_english() -> None:
+def test_spanish() -> None:
     at = start()
-    at.sidebar.selectbox[0].set_value("English").run()
-    assert at.header[0].value == "Gather posts"
+    at.sidebar.selectbox[0].set_value("Español").run()
+    assert at.header[0].value == "Reunir publicaciones"
 
 
 def test_mastodon_needs_a_hashtag() -> None:
     at = start()
     at.radio[0].set_value("Mastodon").run()
     at.button[0].click().run()
-    assert at.error and "etiqueta" in at.error[0].value
+    assert at.error and "hashtag" in at.error[0].value
 
 
 def test_ready_question_and_methods() -> None:
     at = start()
     at.button[0].click().run()
     at.sidebar.radio[0].set_value(at.sidebar.radio[0].options[2]).run()
-    at.selectbox(key="recipe").set_value("¿Quién habla?").run()
-    at.button[0].click().run()  # "Responder"
+    at.selectbox(key="recipe").set_value("Who speaks?").run()
+    at.button[0].click().run()  # "Answer"
     assert not at.exception, at.exception
-    assert any("Hecho" in s.value for s in at.success)
+    assert any("Done" in s.value for s in at.success)
     assert "recipe_pack" in [b.key for b in at.get("download_button")]
     at.sidebar.radio[0].set_value(at.sidebar.radio[0].options[4]).run()
     assert not at.exception, at.exception
     assert "sc.gender_balance(sc.speaker_gender(found))" in at.code[0].value
-    assert any("##### Métodos" in m.value for m in at.markdown)
+    assert any("##### Methods" in m.value for m in at.markdown)
+
+
+def test_paper_draft() -> None:
+    at = start()
+    at.button[0].click().run()
+    at.sidebar.radio[0].set_value(at.sidebar.radio[0].options[2]).run()
+    at.selectbox(key="recipe").set_value("Who speaks?").run()
+    at.button[0].click().run()
+    at.sidebar.radio[0].set_value(at.sidebar.radio[0].options[4]).run()
+    next(b for b in at.button if b.label == "Write the draft").click().run()
+    assert not at.exception, at.exception
+    labels = [b.label for b in at.get("download_button")]
+    assert "Draft (Word)" in labels and "Figures (PNG and SVG)" in labels

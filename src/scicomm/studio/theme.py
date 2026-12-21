@@ -55,6 +55,8 @@ STREAMLIT_FLAGS = [
     f"--theme.backgroundColor={COLOURS['paper']}",
     f"--theme.secondaryBackgroundColor={COLOURS['mist']}",
     f"--theme.textColor={COLOURS['aubergine']}",
+    "--server.showEmailPrompt=false",
+    "--browser.gatherUsageStats=false",
 ]
 
 _FONTS = (

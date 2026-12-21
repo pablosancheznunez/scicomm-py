@@ -38,7 +38,7 @@ st.set_page_config(page_title="scicomm studio", page_icon=":material/forum:", la
 st.markdown(CSS, unsafe_allow_html=True)
 alt.theme.register("scicomm", enable=True)(altair_theme)  # type: ignore[arg-type]
 
-STATE: dict[str, Any] = {"lang": "es", "posts": None, "code": [], "results": {}, "label": "", "cache": {}}
+STATE: dict[str, Any] = {"lang": "en", "posts": None, "code": [], "results": {}, "label": "", "cache": {}}
 for key, value in STATE.items():
     if key not in st.session_state:
         st.session_state[key] = value if not isinstance(value, list | dict) else type(value)()
@@ -78,7 +78,32 @@ def compute(name: str, code: str, fn: Callable[[], Any]) -> Any:
     if isinstance(result, pd.DataFrame | pd.Series):
         S.results[name] = result
     record(code)
+    about(code, result)
     return result
+
+
+def about(code: str, result: Any = None) -> None:
+    """Explain a result: what it measures, a sentence to report it, its limits and what to watch in these data."""
+    from scicomm._core.paper import warnings as data_warnings
+    from scicomm.studio.explain import EXPLAIN, MEASURE, function_of, summarise
+
+    fn = function_of(code)
+    e = EXPLAIN.get(fn or "")
+    notes: list[str] = []
+    if isinstance(result, pd.DataFrame | pd.Series) and len(result):
+        try:
+            notes = data_warnings(summarise(fn, result), S.lang, measure=MEASURE.get(fn or ""))
+        except Exception:  # a warning must never break the page
+            notes = []
+    if e is None and not notes:
+        return
+    with st.popover(T("Qué significa y cómo contarlo", "What it means and how to report it"), icon=":material/help:"):
+        if e is not None:
+            st.markdown(f"**{e.get('title', S.lang)}.** {e.get('what', S.lang)}")
+            st.markdown(f"**{T('En el artículo', 'In the paper')}:** {e.get('report', S.lang)}")
+            st.markdown(f"**{T('Limitaciones', 'Limitations')}:** {e.get('limits', S.lang)}")
+        for note in notes:
+            st.warning(note, icon=":material/warning:")
 
 
 def table(df: pd.DataFrame | pd.Series, height: int | None = None) -> None:
@@ -104,8 +129,8 @@ def fail(where: str, error: Exception) -> NoReturn:
 with st.sidebar:
     st.title("scicomm studio")
     S.lang = {"Español": "es", "English": "en"}[
-        st.selectbox("Idioma / Language", ["Español", "English"], index=0 if S.lang == "es" else 1)
-        or "Español"
+        st.selectbox("Language · Idioma", ["English", "Español"], index=0 if S.lang == "en" else 1)
+        or "English"
     ]
     steps = [
         T("1. Reunir", "1. Gather"),
@@ -341,8 +366,8 @@ def page_gather() -> None:
                 ],
             )
             c1, c2 = st.columns(2)
-            lang = c1.text_input(T("Idioma", "Language"), "es", max_chars=2)
-            country = c2.text_input(T("País", "Country"), "ES", max_chars=2)
+            lang = c1.text_input(T("Idioma", "Language"), "en", max_chars=2)
+            country = c2.text_input(T("País", "Country"), "US", max_chars=2)
             go = st.form_submit_button(T("Reunir", "Gather"), type="primary")
         if go:
             if not query.strip():
@@ -696,14 +721,18 @@ def ready_question(posts: pd.DataFrame) -> None:
         if step.name in results:
             with st.expander(T(*step.heading)):
                 value = results[step.name]
+                about(step.code, value)
                 if len(value):
                     table(value, height=300)
                 else:
                     st.caption(T("Nada que señalar con estos datos.", "Nothing to report with these data."))
-    pack = results_pack(recipe, posts, results, S.code, lang=S.lang, skipped=skipped)
-    st.download_button(T("Descargar la respuesta (informe, tablas, código y métodos)",
-                         "Download the answer (report, tables, code and methods)"),
-                       pack, f"{recipe.id}.zip", key="recipe_pack")  # fmt: skip
+    packed = f"{key}:pack:{S.lang}"
+    if packed not in S.cache:
+        with st.spinner(T("Escribiendo el borrador del artículo…", "Writing the paper draft…")):
+            S.cache[packed] = results_pack(recipe, posts, results, S.code, lang=S.lang, skipped=skipped)
+    st.download_button(T("Descargar la respuesta (informe, tablas, código, métodos y borrador en Word)",
+                         "Download the answer (report, tables, code, methods and Word draft)"),
+                       S.cache[packed], f"{recipe.id}.zip", key="recipe_pack")  # fmt: skip
     st.divider()
 
 
@@ -916,6 +945,40 @@ def model_coding(posts: pd.DataFrame, book: Any, make: str, human: pd.DataFrame 
 # -- 5. export -------------------------------------------------------------------------------------
 
 
+def paper_section(n: int) -> None:
+    """The Word draft of the paper and its figures, written on request (it takes a few seconds)."""
+    st.subheader(T("Borrador del artículo", "Paper draft"))
+    st.caption(
+        T(
+            "Un documento de Word con el método y sus referencias, una frase, una tabla APA y una figura para cada "
+            "resultado, las limitaciones y la disponibilidad de datos. Ábrelo, corrígelo y escribe lo que falta.",
+            "A Word document with the method and its references, a sentence, an APA table and a figure for each "
+            "result, the limitations and the data availability statement. Open it, correct it and write what is "
+            "missing.",
+        )
+    )
+    if not any(isinstance(v, pd.DataFrame | pd.Series) for v in S.results.values()):
+        st.caption(T("Mide algo en los pasos anteriores para tener resultados que contar.",
+                     "Measure something in the earlier steps to have results to report."))  # fmt: skip
+        return
+    title = st.text_input(T("Título provisional", "Working title"), S.label or "", key="paper_title")
+    key = f"paper:{S.lang}:{title}:{len(S.code)}:{','.join(S.results)}"
+    if key not in S.cache and st.button(T("Escribir el borrador", "Write the draft"), type="primary"):
+        from scicomm.studio.draft import figures_zip, paper_draft
+
+        with st.spinner(T("Escribiendo el borrador, las tablas y las figuras…", "Writing the draft, tables and figures…")):
+            S.cache[key] = (
+                paper_draft(S.results, S.code, n=n, lang=S.lang, title=title or None),
+                figures_zip(S.results, S.code, lang=S.lang),
+            )
+    if key in S.cache:
+        doc, figs = S.cache[key]
+        name = (S.label or "scicomm").replace(" ", "_")[:40]
+        d1, d2 = st.columns(2)
+        d1.download_button(T("Borrador (Word)", "Draft (Word)"), doc, f"{name}_paper.docx", type="primary")
+        d2.download_button(T("Figuras (PNG y SVG)", "Figures (PNG and SVG)"), figs, f"{name}_figures.zip")
+
+
 def page_export() -> None:
     """Download the posts, every table, a report, the code and the project."""
     posts = S.posts
@@ -949,6 +1012,8 @@ def page_export() -> None:
         c3.download_button(
             T("Descargar el informe", "Download the report"), S.report, "report.html", "text/html"
         )
+
+    paper_section(len(posts))
 
     st.subheader(T("Texto de métodos", "Methods text"))
     st.caption(

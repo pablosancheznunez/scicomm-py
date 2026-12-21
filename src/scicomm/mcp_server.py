@@ -111,7 +111,7 @@ class Assistant:
                      "posts = sc.combine(posts, comments)"]  # fmt: skip
         return self._load(posts, f"YouTube: {query}", code)
 
-    def search_news(self, query: str, language: str = "es", country: str = "ES") -> str:
+    def search_news(self, query: str, language: str = "en", country: str = "US") -> str:
         """Search recent news headlines through Google News (no key)."""
         posts = sc.google_news(query, lang=language, country=country.upper())
         call = f"sc.google_news({query!r}, lang={language!r}, country={country.upper()!r})"

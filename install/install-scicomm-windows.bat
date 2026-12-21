@@ -1,0 +1,63 @@
+@echo off
+rem scicomm studio: installer for Windows. Double-click it; run it again to update.
+rem It uses the official Python from python.org (signed, so Windows 11's Smart App
+rem Control lets it run), installing it with winget if there is none, then puts
+rem scicomm and its web interface in their own folder and "scicomm studio" on the desktop.
+setlocal EnableExtensions
+title scicomm studio
+echo.
+echo  Installing scicomm studio. The first time takes a few minutes.
+echo.
+set "HOME_DIR=%LOCALAPPDATA%\scicomm-studio"
+set "VENV=%HOME_DIR%\venv"
+set "PYEXE="
+call :findpy
+if not defined PYEXE (
+  echo  Installing Python from python.org...
+  winget install -e --id Python.Python.3.12 --scope user --silent --accept-package-agreements --accept-source-agreements
+  call :findpy
+)
+if not defined PYEXE goto nopython
+if exist "%VENV%\Scripts\python.exe" (
+  "%VENV%\Scripts\python.exe" -c "import sys" >nul 2>nul || rmdir /s /q "%VENV%"
+)
+if not exist "%VENV%\Scripts\python.exe" "%PYEXE%" -m venv "%VENV%"
+if errorlevel 1 goto failed
+"%VENV%\Scripts\python.exe" -m pip install --upgrade --disable-pip-version-check "scicomm[app]"
+if errorlevel 1 goto failed
+(
+  echo @echo off
+  echo title scicomm studio
+  echo echo.
+  echo echo  scicomm studio opens in your browser. Keep this window open while you use it.
+  echo echo.
+  echo "%VENV%\Scripts\python.exe" -m scicomm app
+) > "%HOME_DIR%\start.bat"
+powershell -NoProfile -Command "$s = (New-Object -ComObject WScript.Shell).CreateShortcut([Environment]::GetFolderPath('Desktop') + '\scicomm studio.lnk'); $s.TargetPath = '%HOME_DIR%\start.bat'; $s.WorkingDirectory = [Environment]::GetFolderPath('MyDocuments'); $s.IconLocation = 'imageres.dll,109'; $s.Save()"
+echo.
+echo  Done. "scicomm studio" is on your desktop. It opens now.
+echo.
+start "" "%HOME_DIR%\start.bat"
+timeout /t 8 >nul
+exit /b 0
+
+:findpy
+for /f "delims=" %%E in ('py -3 -c "import sys; print(sys.executable if sys.version_info >= (3, 10) else '')" 2^>nul') do set "PYEXE=%%E"
+if defined PYEXE exit /b 0
+for /f "delims=" %%E in ('python -c "import sys; print(sys.executable if sys.version_info >= (3, 10) else '')" 2^>nul') do set "PYEXE=%%E"
+if defined PYEXE exit /b 0
+if exist "%LOCALAPPDATA%\Programs\Python\Python312\python.exe" set "PYEXE=%LOCALAPPDATA%\Programs\Python\Python312\python.exe"
+exit /b 0
+
+:nopython
+echo.
+echo  Python is missing and could not be installed. Install it from https://www.python.org/downloads/
+echo  and open this file again.
+pause
+exit /b 1
+
+:failed
+echo.
+echo  Installation failed. Check the internet connection and try again.
+pause
+exit /b 1
