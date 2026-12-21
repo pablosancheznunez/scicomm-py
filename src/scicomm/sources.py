@@ -801,7 +801,21 @@ def _read_any(path: Path) -> pd.DataFrame:
         return pd.read_excel(path)
     if suf == ".parquet":
         return pd.read_parquet(path)
-    return pd.read_csv(path, low_memory=False)
+    from ._core.columns import read_spreadsheet
+
+    return read_spreadsheet(path)  # any separator and encoding, as spreadsheets save them
+
+
+def _iso_time(value: Any) -> Any:
+    """Write a date as people type it (2024-03-01 10:00, 02/03/2024) in ISO 8601, UTC; days come first."""
+    text = str(value).strip()
+    if re.fullmatch(r"\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z", text):
+        return text
+    try:
+        when = pd.to_datetime(text, utc=True, dayfirst=not re.match(r"\d{4}-", text))
+    except (ValueError, TypeError, OverflowError):
+        return value
+    return when.strftime("%Y-%m-%dT%H:%M:%SZ")
 
 
 def read_posts(
@@ -848,7 +862,7 @@ def read_posts(
             pd.to_numeric(raw[epoch], errors="coerce"), unit="s", utc=True
         ).dt.strftime("%Y-%m-%dT%H:%M:%SZ")
     rows = []
-    for rec in raw.to_dict("records"):
+    for number, rec in enumerate(raw.to_dict("records"), start=1):
         row: dict[str, Any] = {}
         for src, dst in mapping.items():
             v = rec.get(src)
@@ -858,6 +872,9 @@ def read_posts(
                 v = " ".join(str(x.get("url", x)) if isinstance(x, Mapping) else str(x) for x in v)
             row.setdefault(dst, v)
         row["platform"] = platform or spec.get("platform") or "other"
+        row.setdefault("post_id", str(number))  # a table without identifiers: its row number
+        if "created_at" in row:
+            row["created_at"] = _iso_time(row["created_at"])
         if "url" not in row and spec.get("url") and row.get("post_id") is not None:
             with contextlib.suppress(KeyError):
                 row["url"] = spec["url"].format(**row)

@@ -83,6 +83,7 @@ ignore = ["D105", "D107", "D203", "D213", "D401", "RUF001", "RUF002", "RUF003"]
 "src/scicomm/studio/methods.py" = ["E501"]  # sentences in two languages
 "src/scicomm/studio/explain.py" = ["E501"]  # sentences in two languages
 "src/scicomm/studio/draft.py" = ["E501"]  # sentences in two languages
+"src/scicomm/studio/roles.py" = ["E501"]  # sentences in two languages
 "src/scicomm/studio/recipes.py" = ["E501"]  # one step per line
 "src/scicomm/mcp_server.py" = ["E501"]  # tool descriptions
 
