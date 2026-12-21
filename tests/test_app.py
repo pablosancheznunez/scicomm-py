@@ -81,3 +81,35 @@ def test_paper_draft() -> None:
     assert not at.exception, at.exception
     labels = [b.label for b in at.get("download_button")]
     assert "Draft (Word)" in labels and "Figures (PNG and SVG)" in labels
+
+
+def test_code_in_the_browser() -> None:
+    at = start()
+    at.button[0].click().run()  # load the example
+    at.sidebar.radio[0].set_value(at.sidebar.radio[0].options[3]).run()
+    assert not at.exception, at.exception
+    at.number_input[0].set_value(10).run()
+    for coder in ("ana", "ben"):
+        at.text_input(key="hand_coder").set_value(coder).run()
+        for _ in range(10):
+            for r in [r for r in at.radio if r.key and r.key.startswith("hand:")]:
+                r.set_value(r.options[0])
+            at.button(key="hand_next").click().run()
+            assert not at.exception, at.exception
+        assert any("whole sample" in s.value for s in at.success)
+    assert any("Krippendorff" in c.value for c in at.caption)
+    labels = [b.label for b in at.get("download_button")]
+    assert "Download my codes (CSV)" in labels
+
+
+def test_own_codebook_and_pseudonyms() -> None:
+    at = start()
+    at.button[0].click().run()
+    at.sidebar.radio[0].set_value(at.sidebar.radio[0].options[3]).run()
+    at.selectbox[0].set_value(at.selectbox[0].options[0]).run()
+    assert not at.exception, at.exception
+    assert "Download the codebook (CSV)" in [b.label for b in at.get("download_button")]
+    at.sidebar.radio[0].set_value(at.sidebar.radio[0].options[4]).run()
+    at.checkbox(key="pseudo_on").check().run()
+    assert not at.exception, at.exception
+    assert "sc.pseudonymise(posts" in at.code[0].value

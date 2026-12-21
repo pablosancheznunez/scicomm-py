@@ -8,6 +8,7 @@ shared and run again as a script.
 
 from __future__ import annotations
 
+import secrets
 import tempfile
 from collections.abc import Callable
 from html import escape
@@ -230,6 +231,57 @@ def own_spreadsheet(add: bool) -> None:
     st.rerun()
 
 
+KEY_STEPS = {
+    "bluesky": (
+        ("Cómo conseguir una contraseña de aplicación de Bluesky (2 minutos)",
+         "How to get a Bluesky app password (2 minutes)"),
+        ("1. Entra en https://bsky.app con tu cuenta (crea una si no la tienes: es gratis).\n"
+         "2. Abre **Ajustes → Privacidad y seguridad → Contraseñas de aplicación**.\n"
+         "3. Pulsa **Añadir contraseña de aplicación**, llámala *scicomm* y cópiala (tiene la forma "
+         "`xxxx-xxxx-xxxx-xxxx`).\n"
+         "4. Pégala abajo junto a tu usuario (por ejemplo `nombre.bsky.social`).\n\n"
+         "Nunca uses la contraseña de tu cuenta. La contraseña de aplicación solo vive en esta sesión, no se "
+         "escribe en el código y puedes borrarla en el mismo sitio cuando acabes. Para el código descargado, "
+         "guárdala en las variables de entorno `BLUESKY_HANDLE` y `BLUESKY_APP_PASSWORD`.",
+         "1. Sign in at https://bsky.app (create an account if you have none: it is free).\n"
+         "2. Open **Settings → Privacy and security → App passwords**.\n"
+         "3. Click **Add App Password**, name it *scicomm* and copy it (it looks like "
+         "`xxxx-xxxx-xxxx-xxxx`).\n"
+         "4. Paste it below with your handle (for example `name.bsky.social`).\n\n"
+         "Never use your account password. The app password only lives in this session, is not written into "
+         "the code, and you can delete it in the same place when you are done. For the downloaded code, keep it "
+         "in the environment variables `BLUESKY_HANDLE` and `BLUESKY_APP_PASSWORD`."),
+    ),
+    "youtube": (
+        ("Cómo conseguir una clave gratuita de la API de YouTube (5 minutos)",
+         "How to get a free YouTube API key (5 minutes)"),
+        ("1. Entra en https://console.cloud.google.com con una cuenta de Google.\n"
+         "2. Arriba, en el selector de proyectos, pulsa **Proyecto nuevo**, llámalo *scicomm* y créalo.\n"
+         "3. En **APIs y servicios → Biblioteca**, busca **YouTube Data API v3** y pulsa **Habilitar**.\n"
+         "4. En **APIs y servicios → Credenciales**, pulsa **Crear credenciales → Clave de API** y cópiala.\n"
+         "5. (Recomendado) Edita la clave y restríngela a *YouTube Data API v3*.\n\n"
+         "No hace falta tarjeta. La cuota gratuita es de 10.000 unidades al día: una búsqueda cuesta 100 y "
+         "cada página de 100 comentarios, 1. La clave no se escribe en el código: para el código descargado, "
+         "guárdala en la variable de entorno `YOUTUBE_API_KEY`.",
+         "1. Go to https://console.cloud.google.com with a Google account.\n"
+         "2. In the project picker at the top, click **New project**, name it *scicomm* and create it.\n"
+         "3. In **APIs & Services → Library**, find **YouTube Data API v3** and click **Enable**.\n"
+         "4. In **APIs & Services → Credentials**, click **Create credentials → API key** and copy it.\n"
+         "5. (Recommended) Edit the key and restrict it to *YouTube Data API v3*.\n\n"
+         "No card is needed. The free quota is 10,000 units a day: a search costs 100 and each page of 100 "
+         "comments, 1. The key is not written into the code: for the downloaded code, keep it in the "
+         "environment variable `YOUTUBE_API_KEY`."),
+    ),
+}
+
+
+def key_help(platform: str) -> None:
+    """Step-by-step instructions to get the key or password a platform asks for."""
+    title, steps = KEY_STEPS[platform]
+    with st.expander(T(*title)):
+        st.markdown(T(*steps))
+
+
 def page_gather() -> None:
     """Load posts from the example, a platform, the news, a file or a project."""
     st.header(T("Reunir publicaciones", "Gather posts"))
@@ -294,16 +346,7 @@ def page_gather() -> None:
             st.rerun()
 
     elif source == 2:
-        st.caption(
-            T(
-                "Bluesky pide iniciar sesión con una contraseña de aplicación (Ajustes > Privacidad y "
-                "seguridad > Contraseñas de aplicación), nunca la de la cuenta. Solo se guarda en esta "
-                "sesión y no se escribe en el código.",
-                "Bluesky asks you to sign in with an app password (Settings > Privacy and security > App "
-                "passwords), never the account password. It stays in this session and is not written "
-                "into the code.",
-            )
-        )
+        key_help("bluesky")
         modes = {
             T("Búsqueda", "Search"): "search",
             T("Una cuenta", "One account"): "author",
@@ -355,6 +398,7 @@ def page_gather() -> None:
             st.rerun()
 
     elif source == 3:
+        key_help("youtube")
         comments = st.radio(
             T("Qué reunir", "What to gather"),
             [
@@ -857,6 +901,131 @@ def record_sheet(make: str, n: int, seed: int) -> None:
     record(f"sc.coding_sheet(posts.sample(n={n}, random_state={seed}), book, 'coding_sheet.xlsx')")
 
 
+LEVELS = ["nominal", "ordinal", "interval", "ratio"]
+
+
+def own_codebook() -> tuple[Any, str] | None:
+    """Build a codebook in a table, or read one; return it and the code that makes it."""
+    st.caption(T(
+        "Una fila por variable: un nombre corto (letras, números y _), la pregunta que se hace el codificador y "
+        "sus categorías separadas por comas. «Ordinal» si las categorías tienen orden (bajo, medio, alto).",
+        "One row per variable: a short name (letters, digits and _), the question the coder answers and its "
+        "categories separated by commas. \"Ordinal\" if the categories have an order (low, medium, high).",
+    ))  # fmt: skip
+    upload = st.file_uploader(T("…o sube un libro de códigos (CSV o JSON)", "…or upload a codebook (CSV or JSON)"),
+                              type=["csv", "json"], key="book_file")  # fmt: skip
+    if upload is not None:
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / upload.name
+            path.write_bytes(upload.getvalue())
+            try:
+                book = sc.codebook(path)
+            except Exception as e:
+                st.error(f"{upload.name}: {e}")
+                return None
+        return book, f"book = sc.codebook({upload.name!r})"
+    title = st.text_input(T("Título", "Title"), T("Mi libro de códigos", "My codebook"), key="book_title")
+    start = pd.DataFrame([
+        {"variable": "topic", "question": T("¿De qué trata la publicación?", "What is the post about?"),
+         "categories": T("salud, clima, tecnología, otro", "health, climate, technology, other"), "level": "nominal"},
+        {"variable": "tone", "question": T("¿Qué tono tiene?", "What is its tone?"),
+         "categories": T("negativo, neutro, positivo", "negative, neutral, positive"), "level": "ordinal"},
+    ])  # fmt: skip
+    rows = st.data_editor(
+        S.cache.get("book_rows", start), num_rows="dynamic", hide_index=True, key="book_rows_editor",
+        column_config={"level": st.column_config.SelectboxColumn(T("nivel", "level"), options=LEVELS),
+                       "variable": T("variable", "variable"), "question": T("pregunta", "question"),
+                       "categories": T("categorías", "categories")},
+    )  # fmt: skip
+    spec: dict[str, Any] = {}
+    for r in rows.dropna(subset=["variable"]).to_dict("records"):
+        name = str(r["variable"]).strip()
+        if not name:
+            continue
+        spec[name] = {"question": str(r.get("question") or name),
+                      "categories": [c.strip() for c in str(r.get("categories") or "").split(",") if c.strip()],
+                      "level": r.get("level") or "nominal"}  # fmt: skip
+    if not spec:
+        st.info(T("Añade al menos una variable.", "Add at least one variable."))
+        return None
+    try:
+        book = sc.codebook(spec, title=title)
+    except ValueError as e:
+        st.error(str(e))
+        return None
+    with tempfile.TemporaryDirectory() as tmp:
+        st.download_button(T("Descargar el libro de códigos (CSV)", "Download the codebook (CSV)"),
+                           book.save(Path(tmp) / "codebook.csv").read_bytes(), "codebook.csv")  # fmt: skip
+    return book, f"book = sc.codebook({spec!r}, title={title!r})"
+
+
+def hand_codes(book: Any) -> pd.DataFrame:
+    """What people coded here, in the browser, with this codebook: one row per post, coder and variable."""
+    store = st.session_state.setdefault("hand_codes", {})
+    rows = [{"unit_id": u, "coder": c, "variable": v, "value": x}
+            for (title, c, u, v), x in store.items() if title == book.title and v in book.names]  # fmt: skip
+    return pd.DataFrame(rows, columns=["unit_id", "coder", "variable", "value"])
+
+
+def browser_coding(sample: pd.DataFrame, book: Any, make: str, n: int, seed: int) -> None:
+    """Code the sample one post at a time; several people can take turns, each with their name."""
+    store: dict[tuple[str, str, str, str], str] = st.session_state.setdefault("hand_codes", {})
+    st.caption(T(
+        "Escribe tu nombre y codifica. Cada persona codifica la misma muestra con su nombre (aquí, por turnos, "
+        "o en su ordenador, y luego descarga sus códigos y los sube en el paso 2).",
+        "Write your name and code. Each person codes the same sample under their own name (here, taking turns, "
+        "or on their own computer, then downloads their codes and uploads them in step 2).",
+    ))  # fmt: skip
+    coder = st.text_input(T("Tu nombre o iniciales", "Your name or initials"), key="hand_coder").strip()
+    if not coder or sample.empty:
+        return
+    units = [str(u) for u in sample["unit_id"]]
+    done = {u for (t, c, u, v) in store if t == book.title and c == coder}
+    pos_key = f"hand_pos:{book.title}:{coder}:{n}:{seed}"
+    if pos_key not in st.session_state:
+        st.session_state[pos_key] = next((i for i, u in enumerate(units) if u not in done), len(units))
+    i = st.session_state[pos_key]
+    coded = sum(u in done for u in units)
+    st.progress(coded / len(units), T(f"{coded} de {len(units)} codificadas", f"{coded} of {len(units)} coded"))
+    if i >= len(units):
+        st.success(T("Has codificado toda la muestra.", "You have coded the whole sample."))
+    else:
+        post = sample.iloc[i]
+        with st.container(border=True):
+            meta = " · ".join(str(x) for x in (post.get("platform"), post.get("created_at")) if pd.notna(x) and x)
+            st.caption(T(f"Publicación {i + 1} de {len(units)}", f"Post {i + 1} of {len(units)}") + f" · {meta}")
+            if pd.notna(post.get("title")) and post.get("title"):
+                st.markdown(f"**{post.get('title')}**")
+            st.write(str(post.get("text") or ""))
+            if pd.notna(post.get("url")) and post.get("url"):
+                st.markdown(f"[{T('Abrir el original', 'Open the original')}]({post.get('url')})")
+        answers = {}
+        for v in book.variables:
+            saved = store.get((book.title, coder, units[i], v.name))
+            help_text = "\n\n".join(f"**{c}**: {d}" for c, d in v.definitions.items() if d) or None
+            answers[v.name] = st.radio(v.question, v.categories, horizontal=True, help=help_text,
+                                       index=v.categories.index(saved) if saved in v.categories else None,
+                                       key=f"hand:{book.title}:{coder}:{units[i]}:{v.name}")  # fmt: skip
+        b1, b2, _ = st.columns([1, 1, 3])
+        if b1.button(T("Guardar y seguir", "Save and next"), type="primary", key="hand_next"):
+            if any(a is None for a in answers.values()):
+                st.warning(T("Responde a todas las preguntas.", "Answer every question."))
+            else:
+                for name, value in answers.items():
+                    store[(book.title, coder, units[i], name)] = value
+                st.session_state[pos_key] = i + 1
+                st.rerun()
+        if i > 0 and b2.button(T("Anterior", "Back"), key="hand_back"):
+            st.session_state[pos_key] = i - 1
+            st.rerun()
+    mine = hand_codes(book)
+    mine = mine[mine["coder"] == coder]
+    if len(mine):
+        record(make)
+        st.download_button(T("Descargar mis códigos (CSV)", "Download my codes (CSV)"),
+                           mine.to_csv(index=False).encode("utf-8"), f"codes_{coder}.csv")  # fmt: skip
+
+
 def page_code() -> None:
     """Hand coding: a codebook, a sheet for coders, and agreement between them."""
     posts = S.posts
@@ -869,13 +1038,21 @@ def page_code() -> None:
             "the same codebook. Then their agreement is measured.",
         )
     )
-    books = {f"{T(*names)} ({n})": n for n, names in BOOKS.items()}
-    name = books[st.selectbox(T("Libro de códigos", "Codebook"), list(books)) or next(iter(books))]
-    target = ""
-    if name == "stance":
-        target = st.text_input(T("Tema de la postura", "Topic of the stance"), "COVID-19 vaccines")
-    book = getattr(codebooks, name)(target) if name == "stance" else getattr(codebooks, name)()
-    make = f"book = sc.codebooks.{name}({target!r})" if name == "stance" else f"book = sc.codebooks.{name}()"
+    own = T("Mi propio libro de códigos (créalo aquí)", "My own codebook (build it here)")
+    books = {own: "own", **{f"{T(*names)} ({n})": n for n, names in BOOKS.items()}}
+    picked = st.selectbox(T("Libro de códigos", "Codebook"), list(books), index=1) or own
+    name = books[picked]
+    if name == "own":
+        built = own_codebook()
+        if built is None:
+            return
+        book, make = built
+    else:
+        target = ""
+        if name == "stance":
+            target = st.text_input(T("Tema de la postura", "Topic of the stance"), "COVID-19 vaccines")
+        book = getattr(codebooks, name)(target) if name == "stance" else getattr(codebooks, name)()
+        make = f"book = sc.codebooks.{name}({target!r})" if name == "stance" else f"book = sc.codebooks.{name}()"
     summary = pd.DataFrame(
         [
             {"variable": v.name, "question": v.question, "categories": ", ".join(v.categories)}
@@ -884,7 +1061,7 @@ def page_code() -> None:
     )
     table(summary, height=240)
 
-    st.subheader(T("1. Hoja para codificar", "1. Coding sheet"))
+    st.subheader(T("1. Codificar una muestra", "1. Code a sample"))
     c1, c2 = st.columns(2)
     n = c1.number_input(
         T("Tamaño de la muestra", "Sample size"), 10, max(10, len(posts)), min(100, len(posts))
@@ -896,7 +1073,11 @@ def page_code() -> None:
         1,
         help=T("La misma semilla da la misma muestra.", "The same seed gives the same sample."),
     )
-    st.download_button(
+    here, sheet = st.tabs([T("Aquí, publicación a publicación", "Here, post by post"),
+                           T("En una hoja de cálculo", "In a spreadsheet")])  # fmt: skip
+    with here:
+        browser_coding(posts.sample(n=min(int(n), len(posts)), random_state=int(seed)), book, make, int(n), int(seed))
+    sheet.download_button(
         T("Descargar la hoja y el libro de códigos", "Download the sheet and the codebook"),
         coding_pack(posts, book, n=int(n), seed=int(seed)),
         file_name=f"coding_{name}.zip",
@@ -911,9 +1092,13 @@ def page_code() -> None:
         type=["xlsx", "csv"],
         accept_multiple_files=True,
     )
-    if filled:
-        sheets = []
-        for f in filled:
+    here_codes = hand_codes(book)
+    if len(here_codes):
+        st.caption(T(f"Más lo codificado aquí por {here_codes['coder'].nunique()} persona(s).",
+                     f"Plus what {here_codes['coder'].nunique()} person(s) coded here."))  # fmt: skip
+    if filled or here_codes["coder"].nunique() >= 2:
+        sheets = [here_codes] if len(here_codes) else []
+        for f in filled or []:
             sheet = pd.read_excel(f) if f.name.endswith(".xlsx") else pd.read_csv(f)
             if not sheet.get("coder", pd.Series(dtype=str)).astype(str).str.strip().any():
                 sheet["coder"] = Path(f.name).stem
@@ -923,7 +1108,7 @@ def page_code() -> None:
             agree = sc.reliability(codes, book=book)
         except Exception as e:
             fail(T("Hojas", "Sheets"), e)
-        names = [f.name for f in filled]
+        names = [f.name for f in filled or []] + (["codes_here.csv"] if len(here_codes) else [])
         record(make)
         record(f"codes = sc.read_codes({names!r}, book=book)")
         record("agreement = sc.reliability(codes, book=book)")
@@ -1058,6 +1243,30 @@ def page_export() -> None:
     """Download the posts, every table, a report, the code and the project."""
     posts = S.posts
     st.header(T("Exportar", "Export"))
+    with st.expander(T("Seudonimizar las cuentas antes de compartir", "Pseudonymise the accounts before sharing")):
+        st.caption(T(
+            "Sustituye usuarios, nombres e identificadores de cuenta (y las @menciones del texto) por un seudónimo "
+            "estable, y quita los enlaces a las publicaciones. Los análisis por cuenta siguen funcionando. Las "
+            "condiciones de las plataformas suelen pedir que se compartan los identificadores de las publicaciones "
+            "y no los textos: para un repositorio público, comparte la columna unit_id y guarda el resto.",
+            "Replaces account handles, names and ids (and @mentions in the text) with a stable pseudonym, and "
+            "removes the links to the posts. Analyses by account still work. Platform terms usually ask you to "
+            "share post identifiers rather than texts: for a public repository, share the unit_id column and keep "
+            "the rest.",
+        ))  # fmt: skip
+        hide = st.checkbox(T("Seudonimizar las descargas de esta página", "Pseudonymise the downloads on this page"),
+                           key="pseudo_on")  # fmt: skip
+        salt = st.text_input(T("Clave secreta (guárdala: con ella se recalculan los seudónimos)",
+                               "Secret key (keep it: with it the pseudonyms can be recomputed)"),
+                             value=st.session_state.setdefault("pseudo_salt", secrets.token_hex(8)),
+                             type="password", key="pseudo_salt_input")  # fmt: skip
+        keep = st.text_input(T("Cuentas públicas que se dejan como están (separadas por comas)",
+                               "Public accounts to leave as they are (comma separated)"),
+                             placeholder="who.int, nasa", key="pseudo_keep")  # fmt: skip
+    if hide and salt:
+        kept = [k.strip() for k in keep.split(",") if k.strip()]
+        posts = sc.pseudonymise(posts, salt=salt, keep=kept)
+        record(f"posts = sc.pseudonymise(posts, salt=input('Secret key: '), keep={kept!r})")
     tables = {"posts": posts, **S.results}
     st.write(
         T(
