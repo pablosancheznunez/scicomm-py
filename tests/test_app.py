@@ -149,3 +149,17 @@ def test_a_source_that_fails_leaves_the_data(monkeypatch) -> None:
     assert "360" in at.sidebar.success[0].value
     at.sidebar.radio[0].set_value(at.sidebar.radio[0].options[2]).run()
     assert not at.exception and not at.error
+
+
+def test_methods_name_the_updated_tables(monkeypatch) -> None:
+    import pandas as pd
+
+    import scicomm as pkg
+
+    row = {"catalog": "x.csv", "source": "updated", "retrieved": "2026-12-22T09:00:00", "sha256": "ab" * 32}
+    monkeypatch.setattr(pkg, "catalog_info", lambda: pd.DataFrame([row]))
+    at = start()
+    at.button[0].click().run()  # load the example
+    at.sidebar.radio[0].set_value(at.sidebar.radio[0].options[-1]).run()
+    assert not at.exception, at.exception
+    assert any("x.csv (2026-12-22, SHA-256 abababababab)" in m.value for m in at.markdown)
