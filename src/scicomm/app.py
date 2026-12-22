@@ -150,11 +150,89 @@ def pick_columns(frame: pd.DataFrame, roles: list[Any]) -> dict[str, str | None]
     return mapping
 
 
-def fail(where: str, error: Exception) -> NoReturn:
-    """Say what went wrong and stop this page."""
-    st.error(f"{where}: {error}")
+def fail(where: str, error: Exception, *, source: bool = False) -> NoReturn:
+    """Say what went wrong and stop this page; with ``source``, that a site did not answer."""
+    if source:
+        source_failed(where, error)
+    else:
+        st.error(f"{where}: {error}")
     st.stop()
     raise AssertionError  # st.stop() does not return
+
+
+def reference_section() -> None:
+    """Show which reference tables are in use and let the person update them, without a new release."""
+    with st.expander(T("Datos de referencia", "Reference data"), icon=":material/update:"):
+        info = sc.catalog_info()
+        dates = info.loc[info["source"] == "updated", "retrieved"].dropna()
+        st.caption(
+            T(
+                "Las tablas que usa scicomm: los canales de noticias, las instituciones y los modelos de lenguaje.",
+                "The tables scicomm uses: news feeds, institutions and language models.",
+            )
+            + " "
+            + (
+                T(f"Actualizadas el {dates.max()[:10]}.", f"Updated on {dates.max()[:10]}.")
+                if len(dates)
+                else T(
+                    "Son las que vinieron con el programa.", "They are the ones that came with the program."
+                )
+            )
+        )
+        if st.button(T("Actualizar", "Update"), key="reference_update"):
+            with st.spinner(T("Descargando las tablas…", "Downloading the tables…")):
+                S.reference = sc.update_catalogs()["status"].tolist()
+            if "updated" in S.reference:
+                S.cache = {}
+            st.rerun()
+        if len(dates) and st.button(
+            T("Volver a las originales", "Go back to the originals"), key="reference_reset"
+        ):
+            sc.reset_catalogs()
+            S.cache, S.reference = {}, None
+            st.rerun()
+        status = S.get("reference")
+        if not status:
+            return
+        if any("differ" in s for s in status):
+            st.warning(
+                T(
+                    "Las tablas nuevas necesitan una versión más reciente de scicomm: abre otra vez el instalador.",
+                    "The new tables need a newer version of scicomm: run the installer again.",
+                )
+            )
+        elif any(s.startswith("not updated") for s in status):
+            st.warning(
+                T(
+                    "No se han podido descargar todas las tablas. Las que tenías siguen en uso; prueba más tarde.",
+                    "Not every table could be downloaded. The ones you had are still in use; try again later.",
+                )
+            )
+        elif "updated" in status:
+            st.success(T("Tablas actualizadas.", "Tables updated."))
+        else:
+            st.success(T("Ya tenías las últimas.", "You already had the latest."))
+
+
+def reference_note() -> str:
+    """Return the paragraph of the methods that says which updated tables were used (empty if none)."""
+    info = sc.catalog_info()
+    info = info[info["source"] == "updated"]
+    if info.empty:
+        return ""
+    names = "; ".join(f"{r.catalog} ({r.retrieved[:10]}, SHA-256 {r.sha256[:12]})" for r in info.itertuples())
+    title = T("Datos de referencia", "Reference data")
+    text = T("Tablas de referencia de scicomm actualizadas: ", "Updated reference tables of scicomm: ")
+    return f"\n\n## {title}\n\n{text}{names}.\n"
+
+
+def source_failed(where: str, error: Exception) -> None:
+    """Say that a source did not answer and that the rest still works."""
+    st.error(f"{where}: {error}")
+    st.info(T(
+        "Lo que ya tenías sigue aquí. Puede ser un fallo pasajero de esta fuente: prueba dentro de un rato o usa otra.",
+        "What you already had is still here. This source may be down for a while: try again later or use another one.",
+    ))  # fmt: skip
 
 
 # -- sidebar ---------------------------------------------------------------------------------------
@@ -179,6 +257,7 @@ with st.sidebar:
     else:
         st.info(T("Empieza reuniendo publicaciones.", "Start by gathering posts."))
     st.divider()
+    reference_section()
     st.caption(
         T(
             "scicomm estudia cómo se comunica la ciencia en redes sociales y medios. Cada paso queda "
@@ -374,7 +453,7 @@ def page_gather() -> None:
                 try:
                     posts = sc.mastodon_hashtag(tag.strip(), instance=instance, max_results=int(limit))
                 except Exception as e:
-                    fail("Mastodon", e)
+                    fail("Mastodon", e, source=True)
             load(posts, f"Mastodon #{tag.strip().lstrip('#')}", [f"posts = {call}"], add=add)
             st.rerun()
 
@@ -423,7 +502,7 @@ def page_gather() -> None:
                     else:
                         posts = sc.bluesky_thread(q)
                 except Exception as e:
-                    fail("Bluesky", e)
+                    fail("Bluesky", e, source=True)
             code = [f"posts = {call}"]
             if handle or password or mode == "search":
                 code.insert(0, "sc.bluesky_login()  # reads BLUESKY_HANDLE and BLUESKY_APP_PASSWORD")
@@ -462,7 +541,7 @@ def page_gather() -> None:
                     try:
                         posts = sc.youtube_comments(ids, max_per_video=int(per), api_key=key or None)
                     except Exception as e:
-                        fail("YouTube", e)
+                        fail("YouTube", e, source=True)
                 code = [f"posts = sc.youtube_comments({ids!r}, max_per_video={int(per)})  # YOUTUBE_API_KEY"]
                 load(
                     posts,
@@ -493,7 +572,7 @@ def page_gather() -> None:
                 try:
                     posts = sc.youtube_search(query.strip(), max_results=int(limit), api_key=key or None)
                 except Exception as e:
-                    fail("YouTube", e)
+                    fail("YouTube", e, source=True)
             code = [
                 f"posts = sc.youtube_search({query.strip()!r}, max_results={int(limit)})  # YOUTUBE_API_KEY"
             ]
@@ -538,7 +617,7 @@ def page_gather() -> None:
                 try:
                     posts = run()
                 except Exception as e:
-                    fail(T("Noticias", "News"), e)
+                    fail(T("Noticias", "News"), e, source=True)
             load(posts, T("Noticias: ", "News: ") + q, [f"posts = {call}"], add=add)
             st.rerun()
 
@@ -1174,10 +1253,14 @@ def page_code() -> None:
     model_coding(posts, book, make, S.results.get("codes"))
 
 
+SUGGESTED = sc.suggested_models()
 PROVIDERS = {
     "Claude (Anthropic)": ("anthropic", sc.default_model()),
-    "Ollama (local)": ("ollama", "llama3.1"),
-    T("Otro servidor compatible con OpenAI", "Other OpenAI-compatible server"): ("openai", "gpt-4o-mini"),
+    "Ollama (local)": ("ollama", SUGGESTED.get("ollama", "")),
+    T("Otro servidor compatible con OpenAI", "Other OpenAI-compatible server"): (
+        "openai",
+        SUGGESTED.get("openai", ""),
+    ),
 }
 
 
@@ -1361,7 +1444,7 @@ def page_export() -> None:
             "Check it and add what only you know.",
         )
     )
-    methods = methods_text(S.code, n=len(posts), lang=S.lang)
+    methods = methods_text(S.code, n=len(posts), lang=S.lang) + reference_note()
     with st.container(border=True, height=420):
         st.markdown(methods.replace("## ", "##### "))
     st.download_button(T("Métodos (Markdown)", "Methods (Markdown)"), methods, "methods.md", "text/markdown")

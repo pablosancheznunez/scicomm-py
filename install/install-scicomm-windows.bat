@@ -23,8 +23,15 @@ if exist "%VENV%\Scripts\python.exe" (
 )
 if not exist "%VENV%\Scripts\python.exe" "%PYEXE%" -m venv "%VENV%"
 if errorlevel 1 goto failed
+rem First with the versions scicomm was tested with; if they do not suit this Python, with the latest ones.
+set "TESTED=https://raw.githubusercontent.com/pablosancheznunez/scicomm-py/main/install/constraints.txt"
+"%VENV%\Scripts\python.exe" -m pip install --upgrade --disable-pip-version-check --only-binary :all: -c "%TESTED%" "scicomm[app]"
+if not errorlevel 1 goto installed
+echo.
+echo  Trying again with the latest versions...
 "%VENV%\Scripts\python.exe" -m pip install --upgrade --disable-pip-version-check "scicomm[app]"
 if errorlevel 1 goto failed
+:installed
 (
   echo @echo off
   echo title scicomm studio

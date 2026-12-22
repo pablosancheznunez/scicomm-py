@@ -45,7 +45,7 @@ from urllib.parse import quote_plus, urlencode, urlparse
 import pandas as pd
 
 from ._core import http
-from .catalogs import catalog_entries
+from .catalogs import live_entries
 from .schema import combine, conform, to_json, utc_now
 
 __all__ = [
@@ -63,7 +63,7 @@ __all__ = [
 ]
 
 
-FEEDS: dict[str, dict[str, str]] = catalog_entries("feeds.json")
+FEEDS: dict[str, dict[str, str]] = live_entries("feeds.json")
 
 _TAG = re.compile(r"<[^>]+>")
 

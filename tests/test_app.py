@@ -113,3 +113,39 @@ def test_own_codebook_and_pseudonyms() -> None:
     at.checkbox(key="pseudo_on").check().run()
     assert not at.exception, at.exception
     assert "sc.pseudonymise(posts" in at.code[0].value
+
+
+def test_reference_data_can_be_updated(monkeypatch, tmp_path) -> None:
+    import pandas as pd
+
+    import scicomm as pkg
+
+    monkeypatch.setenv("SCICOMM_DATA", str(tmp_path))
+    answers = iter([["updated"], ["not updated: timeout"], ["not updated: its columns differ"]])
+    monkeypatch.setattr(pkg, "update_catalogs", lambda: pd.DataFrame({"status": next(answers)}))
+    at = start()
+    expected = [("success", "Tables updated"), ("warning", "still in use"), ("warning", "newer version")]
+    for kind, text in expected:
+        at.button(key="reference_update").click().run()
+        assert not at.exception, at.exception
+        assert any(text in m.value for m in getattr(at.sidebar, kind))
+
+
+def test_a_source_that_fails_leaves_the_data(monkeypatch) -> None:
+    import scicomm as sc
+
+    def down(*args, **kwargs):
+        raise RuntimeError("503")
+
+    monkeypatch.setattr(sc, "mastodon_hashtag", down)
+    at = start()
+    at.button[0].click().run()  # load the example
+    at.radio[0].set_value("Mastodon").run()
+    at.text_input[0].set_value("science")
+    next(b for b in at.main.button if b.label == "Gather").click().run()
+    assert not at.exception, at.exception
+    assert "503" in at.error[0].value
+    assert any("still here" in i.value for i in at.info)
+    assert "360" in at.sidebar.success[0].value
+    at.sidebar.radio[0].set_value(at.sidebar.radio[0].options[2]).run()
+    assert not at.exception and not at.error

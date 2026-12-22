@@ -2,7 +2,8 @@
 
 The package ships with reference tables: the news, agency and press-release
 feeds it knows (:data:`scicomm.FEEDS`, :data:`scicomm.PRESS_OFFICES`) and the
-science institutions it follows (:data:`scicomm.INSTITUTIONS`). Outlets move
+science institutions it follows (:data:`scicomm.INSTITUTIONS`), and the
+language models suggested by default. Outlets move
 their feeds and accounts more often than the package needs new code, so these
 tables can be updated on their own:
 
@@ -27,7 +28,7 @@ import io
 import json
 import os
 import sys
-from collections.abc import Iterable, Iterator
+from collections.abc import Callable, Iterable, Iterator
 from datetime import datetime, timezone
 from importlib import resources
 from pathlib import Path
@@ -57,10 +58,23 @@ CATALOGS: tuple[str, ...] = (
     "feeds.json",
     "press_offices.json",
     "institutions.json",
+    "models.csv",
 )
 """Tables that :func:`update_catalogs` can update."""
 
 _RECORD = "catalogs.json"
+_REFRESH: list[Callable[[], object]] = []
+
+
+def on_change(refresh: Callable[[], object]) -> Callable[[], object]:
+    """Register a function that reloads a table kept in memory when the tables change."""
+    _REFRESH.append(refresh)
+    return refresh
+
+
+def _refresh() -> None:
+    for refresh in _REFRESH:
+        refresh()
 
 
 def data_dir() -> Path:
@@ -179,6 +193,19 @@ def catalog_entries(name: str) -> dict[str, Any]:
     return out
 
 
+def live_entries(name: str) -> dict[str, Any]:
+    """Read a JSON reference table as a mapping that follows later updates of the table."""
+    entries = catalog_entries(name)
+
+    @on_change
+    def reload() -> None:
+        latest = catalog_entries(name)
+        entries.clear()
+        entries.update(latest)
+
+    return entries
+
+
 def update_catalogs(names: str | Iterable[str] | None = None, *, ref: str = "main") -> pd.DataFrame:
     """Download the latest reference tables from the package's repository.
 
@@ -198,9 +225,8 @@ def update_catalogs(names: str | Iterable[str] | None = None, *, ref: str = "mai
 
     Notes
     -----
-    Tables already loaded in this session keep their values until Python is
-    restarted: ``FEEDS``, ``PRESS_OFFICES`` and ``INSTITUTIONS`` are read when
-    scicomm is imported.
+    The new tables are in use at once, and stay in use in later sessions until
+    :func:`reset_catalogs`.
 
     """
     chosen = [names] if isinstance(names, str) else list(names or CATALOGS)
@@ -236,6 +262,7 @@ def update_catalogs(names: str | Iterable[str] | None = None, *, ref: str = "mai
     if record:
         folder.mkdir(parents=True, exist_ok=True)
         (folder / _RECORD).write_text(json.dumps(record, indent=2), encoding="utf-8")
+    _refresh()
     return pd.DataFrame(rows, columns=["catalog", "status", "rows", "sha256"])
 
 
@@ -255,6 +282,7 @@ def reset_catalogs(names: str | Iterable[str] | None = None) -> None:
         path.write_text(json.dumps(record, indent=2), encoding="utf-8")
     else:
         path.unlink(missing_ok=True)
+    _refresh()
 
 
 def catalog_info() -> pd.DataFrame:

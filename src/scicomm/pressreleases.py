@@ -25,6 +25,7 @@ from __future__ import annotations
 
 import json
 import re
+import warnings
 import xml.etree.ElementTree as ET
 from collections.abc import Iterable, Sequence
 from datetime import date, datetime
@@ -35,7 +36,7 @@ import pandas as pd
 
 from . import _net
 from ._core import http
-from .catalogs import catalog_entries
+from .catalogs import live_entries
 from .links import extract_dois
 from .news import _extract, _iso, _strip, read_feed
 from .schema import combine, conform, to_json, utc_now
@@ -51,7 +52,7 @@ __all__ = [
 
 EUREKALERT = "https://www.eurekalert.org"
 
-PRESS_OFFICES: dict[str, dict[str, str]] = catalog_entries("press_offices.json")
+PRESS_OFFICES: dict[str, dict[str, str]] = live_entries("press_offices.json")
 
 RELEASE_COLUMNS = [
     "institution",
@@ -284,7 +285,8 @@ def press_office_releases(keys: str | Iterable[str] | None = None) -> pd.DataFra
         spec = PRESS_OFFICES[k]
         try:
             t = read_feed(spec["url"], source=k, lang=spec["lang"])
-        except (http.SourceError, ET.ParseError):
+        except (http.SourceError, ET.ParseError) as e:
+            warnings.warn(f"Press office {k} skipped: {e}", stacklevel=2)
             continue
         tables.append(t.assign(kind="press_release", author_name=spec["name"]))
     d = combine(*tables) if tables else conform([])

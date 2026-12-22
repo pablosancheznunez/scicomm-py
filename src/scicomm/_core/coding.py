@@ -67,9 +67,11 @@ __all__ = [
     "read_codes",
     "reliability",
     "stability",
+    "suggest_model",
 ]
 
 DEFAULT_MODEL = "claude-opus-5-5"
+_suggested: str | None = None
 CODE_COLUMNS = ["unit_id", "coder", "variable", "value"]
 
 
@@ -557,9 +559,20 @@ def default_model() -> str:
     """Return the model used when a function is given neither ``ask`` nor ``model``.
 
     It is the one set with ``configure(model=...)``, else the environment
-    variable ``SCICOMM_MODEL``, else :data:`DEFAULT_MODEL`.
+    variable ``SCICOMM_MODEL``, else the one named with
+    :func:`suggest_model`, else :data:`DEFAULT_MODEL`.
     """
-    return _settings.model or os.environ.get("SCICOMM_MODEL") or DEFAULT_MODEL
+    return _settings.model or os.environ.get("SCICOMM_MODEL") or _suggested or DEFAULT_MODEL
+
+
+def suggest_model(model: str | None) -> None:
+    """Name the model to use when the user has chosen none (None: :data:`DEFAULT_MODEL`).
+
+    For packages that keep the name in a table updated without a release;
+    a study chooses its model with ``configure(model=...)``.
+    """
+    global _suggested
+    _suggested = model or None
 
 
 def asker_for(model: str | None = None, *, effort: str | None = None) -> Asker:

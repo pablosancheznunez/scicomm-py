@@ -28,14 +28,14 @@ from typing import Any
 
 import pandas as pd
 
-from .catalogs import catalog_entries
+from .catalogs import live_entries
 from .research import _now, _openalex, _paper_row
 from .schema import combine
 from .sources import bluesky_author
 
 __all__ = ["INSTITUTIONS", "funded_by", "funded_works", "institution_posts"]
 
-INSTITUTIONS: dict[str, dict[str, Any]] = catalog_entries("institutions.json")
+INSTITUTIONS: dict[str, dict[str, Any]] = live_entries("institutions.json")
 
 
 def _registry(extra: Mapping[str, Mapping[str, Any]] | None) -> dict[str, dict[str, Any]]:

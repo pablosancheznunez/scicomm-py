@@ -71,6 +71,7 @@ from .impact import after_retraction, attention_and_citations, citation_trajecto
 from .institutions import INSTITUTIONS, funded_by, funded_works, institution_posts
 from .links import expand_links, extract_dois, scholarly_domain, science_links
 from .media import code_video, contact_sheet, frames, media_table, transcribe
+from .models import suggested_models
 from .news import (
     FEEDS,
     article_text,
@@ -292,6 +293,7 @@ __all__ = [
     "stability",
     "study_practices",
     "suggest_codebook",
+    "suggested_models",
     "telegram_channel",
     "text_features",
     "text_reuse",
