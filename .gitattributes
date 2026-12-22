@@ -1,0 +1,3 @@
+# Windows reads labels in .bat files reliably only with CRLF; macOS needs LF
+*.bat text eol=crlf
+*.command text eol=lf

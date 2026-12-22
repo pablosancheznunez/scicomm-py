@@ -162,9 +162,10 @@ def fail(where: str, error: Exception, *, source: bool = False) -> NoReturn:
 
 def reference_section() -> None:
     """Show which reference tables are in use and let the person update them, without a new release."""
-    with st.expander(T("Datos de referencia", "Reference data"), icon=":material/update:"):
+    with st.expander(T("Datos de referencia", "Reference data")):
         info = sc.catalog_info()
         dates = info.loc[info["source"] == "updated", "retrieved"].dropna()
+        newest = str(dates.max())[:10]
         st.caption(
             T(
                 "Las tablas que usa scicomm: los canales de noticias, las instituciones y los modelos de lenguaje.",
@@ -172,7 +173,7 @@ def reference_section() -> None:
             )
             + " "
             + (
-                T(f"Actualizadas el {dates.max()[:10]}.", f"Updated on {dates.max()[:10]}.")
+                T(f"Actualizadas el {newest}.", f"Updated on {newest}.")
                 if len(dates)
                 else T(
                     "Son las que vinieron con el programa.", "They are the ones that came with the program."

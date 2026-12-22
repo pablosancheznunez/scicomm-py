@@ -108,6 +108,11 @@ CSS = f"""
 [data-testid="stSidebar"] [data-testid="stCaptionContainer"] * {{ color: {COLOURS["paper"]} !important; }}
 [data-testid="stSidebar"] a {{ color: #F7B6D2 !important; }}
 [data-testid="stSidebar"] [data-baseweb="select"] * {{ color: {COLOURS["aubergine"]} !important; }}
+[data-testid="stSidebar"] [data-testid="stExpander"] details {{ border-color: #4A3A63; }}
+[data-testid="stSidebar"] summary, [data-testid="stSidebar"] summary:hover {{ background: #3A2A55; }}
+[data-testid="stSidebar"] summary * {{ color: #FFFFFF !important; }}
+[data-testid="stSidebar"] .stButton button {{ background: transparent; border: 1px solid #F7B6D2; }}
+[data-testid="stSidebar"] .stButton button:hover {{ background: #3A2A55; }}
 [data-testid="stSidebar"] h1 {{ font-weight: 800; font-size: 1.7rem; }}
 [data-testid="stSidebar"] hr {{ border-color: #4A3A63; }}
 [data-testid="stSidebar"] [data-testid="stAlert"] > div {{ background: #3A2A55; }}
