@@ -9,7 +9,7 @@ and the evaluation of models against people that a methods section needs.
 
 !!! note "Not the R package"
     This is the Python package `scicomm`. The R package
-    [scicomm](https://github.com/pablosancheznunez/scicomm), which assesses the
+    `scicomm`, which assesses the
     fidelity and audience fit of versions of a finding, is a different project.
 
 ## Installation

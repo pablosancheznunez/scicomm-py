@@ -11,7 +11,7 @@
 Author: Pablo Sánchez-Núñez ([ORCID 0000-0001-7845-9506](https://orcid.org/0000-0001-7845-9506)).
 
 This is the Python package `scicomm` (imported as `import scicomm`). It is not the R package of the same
-name at [pablosancheznunez/scicomm](https://github.com/pablosancheznunez/scicomm), which assesses the
+name, which assesses the
 fidelity and audience fit of versions of a finding; the two are independent.
 
 `scicomm` gathers posts about science from several platforms into one table,
