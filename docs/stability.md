@@ -94,10 +94,10 @@ pip install -c https://raw.githubusercontent.com/pablosancheznunez/scicomm-py/ma
 ## Sources that change
 
 Platforms, news sites and press offices change their pages and interfaces
-without notice. Every week a live check on GitHub Actions asks each of them,
+without notice. A live check on GitHub Actions, run on request, asks each of them,
 including every feed, and opens an issue when one breaks. A dead feed is
 fixed in the repository and reaches you through `update_catalogs()`.
 
-A source is asked twice, and the issue is opened only when it fails two weeks in a
+A source is asked twice, and the issue is opened only when it fails in two runs in a
 row and closed when it recovers. In the studio, a source that does not answer
 leaves your data as they were, and the other sources and steps still work.

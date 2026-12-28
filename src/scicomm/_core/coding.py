@@ -40,7 +40,8 @@ from typing import Any
 import numpy as np
 import pandas as pd
 
-from .http import _settings
+from .columns import read_spreadsheet
+from .http import _settings, write_whole
 from .images import ImagesLike, image_inputs, progress, read_image
 
 __all__ = [
@@ -409,11 +410,7 @@ def read_codes(
             if path.suffix.lower() == ".json":
                 frames.append(_label_studio_codes(json.loads(path.read_text("utf-8"))))
                 continue
-            d = (
-                pd.read_excel(path, dtype=str)
-                if path.suffix.lower() in (".xlsx", ".xls")
-                else pd.read_csv(path, dtype=str, keep_default_na=False)
-            )
+            d = read_spreadsheet(path)  # also CSV files that Excel saved with semicolons
         if {"variable", "value"} <= set(d.columns):
             long = d[[c for c in CODE_COLUMNS if c in d.columns]].copy()
         else:
@@ -430,7 +427,7 @@ def read_codes(
             )
         if "coder" not in long or long["coder"].fillna("").eq("").all():
             long["coder"] = name or "coder"
-        long["coder"] = long["coder"].replace("", name or "coder")
+        long["coder"] = long["coder"].fillna("").replace("", name or "coder")
         frames.append(long)
     out = pd.concat(frames, ignore_index=True) if frames else pd.DataFrame(columns=CODE_COLUMNS)
     out["value"] = (
@@ -813,7 +810,7 @@ def _run_coder(
                 else:
                     answer = dict(asker(prompt, schema, image))
                     if stored is not None and str(answer.get("_status", "ok")) == "ok":
-                        stored.write_text(json.dumps(answer, ensure_ascii=False), "utf-8")
+                        write_whole(stored, json.dumps(answer, ensure_ascii=False).encode("utf-8"))
                 status = str(answer.pop("_status", "ok"))
             except Exception as e:  # one failure must not stop a study; it is recorded
                 answer, status = {}, f"error: {type(e).__name__}: {e}"[:200]

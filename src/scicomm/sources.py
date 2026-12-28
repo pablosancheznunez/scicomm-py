@@ -24,6 +24,7 @@ import contextlib
 import json
 import os
 import re
+import warnings
 from collections.abc import Iterable, Mapping, Sequence
 from html.parser import HTMLParser
 from pathlib import Path
@@ -223,9 +224,12 @@ def youtube_comments(
     """Top-level comments of YouTube videos (``kind="comment"``, ``parent_id`` the video).
 
     ``video_ids`` are ids or links (``watch?v=``, ``youtu.be/``, ``shorts/``).
+    A warning says which videos gave no comments, or only some, because YouTube
+    refused: comments turned off, or the daily quota used up.
     """
     key = _key(api_key)
     rows = []
+    refused: list[str] = []
     for vid in (youtube_id(v) for v in video_ids):
         token, n = None, 0
         while n < max_per_video:
@@ -243,7 +247,8 @@ def youtube_comments(
                     },
                     delay=0.2,
                 )
-            except http.SourceError:  # comments disabled
+            except http.SourceError:  # comments turned off, or no quota left
+                refused.append(vid)
                 break
             for it in data.get("items", []):
                 top = (it.get("snippet") or {}).get("topLevelComment") or {}
@@ -272,6 +277,12 @@ def youtube_comments(
             token = data.get("nextPageToken")
             if not token:
                 break
+    if refused:
+        warnings.warn(
+            f"YouTube refused the comments of {len(refused)} video(s), which are missing or incomplete "
+            f"(comments turned off, or the daily quota used up): {', '.join(refused[:10])}",
+            stacklevel=2,
+        )
     return conform(rows)
 
 

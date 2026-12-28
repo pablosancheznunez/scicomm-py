@@ -132,8 +132,8 @@ def citation_trajectory(dois: Iterable[str]) -> pd.DataFrame:
             data = research._openalex(
                 "works",
                 {
-                    "filter": "doi:" + "|".join(chunk),
-                    "per-page": 50,
+                    "filter": "doi:" + research._any_of(chunk),
+                    "per-page": 200,
                     "select": "doi,publication_year,counts_by_year,cited_by_count",
                 },
             )

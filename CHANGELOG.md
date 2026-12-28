@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.11.1 (2026-12-28)
+
+* `pseudonymise()` also hides the account in the title, the query, the links and the
+  mentions followed by a full stop; the studio applies it to the results, the draft
+  and the figures too.
+* Coding sheets saved by Excel keep the categories "None" and "NA", and CSV files saved
+  by Excel in Spanish (semicolons, Windows accents) can be read.
+* Error messages no longer show API keys.
+* `youtube_comments()` warns about the videos that refuse their comments.
+* DOIs with a comma no longer break the request to OpenAlex.
+* "synapse" (the neuronal one) is no longer read as the Synapse repository.
+* The live and dependency checks on GitHub Actions run on request, not every week.
+
 ## 0.11.0 (2026-12-22)
 
 * **Reference data** in the studio's sidebar: update the reference tables with a

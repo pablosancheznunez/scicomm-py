@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import re
 from collections.abc import Iterable, Mapping, Sequence
 from datetime import datetime, timezone
 from typing import Any
@@ -93,6 +94,30 @@ def _hash(value: Any, salt: str) -> str | None:
     return "acct_" + hashlib.sha256(f"{salt}:{value}".encode()).hexdigest()[:12]
 
 
+_MENTION = re.compile(
+    r"@([A-Za-z0-9_](?:[A-Za-z0-9_.\-]*[A-Za-z0-9_])?(?:@[A-Za-z0-9\-]+(?:\.[A-Za-z0-9\-]+)+)?)"
+)
+_ACCOUNT_COLUMNS = ("author_id", "author_handle", "author_name", "outlet")
+
+
+def _plain_handle(value: Any) -> str:
+    return str(value).lstrip("@").lower()
+
+
+def _hide_mentions(text: Any, salt: str, kept: set[str]) -> Any:
+    if not isinstance(text, str):
+        return text
+    return _MENTION.sub(
+        lambda m: m.group(0) if m.group(1).lower() in kept else "@" + str(_hash(m.group(1).lower(), salt)),
+        text,
+    )
+
+
+def _names_account(text: str, accounts: Sequence[str]) -> bool:
+    low = text.lower()
+    return any(re.search(rf"(?<![\w.\-]){re.escape(a)}(?![\w\-])", low) for a in accounts)
+
+
 def pseudonymise(
     posts: pd.DataFrame,
     *,
@@ -104,9 +129,15 @@ def pseudonymise(
 
     ``author_id``, ``author_handle`` and ``author_name`` become the same
     pseudonym (a salted hash of the account), so analyses by account still
-    work; handles mentioned in the text (``@name``) are replaced too, and the
-    post's ``url`` and ``source_record`` (which name the account) are removed.
-    Keep the salt secret: with it, pseudonyms can be recomputed.
+    work; handles mentioned in the title and text (``@name``) and the account
+    in ``query`` are replaced too, and the post's ``url`` and
+    ``source_record`` (which name the account) and the ``links`` and
+    ``media_urls`` that name it are removed. Keep the salt secret: with it,
+    pseudonyms can be recomputed.
+
+    ``unit_id``, ``post_id`` and ``parent_id`` stay, because they join the
+    tables of a study: with them anyone can look the post up on its platform
+    while it is public, so this is pseudonymisation, not anonymisation.
 
     Parameters
     ----------
@@ -121,31 +152,77 @@ def pseudonymise(
         Remove ``source_record``.
 
     """
-    import re
-
     d = posts.copy()
-    kept = {k.lstrip("@").lower() for k in keep}
+    kept = {_plain_handle(k) for k in keep}
     handles = d["author_handle"].astype("string").str.lstrip("@").str.lower()
     # Handles first, so that an author and the mentions of that author get the same pseudonym.
     key = handles.astype(object).where(handles.notna(), d["author_id"])
     is_kept = handles.isin(kept).fillna(False).astype(bool)
     pseudo = key.map(lambda v: _hash(v, salt))
+    accounts = [
+        [_plain_handle(v) for v in pair if isinstance(v, str) and v.strip("@ ")]
+        for pair in zip(d["author_handle"], d["author_id"], strict=True)
+    ]
     for c in ("author_id", "author_handle", "author_name"):
         d[c] = d[c].where(is_kept, pseudo)
-
-    def mentions(t: Any) -> Any:
-        if not isinstance(t, str):
-            return t
-        return re.sub(
-            r"@([A-Za-z0-9_.\-]+)",
-            lambda m: (
-                m.group(0) if m.group(1).lower() in kept else "@" + str(_hash(m.group(1).lower(), salt))
-            ),
-            t,
-        )
-
-    d["text"] = d["text"].map(mentions)
+    for c in ("title", "text"):
+        if c in d:
+            d[c] = d[c].map(lambda t: _hide_mentions(t, salt, kept))
+    rows = list(zip(accounts, pseudo, is_kept, strict=True))
+    if "query" in d:
+        d["query"] = [
+            q if keep_it or not isinstance(q, str) else _hide_accounts(q, names, str(code))
+            for q, (names, code, keep_it) in zip(d["query"], rows, strict=True)
+        ]
+    for c in ("links", "media_urls"):
+        if c in d:
+            d[c] = [
+                v
+                if keep_it or not isinstance(v, str)
+                else " ".join(u for u in v.split() if not _names_account(u, names)) or None
+                for v, (names, _, keep_it) in zip(d[c], rows, strict=True)
+            ]
     d["url"] = d["url"].mask(~is_kept)
     if drop_record:
         d["source_record"] = None
     return d
+
+
+def _hide_accounts(text: str, accounts: Sequence[str], code: str) -> str:
+    for a in accounts:
+        text = re.sub(rf"(?<![\w.\-]){re.escape(a)}(?![\w\-])", code, text, flags=re.IGNORECASE)
+    return text
+
+
+def pseudonymise_results(
+    tables: Mapping[str, Any], posts: pd.DataFrame, *, salt: str, keep: Sequence[str] = ()
+) -> dict[str, Any]:
+    """Give the tables computed from ``posts`` the pseudonyms of :func:`pseudonymise`.
+
+    ``posts`` are the original posts. Columns that name accounts take the
+    pseudonym, mentions in titles and texts are replaced, and addresses of
+    posts are removed. What is not a table is returned as it is.
+    """
+    kept = {_plain_handle(k) for k in keep}
+    hidden = pseudonymise(posts, salt=salt, keep=keep)
+    code: dict[str, Any] = {}
+    for c in ("author_name", "author_id", "author_handle"):  # the handle decides if two coincide
+        code.update(
+            {_plain_handle(a): b for a, b in zip(posts[c], hidden[c], strict=True) if isinstance(a, str)}
+        )
+
+    out: dict[str, Any] = {}
+    for name, table in tables.items():
+        if not isinstance(table, pd.DataFrame):
+            out[name] = table
+            continue
+        d = table.copy()
+        for c in d.columns:
+            if c in _ACCOUNT_COLUMNS:
+                d[c] = d[c].map(lambda v: code.get(_plain_handle(v), v) if isinstance(v, str) else v)
+            elif c in ("title", "text"):
+                d[c] = d[c].map(lambda v: _hide_mentions(v, salt, kept))
+            elif c in ("url", "source_record"):
+                d[c] = None
+        out[name] = d
+    return out

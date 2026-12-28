@@ -91,6 +91,11 @@ def _openalex(path: str, params: Mapping[str, Any]) -> Any:
     return _net.get_json(f"{OPENALEX}/{path}", p, delay=0.12, cache=True)
 
 
+def _any_of(values: Iterable[str]) -> str:
+    """Join filter values with "or"; one with a comma (some DOIs) is quoted, as commas separate filters."""
+    return "|".join(f'"{v}"' if "," in v else v for v in values)
+
+
 def _pmcid(v: Any) -> str | None:
     short = _short(v)
     return "PMC" + short.removeprefix("PMC") if short else None
@@ -179,7 +184,8 @@ def papers(
     for key, values in (("doi", wanted_dois), ("pmid", wanted_pmids)):
         for i in range(0, len(values), batch):
             chunk = values[i : i + batch]
-            data = _openalex("works", {"filter": f"{key}:" + "|".join(chunk), "per_page": len(chunk)})
+            # Room for more than one work per DOI, which OpenAlex sometimes has.
+            data = _openalex("works", {"filter": f"{key}:" + _any_of(chunk), "per_page": 200})
             rows += [_paper_row(w, when) for w in data.get("results") or []]
     out = pd.DataFrame(rows, columns=PAPER_COLUMNS)
     return out.drop_duplicates("openalex_id").reset_index(drop=True)

@@ -21,6 +21,7 @@ import streamlit as st
 
 import scicomm as sc
 from scicomm import codebooks
+from scicomm.schema import pseudonymise_results
 from scicomm.studio import charts
 from scicomm.studio.exports import (
     coding_pack,
@@ -1339,7 +1340,7 @@ def model_coding(posts: pd.DataFrame, book: Any, make: str, human: pd.DataFrame 
 # -- 5. export -------------------------------------------------------------------------------------
 
 
-def paper_section(n: int) -> None:
+def paper_section(n: int, results: dict[str, Any], hidden: str = "") -> None:
     """The Word draft of the paper and its figures, written on request (it takes a few seconds)."""
     st.subheader(T("Borrador del artículo", "Paper draft"))
     st.caption(
@@ -1351,12 +1352,12 @@ def paper_section(n: int) -> None:
             "missing.",
         )
     )
-    if not any(isinstance(v, pd.DataFrame | pd.Series) for v in S.results.values()):
+    if not any(isinstance(v, pd.DataFrame | pd.Series) for v in results.values()):
         st.caption(T("Mide algo en los pasos anteriores para tener resultados que contar.",
                      "Measure something in the earlier steps to have results to report."))  # fmt: skip
         return
     title = st.text_input(T("Título provisional", "Working title"), S.label or "", key="paper_title")
-    key = f"paper:{S.lang}:{title}:{len(S.code)}:{','.join(S.results)}"
+    key = f"paper:{S.lang}:{title}:{len(S.code)}:{','.join(results)}:{hidden}"
     if key not in S.cache and st.button(T("Escribir el borrador", "Write the draft"), type="primary"):
         from scicomm.studio.draft import figures_zip, paper_draft
 
@@ -1364,8 +1365,8 @@ def paper_section(n: int) -> None:
             T("Escribiendo el borrador, las tablas y las figuras…", "Writing the draft, tables and figures…")
         ):
             S.cache[key] = (
-                paper_draft(S.results, S.code, n=n, lang=S.lang, title=title or None),
-                figures_zip(S.results, S.code, lang=S.lang),
+                paper_draft(results, S.code, n=n, lang=S.lang, title=title or None),
+                figures_zip(results, S.code, lang=S.lang),
             )
     if key in S.cache:
         doc, figs = S.cache[key]
@@ -1401,11 +1402,14 @@ def page_export() -> None:
         keep = st.text_input(T("Cuentas públicas que se dejan como están (separadas por comas)",
                                "Public accounts to leave as they are (comma separated)"),
                              placeholder="who.int, nasa", key="pseudo_keep")  # fmt: skip
-    if hide and salt:
+    results = dict(S.results)
+    hidden = f"{salt}:{keep}" if hide and salt else ""
+    if hidden:
         kept = [k.strip() for k in keep.split(",") if k.strip()]
+        results = pseudonymise_results(results, posts, salt=salt, keep=kept)
         posts = sc.pseudonymise(posts, salt=salt, keep=kept)
         record(f"posts = sc.pseudonymise(posts, salt=input('Secret key: '), keep={kept!r})")
-    tables = {"posts": posts, **S.results}
+    tables = {"posts": posts, **results}
     st.write(
         T(
             f"Las publicaciones y las {len(S.results)} tablas calculadas en los pasos anteriores.",
@@ -1418,7 +1422,7 @@ def page_export() -> None:
     if c3.button(T("Informe HTML", "HTML report")):
         with tempfile.TemporaryDirectory() as tmp:
             path = Path(tmp) / "report.html"
-            sections = {k: v for k, v in S.results.items() if isinstance(v, pd.DataFrame) and k != "voices"}
+            sections = {k: v for k, v in results.items() if isinstance(v, pd.DataFrame) and k != "voices"}
             voices = S.cache.get("found = sc.quotes(posts)")
             sc.report(
                 posts,
@@ -1428,14 +1432,14 @@ def page_export() -> None:
                 voices=sc.voices(posts, voices) if voices is not None and len(voices) else None,
                 sections=sections,
             )
-            S.report = path.read_bytes()
+            S.report = (hidden, path.read_bytes())
         record("sc.report(posts, 'report.html', by='author_handle')")
-    if S.get("report"):
+    if S.get("report") and S.report[0] == hidden:  # not one made before hiding the accounts
         c3.download_button(
-            T("Descargar el informe", "Download the report"), S.report, "report.html", "text/html"
+            T("Descargar el informe", "Download the report"), S.report[1], "report.html", "text/html"
         )
 
-    paper_section(len(posts))
+    paper_section(len(posts), results, hidden)
 
     st.subheader(T("Texto de métodos", "Methods text"))
     st.caption(

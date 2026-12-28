@@ -500,7 +500,7 @@ DATA_REPOSITORIES = (
     "mendeley data", "data.mendeley", "gene expression omnibus", "ncbi geo", "sequence read archive",
     "arrayexpress", "proteomexchange", "dbgap", "european genome-phenome archive", "genbank",
     "european nucleotide archive", "protein data bank", "icpsr", "uk data service", "openneuro", "neurovault",
-    "kaggle", "4tu", "e-cienciadatos", "consorcio madrono", "synapse", "metabolights", "physionet", "figshare.com",
+    "kaggle", "4tu", "e-cienciadatos", "consorcio madrono", "synapse.org", "metabolights", "physionet", "figshare.com",
     "huggingface.co/datasets", "github.com",
 )  # fmt: skip
 CODE_REPOSITORIES = (

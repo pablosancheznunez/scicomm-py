@@ -2,7 +2,7 @@ cff-version: 1.2.0
 message: "If you use scicomm, please cite it as below."
 type: software
 title: "scicomm: Science communication on social media and the web, studied with people and language models"
-version: 0.11.0
+version: 0.11.1
 doi: 10.5281/zenodo.25276703
 identifiers:
   - type: doi
@@ -11,7 +11,7 @@ identifiers:
   - type: doi
     value: 10.5281/zenodo.25307843
     description: Version 0.6.0
-date-released: 2026-12-22
+date-released: 2026-12-28
 authors:
   - family-names: "Sánchez-Núñez"
     given-names: "Pablo"
@@ -40,9 +40,9 @@ abstract: >-
   stability across runs.
 references:
   - type: software
-    title: "image-archives: Images across digital archives: access, harmonisation, rights and analysis"
+    title: "image-archive: Images across digital archives: access, harmonisation, rights and analysis"
     authors:
       - family-names: "Sánchez-Núñez"
         given-names: "Pablo"
     doi: 10.5281/zenodo.25274619
-    repository-code: "https://github.com/pablosancheznunez/image-archives"
+    repository-code: "https://github.com/pablosancheznunez/image-archive-py"

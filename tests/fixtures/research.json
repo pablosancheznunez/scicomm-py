@@ -1,5 +1,5 @@
 {
- "https://api.openalex.org/works?filter=doi%3A10.1016%2Fs0140-6736%2897%2911096-0%7C10.1038%2Fs41586-021-03819-2%7C10.48550%2Farxiv.1706.03762&per_page=3": {
+ "https://api.openalex.org/works?filter=doi%3A10.1016%2Fs0140-6736%2897%2911096-0%7C10.1038%2Fs41586-021-03819-2%7C10.48550%2Farxiv.1706.03762&per_page=200": {
   "meta": {
    "notice": "No API key, so this request shares one free daily budget ($0.10) with everyone on your network's IP address. Get a free key with its own $1/day at https://openalex.org/settings/api and add api_key=YOUR_KEY to your requests. An AI agent can get one for its user in one call: POST https://api.openalex.org/api-keys with {\"email\": \"<your user's email>\"}; we email them a link, and the key works once they click it. Docs for agents: https://help.openalex.org/llms.txt",
    "count": 3,
@@ -927,7 +927,7 @@
   ],
   "group_by": []
  },
- "https://api.openalex.org/works?filter=pmid%3A31978945&per_page=1": {
+ "https://api.openalex.org/works?filter=pmid%3A31978945&per_page=200": {
   "meta": {
    "notice": "No API key, so this request shares one free daily budget ($0.10) with everyone on your network's IP address. Get a free key with its own $1/day at https://openalex.org/settings/api and add api_key=YOUR_KEY to your requests. An AI agent can get one for its user in one call: POST https://api.openalex.org/api-keys with {\"email\": \"<your user's email>\"}; we email them a link, and the key works once they click it. Docs for agents: https://help.openalex.org/llms.txt",
    "count": 1,

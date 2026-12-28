@@ -110,8 +110,11 @@ def test_own_codebook_and_pseudonyms() -> None:
     assert not at.exception, at.exception
     assert "Download the codebook (CSV)" in [b.label for b in at.get("download_button")]
     at.sidebar.radio[0].set_value(at.sidebar.radio[0].options[4]).run()
+    next(b for b in at.button if b.label == "HTML report").click().run()
+    assert "Download the report" in [b.label for b in at.get("download_button")]
     at.checkbox(key="pseudo_on").check().run()
     assert not at.exception, at.exception
+    assert "Download the report" not in [b.label for b in at.get("download_button")]
     assert "sc.pseudonymise(posts" in at.code[0].value
 
 
