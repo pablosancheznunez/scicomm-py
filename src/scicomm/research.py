@@ -88,7 +88,7 @@ def _openalex(path: str, params: Mapping[str, Any]) -> Any:
     contact = http._settings.contact
     if contact and "@" in contact:
         p["mailto"] = contact
-    return _net.get_json(f"{OPENALEX}/{path}", p, delay=0.12, cache=True)
+    return _net.get_object(f"{OPENALEX}/{path}", p, delay=0.12, cache=True)
 
 
 def _any_of(values: Iterable[str]) -> str:
@@ -133,7 +133,8 @@ def _paper_row(w: Mapping[str, Any], when: str) -> dict[str, Any]:
         "cited_by_count": w.get("cited_by_count"),
         "fwci": w.get("fwci"),
         "is_retracted": w.get("is_retracted"),
-        "funders": "; ".join(f.get("display_name", "") for f in w.get("funders") or []) or None,
+        "funders": "; ".join(f["display_name"] for f in w.get("funders") or [] if f.get("display_name"))
+        or None,
         "funder_ids": " ".join(_short(f.get("id")) or "" for f in w.get("funders") or []).strip() or None,
         "awards": " ".join(
             f"{_short(a.get('funder_id'))}:{a.get('funder_award_id')}"
@@ -210,7 +211,7 @@ def paper_updates(dois: Iterable[str]) -> pd.DataFrame:
     failed = []
     for d in dict.fromkeys(filter(None, (_doi(x) for x in dois))):
         try:
-            data = _net.get_json(
+            data = _net.get_object(
                 f"{CROSSREF}/works", {"filter": f"updates:{d}", "rows": 100}, delay=0.1, cache=True
             )
         except http.SourceError:  # one unreachable answer must not stop a study; it is reported
@@ -305,7 +306,12 @@ def cited_research(
     cols = ["unit_id", "id_type", "id", *(c for c in works.columns)]
     out = pd.DataFrame(rows).reindex(columns=cols)
     keep = [c for c in ("unit_id", "platform", "author_handle", "created_at", "text") if c in posts]
-    out = posts[keep].drop_duplicates("unit_id").merge(out, on="unit_id", how="inner")
+    out = (
+        posts[keep]
+        .drop_duplicates("unit_id")
+        .astype({"unit_id": object})
+        .merge(out.astype({"unit_id": object}), on="unit_id", how="inner")
+    )
 
     published = pd.to_datetime(out["publication_date"], errors="coerce", utc=True)
     posted = pd.to_datetime(

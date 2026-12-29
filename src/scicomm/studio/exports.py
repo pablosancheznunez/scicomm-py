@@ -20,6 +20,7 @@ import numpy as np
 import pandas as pd
 
 from .._core.coding import Codebook, coding_sheet
+from .._core.columns import excel_ready
 from .._version import __version__
 from ..schema import conform
 
@@ -66,14 +67,11 @@ def to_excel(sheets: Mapping[str, pd.DataFrame | pd.Series]) -> bytes:
         for name, table in sheets.items():
             sheet = re.sub(r"[\[\]:*?/\\]", " ", str(name))[:31] or "Sheet"
             base, n = sheet, 2
-            while sheet in used:
+            while sheet.lower() in used:  # Excel does not tell capitals apart
                 sheet = f"{base[:28]} {n}"
                 n += 1
-            used.add(sheet)
-            out = flat(table)
-            for col in out.select_dtypes("datetimetz").columns:
-                out[col] = out[col].dt.tz_localize(None)
-            out.to_excel(writer, sheet_name=sheet, index=False)
+            used.add(sheet.lower())
+            excel_ready(flat(table)).to_excel(writer, sheet_name=sheet, index=False)
     return buffer.getvalue()
 
 
@@ -94,10 +92,15 @@ def coding_pack(table: pd.DataFrame, book: Codebook, *, n: int | None = None, se
     return buffer.getvalue()
 
 
+def _text(value: Any) -> str:
+    """Return a value as text, empty when it is missing."""
+    return "" if pd.api.types.is_scalar(value) and pd.isna(value) else str(value)
+
+
 def _esc(text: Any) -> str:
     from html import escape
 
-    return "" if text is None or (isinstance(text, float) and np.isnan(text)) else escape(str(text))
+    return escape(_text(text))
 
 
 def posts_html(
@@ -115,11 +118,11 @@ def posts_html(
     names = {"views": "views", "likes": "likes", "shares": "shares", "replies": "replies", **(labels or {})}
     parts = []
     for _, row in posts.head(limit).iterrows():
-        platform = str(row.get("platform") or "other")
-        text = row.get("title") if platform in ("youtube", "tiktok", "news") and row.get("title") else None
-        text = text or row.get("text") or ""
+        platform = _text(row.get("platform")) or "other"
+        text = _text(row.get("title")) if platform in ("youtube", "tiktok", "news") else ""
+        text = text or _text(row.get("text"))
         text = text if len(text) <= 320 else text[:317].rstrip() + "…"
-        when = str(row.get("created_at") or "")[:10]
+        when = _text(row.get("created_at"))[:10]
         counts = [
             f"{int(row[c]):,} {names[c]}"
             for c in ("views", "likes", "shares", "replies")

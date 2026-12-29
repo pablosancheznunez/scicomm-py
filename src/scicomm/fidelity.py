@@ -70,9 +70,12 @@ def fidelity_pairs(cited: pd.DataFrame, *, max_abstract: int = 4000, max_post: i
     d = d.drop_duplicates(["unit_id", "work"])
     rows: list[dict[str, Any]] = []
     for r in d.to_dict("records"):
-        source = ", ".join(str(x) for x in (r.get("journal"), r.get("year")) if pd.notna(x) and x)
+        year = r.get("year")
+        year = int(year) if pd.notna(year) and year else None  # 2024, not 2024.0
+        source = ", ".join(str(x) for x in (r.get("journal"), year) if pd.notna(x) and x)
+        post = r["text"] if isinstance(r["text"], str) else ""
         body = (
-            f"Post:\n{str(r['text'] or '')[:max_post]}\n\n"
+            f"Post:\n{post[:max_post]}\n\n"
             f"Study cited: {r['title']}" + (f" ({source})" if source else "") + "\n"
             f"Abstract:\n{str(r['abstract'])[:max_abstract]}"
         )
@@ -135,5 +138,7 @@ def code_fidelity(
         cache=cache,
         max_chars=10000,
     )
-    keys = pairs[["unit_id", "post_unit_id", "work"]]
+    if codes.empty:  # no post cites a work with an abstract
+        return codes.assign(post_unit_id=None, work=None)
+    keys = pairs[["unit_id", "post_unit_id", "work"]].astype({"unit_id": str})
     return codes.merge(keys, on="unit_id", how="left")

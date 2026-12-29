@@ -177,9 +177,10 @@ def contact_sheet(
     from PIL import Image, ImageDraw
 
     if isinstance(images, pd.DataFrame):
-        files = [str(f) for f in images["file"]]
-        if labels is None and "time_s" in images:
-            labels = [f"{float(t):.0f}s" for t in images["time_s"]]
+        found = images.dropna(subset=["file"])
+        files = [str(f) for f in found["file"]]
+        if labels is None and "time_s" in found:
+            labels = [f"{float(t):.0f}s" if pd.notna(t) else "" for t in found["time_s"]]
     else:
         files = [str(f) for f in images]
     if not files:
@@ -298,7 +299,7 @@ def code_video(
     from ._core.coding import _resolve, _run_coder
 
     if isinstance(videos, pd.DataFrame):
-        table = videos.copy()
+        table = videos.dropna(subset=["file"])  # videos that could not be downloaded
     else:
         items = [videos] if isinstance(videos, str | Path) else list(videos)
         table = pd.DataFrame({"unit_id": [Path(v).stem for v in items], "file": [str(v) for v in items]})

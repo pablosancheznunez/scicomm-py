@@ -94,7 +94,7 @@ def fact_checks(
                 "pageToken": token,
                 "key": key,
             }
-            data = _net.get_json(FACTCHECK, params, delay=0.5, cache=True)
+            data = _net.get_object(FACTCHECK, params, delay=0.5, cache=True)
             claims = data.get("claims") or []
             for c in claims:
                 for r in c.get("claimReview") or []:

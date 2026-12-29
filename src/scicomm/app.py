@@ -1193,7 +1193,10 @@ def page_code() -> None:
     st.subheader(T("1. Codificar una muestra", "1. Code a sample"))
     c1, c2 = st.columns(2)
     n = c1.number_input(
-        T("Tamaño de la muestra", "Sample size"), 10, max(10, len(posts)), min(100, len(posts))
+        T("Tamaño de la muestra", "Sample size"),
+        min(10, len(posts)),
+        max(10, len(posts)),
+        min(100, len(posts)),
     )
     seed = c2.number_input(
         T("Semilla", "Seed"),
@@ -1281,7 +1284,11 @@ def model_coding(posts: pd.DataFrame, book: Any, make: str, human: pd.DataFrame 
     provider_label = c1.selectbox(T("Modelo de", "Model from"), list(PROVIDERS)) or next(iter(PROVIDERS))
     provider, default = PROVIDERS[provider_label]
     model = c2.text_input(T("Modelo", "Model"), default)
-    n = int(c3.number_input(T("Publicaciones", "Posts"), 5, max(5, len(posts)), min(50, len(posts))))
+    n = int(
+        c3.number_input(
+            T("Publicaciones", "Posts"), min(5, len(posts)), max(5, len(posts)), min(50, len(posts))
+        )
+    )
     base_url = ""
     if provider == "openai":
         base_url = st.text_input(T("Dirección del servidor", "Server address"), "https://api.openai.com/v1")
@@ -1485,5 +1492,8 @@ if step == 0 or S.posts is None:
     if step != 0:
         st.info(T("Primero reúne publicaciones.", "Gather posts first."))
     page_gather()
+elif S.posts.empty:
+    st.info(T("No hay ninguna publicación: cambia la búsqueda o elige otros datos en el paso 1.",
+              "There are no posts: change the search or choose other data in step 1."))  # fmt: skip
 else:
     [page_gather, page_read, page_measure, page_code, page_export][step]()

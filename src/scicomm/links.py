@@ -169,6 +169,19 @@ def science_links(
             longrows += [{"unit_id": r.get("unit_id"), "id_type": typ, "id": i} for i in ids]
     if long:
         return pd.DataFrame(longrows, columns=["unit_id", "id_type", "id"])
+    if not rows:
+        return pd.DataFrame(
+            columns=[
+                "unit_id",
+                "dois",
+                "arxiv",
+                "pmids",
+                "pmcids",
+                "scholarly_links",
+                "link_kinds",
+                "cites_research",
+            ]
+        )
     return pd.DataFrame(rows)
 
 

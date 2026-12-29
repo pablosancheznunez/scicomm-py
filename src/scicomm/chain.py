@@ -28,6 +28,7 @@ from typing import Any
 import numpy as np
 import pandas as pd
 
+from ._core.columns import said
 from .links import science_links
 from .nlp import Encoder, tfidf_encoder
 from .reproducibility import _fold
@@ -46,7 +47,7 @@ _WORD = re.compile(r"\w+", re.UNICODE)
 
 
 def _text(r: Any) -> str:
-    return " ".join(str(r.get(c) or "") for c in ("title", "text")).strip()
+    return " ".join(said(r.get(c)) for c in ("title", "text")).strip()
 
 
 def _dois(table: pd.DataFrame) -> dict[str, set[str]]:
@@ -256,7 +257,7 @@ def chain_mentions(
     ``in_piece`` and ``status``: ``kept`` (in both), ``dropped`` (in the
     release, not in the piece), ``added`` (in the piece only) or ``absent``.
     """
-    m = mentions.astype({"unit_id": str}).set_index("unit_id")
+    m = mentions.astype({"unit_id": str}).drop_duplicates("unit_id").set_index("unit_id")
     aspects = [a for a in (aspects or _ASPECTS) if a in m.columns]
     rows = []
     for r in coverage.to_dict("records"):
@@ -291,14 +292,20 @@ def chain_summary(
     the piece kept it; ``pct_added`` the share where the release lacked it and
     the piece added it (for ``novelty_claim``, exaggeration added by the news).
     """
-    d = chain
+    d = chain.assign(
+        in_release=chain["in_release"].eq(True).fillna(False).astype(bool),
+        in_piece=chain["in_piece"].eq(True).fillna(False).astype(bool),
+    )
     keys = ["aspect"]
     if coverage is not None and by:
-        d = d.merge(
+        d = d.astype({"release_id": str, "unit_id": str}).merge(
             coverage[["release_id", "unit_id", by]].astype({"release_id": str, "unit_id": str}),
             on=["release_id", "unit_id"],
         )
         keys = [by, "aspect"]
+    d = d.dropna(subset=keys)
+    if d.empty:
+        return pd.DataFrame(columns=[*keys, "links", "in_release", "pct_kept", "pct_added"])
     g = d.groupby(keys)
     out = pd.DataFrame(
         {
@@ -329,7 +336,7 @@ def timeline(cited: pd.DataFrame) -> pd.DataFrame:
     d["work"] = _work_id(d)
     d = d.dropna(subset=["work"])
     d["t"] = pd.to_datetime(d["created_at"], utc=True, errors="coerce")
-    kind = d.get("kind", pd.Series(None, index=d.index)).fillna("")
+    kind = d.get("kind", pd.Series(None, index=d.index)).astype(object).fillna("")
     d["stage"] = np.where(
         kind == "press_release", "release", np.where(d["platform"] == "news", "news", "social")
     )
@@ -341,7 +348,8 @@ def timeline(cited: pd.DataFrame) -> pd.DataFrame:
             d.groupby("work")["publication_date"].first(), utc=True, errors="coerce"
         )
     for s in ("release", "news", "social"):
-        out[f"first_{s}"] = first.get(s, pd.NaT)
+        none = pd.Series(pd.NaT, index=out.index, dtype="datetime64[ns, UTC]")
+        out[f"first_{s}"] = first.get(s, none)
         out[f"n_{s}"] = count[s].fillna(0).astype(int) if s in count else 0
 
     def hours(a: str, b: str) -> pd.Series:

@@ -27,12 +27,12 @@ __all__ = ["STOCK", "article_images", "code_news_images", "images_from_html"]
 
 STOCK = re.compile(
     r"getty|istock|shutterstock|adobe ?stock|stock\.adobe|depositphotos|dreamstime|123rf|alamy|pixabay|unsplash|"
-    r"pexels|freepik|envato|bigstock|canva|europa press|efe|reuters|associated press|\bap\b|afp|agencias?",
+    r"pexels|freepik|envato|bigstock|europa press|reuters|associated press|\bap\b|agencias?|(?<![a-z])(?:efe|afp|canva)(?![a-z])",
     re.I,
 )
 _RESEARCH = re.compile(
     r"universi|csic|instituto|institut|hospital|nasa|esa\b|eso\b|cern|autor|author|investigador|researcher|"
-    r"laborator|museo|museum|courtesy|cortesia|cedida|fuente: (?!getty)|source:|nature|science\b|cell\b|"
+    r"laborator|museo|museum|courtesy|cortes[ií]a|cedida|fuente: (?!getty)|source:|nature|science\b|cell\b|"
     r"the lancet|plos|elife|ncbi|wikimedia|creative commons|cc by",
     re.I,
 )
@@ -46,7 +46,7 @@ _IMG = re.compile(r"<img\b[^>]*>", re.I)
 _ATTR = re.compile(r'([\w:-]+)\s*=\s*("([^"]*)"|\'([^\']*)\')')
 _CAPTION = re.compile(r"<figcaption\b[^>]*>(.*?)</figcaption>", re.I | re.S)
 _CREDIT = re.compile(
-    r"(?:foto|fotografia|imagen|image|photo|credit|credito|ilustracion|illustration|grafico|fuente|source)\s*[:/]\s*"
+    r"(?:foto|fotograf[ií]a|imagen|image|photo|credit|cr[eé]dito|ilustraci[oó]n|illustration|gr[aá]fico|fuente|source)\s*[:/]\s*"
     r"([^.|<]{2,80})|©\s*([^.|<]{2,80})",
     re.I,
 )
@@ -145,7 +145,7 @@ def article_images(
 
     def get(url: str) -> str | None:
         res = http.get(url, delay=1.0, cache=True, headers={"Accept": "text/html"})
-        return res.body.decode("utf-8", "replace") if res.ok else None
+        return http.decode(res) if res.ok else None
 
     reader = fetch or get
     rows = []

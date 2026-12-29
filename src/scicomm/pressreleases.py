@@ -26,10 +26,10 @@ from __future__ import annotations
 import json
 import re
 import warnings
-import xml.etree.ElementTree as ET
 from collections.abc import Iterable, Sequence
 from datetime import date, datetime
 from difflib import SequenceMatcher
+from html import unescape
 from typing import Any
 
 import pandas as pd
@@ -38,7 +38,7 @@ from . import _net
 from ._core import http
 from .catalogs import live_entries
 from .links import extract_dois
-from .news import _extract, _iso, _strip, read_feed
+from .news import _extract, _iso, _strip, _xml_root, read_feed
 from .schema import combine, conform, to_json, utc_now
 
 __all__ = [
@@ -81,7 +81,7 @@ def _months(since: str | date | datetime, until: str | date | datetime | None) -
 
 
 def _sitemap_rows(body: bytes) -> list[dict[str, Any]]:
-    root = ET.fromstring(body)
+    root = _xml_root(body)
     rows = []
     for url in root.findall("s:url", _NS):
         loc = url.findtext("s:loc", default="", namespaces=_NS)
@@ -131,7 +131,7 @@ def _data_layer(html: str) -> dict[str, Any]:
 
 def _labelled(html: str, label: str) -> str | None:
     m = re.search(re.escape(label) + r"\s*</[^>]+>\s*(?:<[^>]+>\s*)*([^<]+)", html)
-    value = m.group(1).strip() if m else None
+    value = unescape(m.group(1)).strip() if m else None
     return value if value and value.lower() != "not applicable" else None
 
 
@@ -169,7 +169,7 @@ def doi_from_title(title: str, journal: str | None = None) -> str | None:
     """The DOI of an article found in Crossref by its title (and journal), if the title matches closely."""
     params: dict[str, Any] = {"query.bibliographic": title, "rows": 3, "select": "DOI,title,container-title"}
     try:
-        data = _net.get_json("https://api.crossref.org/works", params, delay=1.0, cache=True)
+        data = _net.get_object("https://api.crossref.org/works", params, delay=1.0, cache=True)
     except http.SourceError:
         return None
     want = re.sub(r"\W+", " ", title.lower()).strip()
@@ -227,8 +227,10 @@ def eurekalert(
 
     """
     rows: list[dict[str, Any]] = []
-    t0 = pd.Timestamp(since, tz="UTC") if pd.Timestamp(since).tzinfo is None else pd.Timestamp(since)
-    t1 = pd.Timestamp(until, tz="UTC") if until is not None and pd.Timestamp(until).tzinfo is None else until
+    t0 = pd.to_datetime(since, utc=True) if pd.Timestamp(since).tzinfo is None else pd.Timestamp(since)
+    t1 = (
+        pd.to_datetime(until, utc=True) if until is not None and pd.Timestamp(until).tzinfo is None else until
+    )
     for month in _months(since, until):
         res = http.get(
             f"{EUREKALERT}/sitemap/{month}/sitemap.xml", delay=2.0, cache=month < str(pd.Timestamp.now())[:7]
@@ -244,7 +246,7 @@ def eurekalert(
         wanted = [subjects.lower()] if isinstance(subjects, str) else [s.lower() for s in subjects]
         keep &= d["subjects"].map(lambda ss: any(w in s.lower() for s in ss for w in wanted))
     if query:
-        keep &= d["title"].fillna("").str.contains(query, case=False, regex=True)
+        keep &= d["title"].astype(object).fillna("").str.contains(query, case=False, regex=True)
     if language:
         keep &= d["lang"] == language
     d = d[keep].assign(_t=when[keep]).sort_values("_t", ascending=False).drop(columns="_t")
@@ -261,7 +263,7 @@ def eurekalert(
         res = http.get(url, delay=2.0, cache=True)
         if not res.ok:
             continue
-        info = release_details(res.body.decode("utf-8", "replace"))
+        info = release_details(http.decode(res))
         for c in RELEASE_COLUMNS:
             if c in info and info[c] is not None:
                 d.loc[i, c] = info[c]
@@ -285,7 +287,7 @@ def press_office_releases(keys: str | Iterable[str] | None = None) -> pd.DataFra
         spec = PRESS_OFFICES[k]
         try:
             t = read_feed(spec["url"], source=k, lang=spec["lang"])
-        except (http.SourceError, ET.ParseError) as e:
+        except http.SourceError as e:
             warnings.warn(f"Press office {k} skipped: {e}", stacklevel=2)
             continue
         tables.append(t.assign(kind="press_release", author_name=spec["name"]))

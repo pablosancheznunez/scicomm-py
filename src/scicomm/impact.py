@@ -38,7 +38,7 @@ def retraction_status(dois: Iterable[str]) -> pd.DataFrame:
     rows = []
     for d in keys:
         u = up[up["doi"] == d] if len(up) else up
-        types = u["update_type"].fillna("").astype(str) if len(u) else pd.Series([], dtype=str)
+        types = u["update_type"].astype(object).fillna("").astype(str) if len(u) else pd.Series([], dtype=str)
         retr = u[types.str.contains("retraction|withdrawal|removal", regex=True)] if len(u) else u
         rows.append(
             {
@@ -93,7 +93,7 @@ def after_retraction(
     c = cited.copy()
     c["doi"] = c["doi"].astype("string").str.lower()
     st = status if status is not None else retraction_status(c["doi"].dropna().unique())
-    st = st[st["retracted"]].astype({"doi": str})
+    st = st[st["retracted"].eq(True).fillna(False).astype(bool)].astype({"doi": str})
     d = c.merge(st[["doi", "retraction_date"]], on="doi", how="inner")
     cols = [
         "unit_id",
@@ -111,7 +111,11 @@ def after_retraction(
     retr = pd.to_datetime(d["retraction_date"], utc=True, errors="coerce")
     d["days_after"] = ((when - retr).dt.total_seconds() / 86400).round(1)
     d["after"] = d["days_after"] > 0
-    body = d[text].fillna("").astype(str) if text in d else pd.Series([""] * len(d), index=d.index)
+    body = (
+        d[text].astype(object).fillna("").astype(str)
+        if text in d
+        else pd.Series([""] * len(d), index=d.index)
+    )
     d["says_retracted"] = body.map(_fold).str.contains(_SAYS_RETRACTED, regex=True)
     if "platform" not in d:
         d["platform"] = None

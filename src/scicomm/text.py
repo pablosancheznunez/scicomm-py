@@ -161,6 +161,32 @@ def text_features(posts: pd.DataFrame, *, text: str = "text", lang: str = "en") 
                 "certainty": round((b - h) / (b + h), 3) if b + h else None,
             }
         )
+    if not rows:
+        return pd.DataFrame(
+            columns=[
+                "unit_id",
+                "lang_used",
+                "chars",
+                "words",
+                "sentences",
+                "readability",
+                "questions",
+                "exclamations",
+                "numbers",
+                "percentages",
+                "emoji",
+                "hashtags",
+                "mentions",
+                "urls",
+                "hedges",
+                "boosters",
+                "research_terms",
+                "causal_terms",
+                "first_person",
+                "second_person",
+                "certainty",
+            ]
+        )
     return pd.DataFrame(rows)
 
 

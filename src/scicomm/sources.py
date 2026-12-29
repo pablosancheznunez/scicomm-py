@@ -132,7 +132,7 @@ def youtube_videos(
     ids = list(dict.fromkeys(ids))
     rows = []
     for i in range(0, len(ids), 50):
-        data = _net.get_json(
+        data = _net.get_object(
             f"{YOUTUBE}/videos",
             {"part": "snippet,statistics,contentDetails", "id": ",".join(ids[i : i + 50]), "key": key},
             delay=0.2,
@@ -188,7 +188,7 @@ def youtube_search(
     found: list[dict[str, Any]] = []
     token = None
     while len(found) < max_results:
-        data = _net.get_json(
+        data = _net.get_object(
             f"{YOUTUBE}/search",
             {
                 "part": "snippet",
@@ -234,7 +234,7 @@ def youtube_comments(
         token, n = None, 0
         while n < max_per_video:
             try:
-                data = _net.get_json(
+                data = _net.get_object(
                     f"{YOUTUBE}/commentThreads",
                     {
                         "part": "snippet",
@@ -308,20 +308,22 @@ def bluesky_login(handle: str | None = None, app_password: str | None = None) ->
         {"identifier": handle, "password": pw},
         headers={"User-Agent": _net.user_agent()},
     )
+    if not isinstance(data, dict) or not data.get("accessJwt"):
+        raise http.SourceError("Bluesky did not open the session.")
     _SESSION.clear()
     _SESSION["token"] = data["accessJwt"]
 
 
 def _bsky(method: str, params: Mapping[str, Any]) -> Any:
     if "token" in _SESSION:
-        return _net.get_json(
+        return _net.get_object(
             f"{BSKY_PDS}/{method}",
             params,
             headers={"Authorization": f"Bearer {_SESSION['token']}"},
             delay=0.5,
         )
     try:
-        return _net.get_json(f"{BSKY_PUBLIC}/{method}", params, delay=0.5)
+        return _net.get_object(f"{BSKY_PUBLIC}/{method}", params, delay=0.5)
     except http.SourceError as e:
         if "HTTP 403" in str(e) or "HTTP 401" in str(e):
             raise http.SourceError(
@@ -488,13 +490,15 @@ def _masto_pages(
 ) -> pd.DataFrame:
     host = _instance(instance)
     headers = {"Authorization": f"Bearer {token}"} if token else None
-    limit_from = pd.Timestamp(since, tz="UTC") if since else None
+    limit_from = pd.to_datetime(since, utc=True) if since else None
     rows: list[dict[str, Any]] = []
     max_id = None
     while len(rows) < max_results:
         p = {**params, "limit": min(40, max_results - len(rows)), "max_id": max_id}
         data = _net.get_json(f"https://{host}{path}", p, headers=headers, delay=1.0)
-        items = data.get(key, []) if key else data
+        items = data.get(key) if key and isinstance(data, dict) else data
+        if items is not None and not isinstance(items, list):
+            raise http.SourceError(f"{host} did not return the answer expected.")
         if not items:
             break
         stop = False
@@ -545,7 +549,9 @@ def mastodon_account(
 ) -> pd.DataFrame:
     """Posts of a Mastodon account (``name`` or ``name@server``), newest first; open without a token."""
     host = _instance(instance)
-    found = _net.get_json(f"https://{host}/api/v1/accounts/lookup", {"acct": acct}, delay=1.0)
+    found = _net.get_object(f"https://{host}/api/v1/accounts/lookup", {"acct": acct}, delay=1.0)
+    if not found.get("id"):
+        raise http.SourceError(f"{host} does not know the account {acct}.")
     params = {
         "exclude_reblogs": "false" if include_boosts else "true",
         "exclude_replies": "false" if include_replies else "true",

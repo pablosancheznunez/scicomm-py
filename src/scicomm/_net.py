@@ -17,6 +17,14 @@ def user_agent() -> str:
     return base + (f"; {who})" if who else ")")
 
 
+def get_object(url: str, params: Mapping[str, Any] | None = None, **kwargs: Any) -> dict[str, Any]:
+    """Do as :func:`get_json`, for answers that must be a JSON object."""
+    data = get_json(url, params, **kwargs)
+    if not isinstance(data, dict):
+        raise http.SourceError(f"{http._redact(url)} did not return the answer expected.")
+    return data
+
+
 def get_json(
     url: str,
     params: Mapping[str, Any] | None = None,

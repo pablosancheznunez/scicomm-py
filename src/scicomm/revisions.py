@@ -90,7 +90,7 @@ def revisit(
 
     def get(url: str) -> tuple[int, str | None]:
         res = http.get(url, delay=1.0, headers={"Accept": "text/html"})
-        return (res.status or 0), (res.body.decode("utf-8", "replace") if res.ok else None)
+        return (res.status or 0), (http.decode(res) if res.ok else None)
 
     reader = fetch or get
     now = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
@@ -103,13 +103,18 @@ def revisit(
         row: dict[str, Any] = {"unit_id": r.get("unit_id"), "url": url, "checked_at": now, "status": status}
         row["gone"] = status in (404, 410)
         body = _extract(html)[0] if html else None
-        if body:
-            row.update(_compare(str(r.get("text") or ""), body))
+        old = r.get("text")
+        if body and isinstance(old, str) and old.strip():
+            row.update(_compare(old, body))
         else:
-            row.update({"changed": True if row["gone"] else None, "similarity": None, "added": None,
+            row.update({"changed": True if row["gone"] else None,  # nothing to compare
+                        "similarity": None, "added": None,
                         "removed": None, "n_added": 0, "n_removed": 0, "correction_note": False})  # fmt: skip
         row["text_now"] = body
         rows.append(row)
+    if not rows and len(articles.columns):
+        blank = pd.DataFrame({"unit_id": [""], "url": [""], "text": [""]})
+        return revisit(blank, fetch=lambda url: (0, None)).head(0)
     return pd.DataFrame(rows)
 
 

@@ -1,5 +1,32 @@
 # Changelog
 
+## 0.11.2 (2026-12-29)
+
+* Pages in Latin-1 are read with their accents.
+* `read_articles()` reads pages that leave `</p>` out.
+* Feeds: the link is that of the post, not of its comments; the text is that of the article,
+  not the credit of its picture; podcasts with a blank first line are read.
+* `claim_strength()` no longer takes nouns for verbs in Spanish: "el aumento", "a causa de",
+  "el límite". Fewer claims come out as causal or as advice; check earlier results.
+* Voices: "who" and "esa" are no longer read as the WHO and the ESA.
+* Pictures: "jefe" and "referencia" are no longer read as the EFE agency, and credits with
+  accents ("Fotografía:", "Crédito:") are found.
+* `health_news_criteria()` sees prices with € and $; "anys" alone is no longer availability.
+* `gdelt_news(until=...)` without `since` is no longer ignored: it covers the 90 days before.
+* `fidelity_pairs()` and `revisit()` no longer compare a missing text as the word "nan".
+* `similar()` never returns the text itself. `since` accepts dates with a time zone.
+* Images: transparent areas count as white, photographs are turned upright, and files with
+  the same name in different folders keep different ids.
+* Titles of press releases have no HTML entities.
+* A missing text is no longer the word "nan" in `code_texts()`, which sent it to the model, nor
+  in `claim_strength()`, `voices()` and the information chain.
+* `timeline()`, `cited_research()`, the information chain, `code_fidelity()`, `topics()`,
+  `contact_sheet()` and others work with empty tables, missing data and repeated pieces;
+  tables without rows keep their columns.
+* Excel files are written whatever characters the texts have.
+* The studio no longer stops with a handful of posts or with none.
+* An answer of a source that is not the one expected is reported as such, not as a Python error.
+
 ## 0.11.1 (2026-12-28)
 
 * `pseudonymise()` also hides the account in the title, the query, the links and the

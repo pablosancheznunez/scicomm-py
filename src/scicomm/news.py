@@ -45,6 +45,7 @@ from urllib.parse import quote_plus, urlencode, urlparse
 import pandas as pd
 
 from ._core import http
+from ._core.columns import said
 from .catalogs import live_entries
 from .schema import combine, conform, to_json, utc_now
 
@@ -78,7 +79,7 @@ def _local(tag: str) -> str:
     return tag.rsplit("}", 1)[-1].lower()
 
 
-def _child(el: ET.Element | None, *names: str) -> ET.Element | None:
+def _child(el: Iterable[ET.Element] | None, *names: str) -> ET.Element | None:
     if el is None:
         return None
     for c in el:
@@ -91,6 +92,15 @@ def _text(el: ET.Element | None) -> str | None:
     if el is None:
         return None
     return ("".join(el.itertext()) or "").strip() or None
+
+
+def _link(parts: Iterable[ET.Element]) -> str | None:
+    """Return the address of an entry: Atom also links its comments, its feed or its audio."""
+    links = [
+        (c.get("rel") or "alternate", c.get("href") or _text(c)) for c in parts if _local(c.tag) == "link"
+    ]
+    links = [(rel, url) for rel, url in links if url]
+    return next((url for rel, url in links if rel == "alternate"), links[0][1] if links else None)
 
 
 def _iso(value: str | None) -> str | None:
@@ -128,7 +138,10 @@ def _xml_root(body: bytes) -> ET.Element:
                 return m.group(0)
             return f"&#{name2codepoint[name]};".encode("ascii")
 
-        return ET.fromstring(re.sub(rb"&([A-Za-z][A-Za-z0-9]{1,10});", fix, data))
+        try:
+            return ET.fromstring(re.sub(rb"&([A-Za-z][A-Za-z0-9]{1,10});", fix, data))
+        except ET.ParseError as e:
+            raise http.SourceError(f"The answer is not a feed that can be read: {e}") from None
 
 
 def _parse_feed(body: bytes, source: str, lang: str | None, query: str) -> list[dict[str, Any]]:
@@ -137,10 +150,11 @@ def _parse_feed(body: bytes, source: str, lang: str | None, query: str) -> list[
     feed_title = _text(_child(channel if channel is not None else root, "title"))
     rows = []
     for it in (e for e in root.iter() if _local(e.tag) in ("item", "entry")):
-        link_el = _child(it, "link")
-        link = (link_el.get("href") or _text(link_el)) if link_el is not None else None
-        summary = _text(_child(it, "description", "summary"))
-        content = _text(_child(it, "encoded", "content"))
+        # Media RSS has its own title, description and content, about the picture
+        own = [c for c in it if "search.yahoo.com/mrss" not in c.tag]
+        link = _link(own)
+        summary = _text(_child(own, "description", "summary"))
+        content = _text(_child(own, "encoded")) or _text(_child(own, "content"))
         byline = _text(_child(it, "creator"))
         a = _child(it, "author")
         if byline is None and a is not None:
@@ -161,7 +175,7 @@ def _parse_feed(body: bytes, source: str, lang: str | None, query: str) -> list[
                 "author_handle": outlet,
                 "author_name": outlet_name,
                 "created_at": _iso(_text(_child(it, "pubdate", "published", "updated", "date"))),
-                "title": _strip(_text(_child(it, "title"))),
+                "title": _strip(_text(_child(own, "title"))),
                 "text": _strip(content or summary),
                 "lang": lang,
                 "kind": "article",
@@ -230,7 +244,7 @@ def news_feeds(
             raise KeyError(f"Unknown feed {k!r}; known: {sorted(FEEDS)}")
         try:
             tables.append(read_feed(spec["url"], source=k, lang=spec["lang"]))
-        except (http.SourceError, ET.ParseError) as e:
+        except http.SourceError as e:
             if not skip_errors:
                 raise
             warnings.warn(f"Feed {k} skipped: {e}", stacklevel=2)
@@ -249,7 +263,10 @@ def _gdelt_get(url: str) -> Any:
         res = http.get(url, delay=6.0, cache=attempt == 0)
         body = res.body.strip() if res.ok else b""
         if body.startswith(b"{"):
-            return json.loads(body.decode("utf-8", "replace") or "{}")
+            try:
+                return json.loads(body.decode("utf-8", "replace"))
+            except json.JSONDecodeError:  # cut short: ask again
+                continue
         if http._settings.transport is None:
             time.sleep(6.0 * (attempt + 1))
     msg = res.body[:100].decode("utf-8", "replace") if res.ok else str(res.status or res.error)
@@ -302,6 +319,8 @@ def gdelt_news(
         q += f" sourcecountry:{country}"
     if domain:
         q += f" domain:{domain}"
+    if since is None and until is not None:
+        since = pd.Timestamp(until) - pd.Timedelta(days=90)  # GDELT keeps three months
     windows: list[tuple[str | None, str | None]] = [(None, None)]
     if since is not None:
         start = pd.Timestamp(since)
@@ -390,7 +409,7 @@ class _Article(HTMLParser):
         super().__init__(convert_charrefs=True)
         self.skip = 0
         self.article = 0
-        self.block = 0
+        self.open: list[str] = []
         self.paragraphs: list[tuple[bool, str]] = []
         self.links: list[tuple[bool, str]] = []
         self.meta: dict[str, str] = {}
@@ -408,28 +427,40 @@ class _Article(HTMLParser):
         elif tag in ("article", "main"):
             self.article += 1
         elif tag in self.BLOCK and not self.skip:
-            self.block += 1
-            if self.block == 1:
+            if self.open and self.open[-1] == "p":  # HTML lets </p> be left out
+                self._end("p")
+            if not self.open:
                 self._buf = []
+            self.open.append(tag)
         if tag == "a" and not self.skip:
             href = a.get("href")
             if href and href.startswith("http"):
                 self.links.append((self.article > 0, href))
 
+    def _end(self, tag: str) -> None:
+        while self.open and self.open.pop() != tag:
+            pass
+        if not self.open:
+            text = re.sub(r"\s+", " ", "".join(self._buf)).strip()
+            if len(text) >= 40:
+                self.paragraphs.append((self.article > 0, text))
+
+    def finish(self) -> None:
+        """Close what the page left open."""
+        if self.open:
+            self._end(self.open[0])
+
     def handle_endtag(self, tag: str) -> None:
         if tag in self.SKIP and self.skip:
             self.skip -= 1
         elif tag in ("article", "main") and self.article:
+            self.finish()
             self.article -= 1
-        elif tag in self.BLOCK and self.block:
-            self.block -= 1
-            if self.block == 0:
-                text = re.sub(r"\s+", " ", "".join(self._buf)).strip()
-                if len(text) >= 40:
-                    self.paragraphs.append((self.article > 0, text))
+        elif tag in self.open and not self.skip:
+            self._end(tag)
 
     def handle_data(self, data: str) -> None:
-        if self.block and not self.skip:
+        if self.open and not self.skip:
             self._buf.append(data)
 
 
@@ -462,6 +493,7 @@ def _ld_article(html: str) -> dict[str, Any]:
 def _extract(html: str) -> tuple[str | None, list[str], dict[str, str]]:
     p = _Article()
     p.feed(html)
+    p.finish()
     ld = _ld_article(html)
     if ld.get("headline") and "og:title" not in p.meta:
         p.meta["og:title"] = str(ld["headline"])
@@ -512,7 +544,7 @@ def article_text(
 
     def get(url: str) -> str | None:
         res = http.get(url, delay=1.0, cache=True, headers={"Accept": "text/html"})
-        return res.body.decode("utf-8", errors="replace") if res.ok else None
+        return http.decode(res) if res.ok else None
 
     reader = fetch or get
     d = articles.copy().reset_index(drop=True)
@@ -528,7 +560,7 @@ def article_text(
             fetched.append(False)
             continue
         body, found, meta = _extract(html)
-        longer = bool(body) and len(body or "") > len(str(r.get("text") or ""))
+        longer = bool(body) and len(body or "") > len(said(r.get("text")))
         texts.append(body if longer else r.get("text"))
         links.append(" ".join(found) or r.get("links"))
         fetched.append(bool(body))

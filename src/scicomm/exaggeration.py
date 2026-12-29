@@ -35,6 +35,7 @@ from typing import Any
 
 import pandas as pd
 
+from ._core.columns import said
 from .reproducibility import _fold
 
 __all__ = [
@@ -51,9 +52,9 @@ CLAIM_LEVELS = ["none", "correlational", "hedged", "causal"]
 # Patterns run on folded text (lowercase, without accents), in Spanish, English, Catalan and Portuguese.
 # Finite forms of verbs of effect: "reduce", "redujo", "ha reducido", "reduces", "cut", "redueix", "reduz".
 _FINITE = (
-    r"(?:reduce|reducen|redujo|redujeron|disminuye|disminuyen|disminuyo|aumenta|aumentan|aumento|aumentaron|eleva|"
+    r"(?:reduce|reducen|redujo|redujeron|disminuye|disminuyen|disminuyo|aumenta|aumentan|aumentaron|eleva|"
     r"elevan|mejora|mejoran|mejoro|empeora|empeoran|previene|previenen|previno|protege|protegen|protegio|provoca|"
-    r"provocan|provoco|causa|causan|causo|desencadena|desencadenan|cura|curan|frena|frenan|freno|ralentiza|"
+    r"provocan|provoco|causan|causo|desencadena|desencadenan|curan|frena|frenan|ralentiza|"
     r"ralentizan|revierte|revierten|evita|evitan|duplica|duplican|triplica|alarga|alargan|acorta|acortan|dana|danan|"
     r"(?:ha|han|habia|habian) (?:reducido|disminuido|aumentado|mejorado|prevenido|protegido|provocado|causado|"
     r"curado|frenado|revertido|evitado|duplicado)|"
@@ -63,6 +64,12 @@ _FINITE = (
     r"redueix|redueixen|augmenta|augmenten|millora|milloren|preve|prevenen|provoca|provoquen|"
     r"reduz|reduzem|aumentam|melhora|melhoram|previne|previnem|provocam|diminui|diminuem)"
 )
+# Without accents, some verbs are written like a noun or an adjective: "aumentó" and "el aumento", "causa" and
+# "a causa de", "coma" and "en coma". After one of these words they are nouns.
+_NOT_NOUN = "".join(
+    rf"(?<!\b{w} )" for w in ("el", "la", "un", "una", "al", "del", "su", "de", "a", "en", "como", "sin")
+)
+_VERB_OR_NOUN = rf"{_NOT_NOUN}(?:aumento|causa|cura|freno)"
 # Base forms after a modal: "puede reducir", "may reduce", "pot reduir", "pode reduzir".
 _BASE = (
     r"(?:reducir|disminuir|aumentar|elevar|mejorar|empeorar|prevenir|proteger|provocar|causar|desencadenar|curar|"
@@ -93,12 +100,13 @@ CLAIM_CUES: dict[str, re.Pattern[str]] = {
         rf"\b(?:puede|pueden|podria|podrian|podra|podran|parece|parecen|could|may|might|can|pot|poden|podrien|pode|"
         rf"podem|poderia|poderiam)\s+(?:\w+\s+)?{_BASE}\b"
     ),
-    "causal": re.compile(rf"\b{_FINITE}\b"),
+    "causal": re.compile(rf"\b(?:{_FINITE}|{_VERB_OR_NOUN})\b"),
     "advice": re.compile(
         r"\b(?:se recomienda|se aconseja|recomiendan|aconsejan|recomienda (?:a la poblacion|a los|que|no|evitar|tomar|"
         r"consumir|hacer|limitar|reducir)|(?:deberiamos|debemos|deberia|deberian|debe|deben) (?:comer|tomar|evitar|"
         r"hacer|dormir|beber|reducir|limitar|consumir|vacunarse|caminar|practicar)|"
-        r"\b(?:tome|coma|evite|consuma|beba|practique|duerma|camine|limite|reduzca|vacunese)\b|"
+        r"\b(?:tome|evite|consuma|beba|practique|duerma|camine|reduzca|vacunese)\b|"
+        rf"{_NOT_NOUN}\b(?:coma|limite)\b|"
         r"(?:people|you|we|patients|everyone|adults) should|should (?:eat|take|avoid|drink|exercise|sleep|limit|reduce|"
         r"get)|we recommend|is recommended|are advised|advise[sd]? (?:people|patients|adults)|"
         r"es recomana|cal (?:menjar|evitar|prendre)|recomenda-se|devem (?:comer|evitar|tomar))\b"
@@ -182,8 +190,8 @@ def claim_strength(x: pd.DataFrame, *, text: str = "text", title: str | None = "
     """
     rows = []
     for r in x.to_dict("records"):
-        head = str(r.get(title) or "") if title else ""
-        body = str(r.get(text) or "")
+        head = said(r.get(title)) if title else ""
+        body = said(r.get(text))
         sentences = [s for s in _SENT.split(f"{head}. {body}" if head else body) if s.strip()]
         folded = [_fold(s) for s in sentences]
         whole = " ".join(folded)
@@ -216,6 +224,24 @@ def claim_strength(x: pd.DataFrame, *, text: str = "text", title: str | None = "
                 "evidence": " | ".join(ev) or None,
             }
         )
+    if not rows:
+        return pd.DataFrame(
+            columns=[
+                "unit_id",
+                "claim_level",
+                "title_level",
+                "advice",
+                "animal_or_cell",
+                "humans",
+                "animal_to_human",
+                "relative_risk",
+                "absolute_risk",
+                "relative_only",
+                "booster",
+                "hedge",
+                "evidence",
+            ]
+        )
     return pd.DataFrame(rows)
 
 
@@ -243,7 +269,8 @@ def exaggeration(coverage: pd.DataFrame, strengths: pd.DataFrame) -> pd.DataFram
 
     def added(col: str) -> Any:
         return (
-            pcs[col].fillna(False).astype(bool).to_numpy() & ~rel[col].fillna(False).astype(bool).to_numpy()
+            pcs[col].eq(True).fillna(False).astype(bool).to_numpy()
+            & ~rel[col].eq(True).fillna(False).astype(bool).to_numpy()
         )
 
     out["advice_added"] = added("advice")
@@ -251,8 +278,8 @@ def exaggeration(coverage: pd.DataFrame, strengths: pd.DataFrame) -> pd.DataFram
     out["booster_added"] = added("booster")
     out["relative_only_added"] = added("relative_only")
     out["hedge_dropped"] = (
-        rel["hedge"].fillna(False).astype(bool).to_numpy()
-        & ~pcs["hedge"].fillna(False).astype(bool).to_numpy()
+        rel["hedge"].eq(True).fillna(False).astype(bool).to_numpy()
+        & ~pcs["hedge"].eq(True).fillna(False).astype(bool).to_numpy()
     )
     out["exaggerated"] = out["stronger"] | out["advice_added"] | out["animal_to_human_added"]
     return out
@@ -287,17 +314,20 @@ def overclaiming(cited: pd.DataFrame, strengths: pd.DataFrame, practices: pd.Dat
     design = out["design_type"].astype(str)
     out["causal_from_observational"] = design.isin(_OBSERVATIONAL) & (out["claim_level"] == "causal")
     out["human_from_animal"] = design.isin(_NOT_HUMAN) & (
-        out["animal_to_human"].fillna(False).astype(bool)
-        | (out["humans"].fillna(False).astype(bool) & ~out["animal_or_cell"].fillna(False).astype(bool))
+        out["animal_to_human"].eq(True).fillna(False).astype(bool)
+        | (
+            out["humans"].eq(True).fillna(False).astype(bool)
+            & ~out["animal_or_cell"].eq(True).fillna(False).astype(bool)
+        )
     )
-    out["advice"] = out["advice"].fillna(False).astype(bool)
+    out["advice"] = out["advice"].eq(True).fillna(False).astype(bool)
     out["overclaim"] = out["causal_from_observational"] | out["human_from_animal"]
     return out.drop(columns=["animal_or_cell", "animal_to_human", "humans"])
 
 
 _HN = {
-    "costs": r"\b(?:cuesta|coste|costo|precio|euros|€|dolares|\$|financiad[oa] por la seguridad social|reembols\w*|"
-    r"cost[s]?|price[sd]?|priced|afford\w*|insurance|cobertura|preu|custa|custo|preco)\b",
+    "costs": r"\b(?:cuesta|coste|costo|precio|euros|dolares|financiad[oa] por la seguridad social|reembols\w*|"
+    r"cost[s]?|price[sd]?|priced|afford\w*|insurance|cobertura|preu|custa|custo|preco)\b|[€$]\s?\d|\d\s?[€$]",
     "benefits_quantified": r"\b\d+(?:[.,]\d+)?\s?%|\b\d+ de cada \d+|\b\d+ (?:in|out of) \d+\b|\bnumber needed\b|"
     r"\bnumero necesario\b|\bdias? (?:mas|menos)\b|\bmeses (?:mas|menos)\b|\bmonths? (?:longer|more)\b",
     "harms": r"\befectos? (?:secundari|advers)\w*|\bside effects?\b|\badverse (?:events?|effects?)\b|\btoxicidad\b|"
@@ -308,7 +338,7 @@ _HN = {
     r"\ben comparacion con\b|\bstandard (?:of )?care\b|\btratamiento (?:habitual|estandar)\b",
     "availability": r"\b(?:disponible|aprobad\w*|autorizad\w*|comercializ\w*|en farmacias|llegara|llegue|"
     r"available|approved|approval|on the market|en el mercado|fda|ema|aemps|ensayos? en fase|phase [i1-3]+|"
-    r"fase [i1-3]+|anys|anos? hasta|years away)\b",
+    r"fase [i1-3]+|anys fins|anos? hasta|years away)\b",
 }
 _RX_HN = {k: re.compile(v) for k, v in _HN.items()}
 
@@ -360,19 +390,19 @@ def health_news_criteria(
     v = found_voices if found_voices is not None else voices(d)
     v = v.astype({"unit_id": str}).drop_duplicates("unit_id").set_index("unit_id")
     out = pd.DataFrame({"unit_id": d["unit_id"]})
-    folded = [_fold(str(t)) for t in d[text].fillna("")]
+    folded = [_fold(str(t)) for t in d[text].astype(object).fillna("")]
     for k, rx in _RX_HN.items():
         out[k] = [bool(rx.search(t)) for t in folded]
     out = out[["unit_id", "costs", "benefits_quantified", "harms"]].assign(
         evidence_quality=(
-            out["unit_id"].map(m["study_design"]).fillna(False).astype(bool)
+            out["unit_id"].map(m["study_design"]).eq(True).fillna(False).astype(bool)
             & (
-                out["unit_id"].map(m["limitations"]).fillna(False).astype(bool)
-                | out["unit_id"].map(m["uncertainty"]).fillna(False).astype(bool)
+                out["unit_id"].map(m["limitations"]).eq(True).fillna(False).astype(bool)
+                | out["unit_id"].map(m["uncertainty"]).eq(True).fillna(False).astype(bool)
             )
         ),
-        independent_sources=out["unit_id"].map(v["independent"]).fillna(False).astype(bool),
-        conflicts=out["unit_id"].map(m["funding_conflicts"]).fillna(False).astype(bool),
+        independent_sources=out["unit_id"].map(v["independent"]).eq(True).fillna(False).astype(bool),
+        conflicts=out["unit_id"].map(m["funding_conflicts"]).eq(True).fillna(False).astype(bool),
         alternatives=out["alternatives"],
         availability=out["availability"],
     )
@@ -385,6 +415,6 @@ def health_news_criteria(
         out["beyond_release"] = None
     crit = [c for c in out.columns if c != "unit_id"]
     known = out[crit].notna().sum(axis=1)
-    out["n_met"] = out[crit].fillna(False).astype(bool).sum(axis=1)
+    out["n_met"] = out[crit].eq(True).fillna(False).astype(bool).sum(axis=1)
     out["share_met"] = (out["n_met"] / known).round(3)
     return out.reset_index(drop=True)

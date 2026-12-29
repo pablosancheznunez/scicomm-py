@@ -28,6 +28,7 @@ from typing import Any
 
 import pandas as pd
 
+from ._core.columns import said
 from .reproducibility import _fold
 
 __all__ = ["VOICE_KINDS", "quotes", "voices"]
@@ -100,7 +101,7 @@ VOICE_KINDS: dict[str, re.Pattern[str]] = {
     ),
     "official": re.compile(
         r"ministr|consejer[oa] de|\bgobierno\b|\bgovernment\b|portavoz de(?:l)? (?:ministerio|gobierno|agencia)|"
-        r"\boms\b|\bwho\b|\bema\b|\bnasa\b|\besa\b|agencia espacial|space agency|\baemps\b|\bfda\b|\bcdc\b|\becdc\b|secretari[oa] de estado|comisari"
+        r"\boms\b|\bnasa\b|agencia espacial|space agency|\baemps\b|\bfda\b|\bcdc\b|\becdc\b|secretari[oa] de estado|comisari"
     ),
     "patient_public": re.compile(
         r"\bpaciente|\bpatient|\bmadre de|\bpadre de|\bvecin|\bafectad|participante en el ensayo|"
@@ -113,6 +114,10 @@ VOICE_KINDS: dict[str, re.Pattern[str]] = {
         r"quimic|ingenier|universidad|university|hospital|instituto|institute|csic|cnio|centre|centro"
     ),
 }
+
+
+# Agencies whose names are common words without capitals ("who studies", "de esa universidad")
+_AGENCY = re.compile(r"\b(?:WHO|EMA|ESA)\b")
 
 
 def _clean_name(name: str | None) -> str | None:
@@ -137,7 +142,7 @@ def _clean_name(name: str | None) -> str | None:
 def _voice(context: str) -> str:
     f = _fold(context)
     for kind, rx in VOICE_KINDS.items():
-        if rx.search(f):
+        if rx.search(f) or (kind == "official" and _AGENCY.search(context)):
             return kind
     return "unknown"
 
@@ -159,7 +164,7 @@ def quotes(x: pd.DataFrame, *, text: str = "text", min_words: int = 4, continued
     """
     rows = []
     for r in x.to_dict("records"):
-        t = str(r.get(text) or "")
+        t = said(r.get(text))
         known: dict[str, tuple[str | None, str]] = {}
         last: tuple[str, int] | None = None
         for m in _QUOTE.finditer(t):
@@ -250,5 +255,5 @@ def voices(x: pd.DataFrame, found: pd.DataFrame | None = None, **kwargs: Any) ->
         out[kind] = out["unit_id"].isin(has.index)
     named = q.dropna(subset=["speaker"])
     only = named.groupby("unit_id")["voice"].apply(lambda v: bool(len(v)) and (v == "author").all())
-    out["only_authors"] = out["unit_id"].map(only).fillna(False).astype(bool)
+    out["only_authors"] = out["unit_id"].map(only).eq(True).fillna(False).astype(bool)
     return out.reset_index(drop=True)

@@ -415,9 +415,7 @@ class TextEmbeddings:
 
     def _rank(self, v: np.ndarray, k: int, exclude: int | None = None) -> pd.DataFrame:
         sims = self.vectors @ _normalise(v.reshape(1, -1))[0]
-        if exclude is not None:
-            sims[exclude] = -np.inf
-        top = np.argsort(-sims)[:k]
+        top = [int(i) for i in np.argsort(-sims, kind="stable") if i != exclude][:k]
         return pd.DataFrame({"unit_id": [self.ids[i] for i in top], "similarity": sims[top].round(4)})
 
     def similar(self, unit_id: str, k: int = 10) -> pd.DataFrame:
@@ -633,7 +631,7 @@ def topics(
     labels = np.array([order[t] for t in labels])
     centres = _normalise(np.array([x[labels == t].sum(axis=0) for t in range(chosen_k)]))
     sim = np.einsum("ij,ij->i", x, centres[labels])
-    texts = dict(zip(table["unit_id"].astype(str), _texts(table, text), strict=True))
+    texts = dict(zip(map(str, table["unit_id"]), _texts(table, text), strict=True))
     stop = STOPWORDS["en"] | STOPWORDS["es"]
     docs = [_tokens(texts[i], stop) for i in emb.ids]
     keys = _keywords(docs, labels, keywords)

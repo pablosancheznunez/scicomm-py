@@ -46,6 +46,7 @@ import pandas as pd
 
 from . import _net
 from ._core import http
+from ._core.columns import said
 from .links import science_links
 from .research import _openalex, _short, _work_id
 
@@ -360,10 +361,14 @@ def _sample(folded: str) -> int | None:
 
 def _items(x: pd.DataFrame | Sequence[str], columns: Sequence[str]) -> list[tuple[str, str]]:
     if isinstance(x, pd.DataFrame):
+        if not len(x.columns):
+            raise ValueError("The table has no columns.")
         idcol = "unit_id" if "unit_id" in x else x.columns[0]
         cols = [c for c in columns if c in x]
         texts = (
-            x[cols].fillna("").astype(str).agg("\n".join, axis=1) if cols else pd.Series("", index=x.index)
+            x[cols].astype(object).fillna("").astype(str).agg("\n".join, axis=1)
+            if cols
+            else pd.Series("", index=x.index)
         )
         return list(zip(x[idcol].astype(str), texts, strict=True))
     return [(str(i + 1), str(t or "")) for i, t in enumerate(x)]
@@ -740,8 +745,8 @@ def study_practices(
     d = d.drop_duplicates("work").reset_index(drop=True)
     rows = []
     for r in d.to_dict("records"):
-        abstract = str(r.get("abstract") or "")
-        title = str(r.get("title") or "")
+        abstract = said(r.get("abstract"))
+        title = said(r.get("title"))
         folded = _fold(f"{title}. {abstract}")
         body = statement = None
         pmcid = r.get("pmcid")
@@ -752,8 +757,8 @@ def study_practices(
             "registered"
         ]
         has_full = body is not None
-        typ = str(r.get("type") or "")
-        jtype = str(r.get("journal_type") or "")
+        typ = said(r.get("type"))
+        jtype = said(r.get("journal_type"))
         rows.append(
             {
                 "work": r["work"],
@@ -773,6 +778,9 @@ def study_practices(
                 "retracted": bool(r.get("is_retracted") is True or r.get("retracted") is True),
             }
         )
+    if not rows:
+        blank = pd.DataFrame({"doi": ["10.0/none"]})
+        return study_practices(blank, full_text=False, replication=False).head(0)
     out = pd.DataFrame(rows)
     if len(out):
         out["sample_n"] = out["sample_n"].astype("Int64")
@@ -848,7 +856,11 @@ def reproducibility_gap(
     c = cited[["unit_id"]].astype(str).assign(work=_work_id(cited).values)
     c = c.dropna(subset=["work"]).drop_duplicates()
     m = mentions.astype({"unit_id": str})
-    d = c.merge(practices, on="work", how="left").merge(m, on="unit_id", how="left", suffixes=("_study", ""))
+    d = (
+        c.astype({"work": object})
+        .merge(practices.astype({"work": object}), on="work", how="left")
+        .merge(m, on="unit_id", how="left", suffixes=("_study", ""))
+    )
     rows = []
     for r in d.to_dict("records"):
         for practice, (study_col, news_col) in _GAP.items():
@@ -964,14 +976,18 @@ def validation_sample(
     lets you estimate prevalences for the whole corpus from the people's codes.
     """
     m = mentions if mentions is not None else reproducibility_mentions(posts, evidence=False)
-    m = m.astype({"unit_id": str})
-    d = posts.astype({"unit_id": str}).drop_duplicates("unit_id")
+    m = m.assign(unit_id=[str(u) for u in m["unit_id"]]).drop_duplicates("unit_id")
+    d = posts.assign(unit_id=[str(u) for u in posts["unit_id"]]).drop_duplicates("unit_id")
     rare = [
         "replication", "replication_failed", "replication_needed", "reproducibility_debate", "preregistration",
         "open_data", "open_code", "open_access", "preprint", "peer_reviewed", "retraction",
     ]  # fmt: skip
     flags = (
-        m.set_index("unit_id")[[c for c in rare if c in m]].reindex(d["unit_id"]).fillna(False).astype(bool)
+        m.set_index("unit_id")[[c for c in rare if c in m]]
+        .reindex(d["unit_id"])
+        .eq(True)
+        .fillna(False)
+        .astype(bool)
     )
     flagged = flags.index[flags.any(axis=1)]
     others = flags.index[~flags.any(axis=1)]

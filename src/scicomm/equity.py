@@ -23,6 +23,7 @@ from collections.abc import Mapping
 
 import pandas as pd
 
+from ._core.columns import said
 from .reproducibility import _fold
 
 __all__ = ["REGIONS", "gender_balance", "named_institutions", "research_origin", "speaker_gender"]
@@ -408,7 +409,7 @@ def named_institutions(x: pd.DataFrame, *, text: str = "text") -> pd.DataFrame:
     """
     rows = []
     for r in x.to_dict("records"):
-        t = str(r.get(text) or "")
+        t = said(r.get(text))
         seen: dict[str, int] = {}
         for m in _INST.finditer(t):
             inst = (m.group("inst") or m.group("acr") or "").strip()

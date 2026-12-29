@@ -40,7 +40,7 @@ from typing import Any
 import numpy as np
 import pandas as pd
 
-from .columns import read_spreadsheet
+from .columns import excel_ready, read_spreadsheet, said
 from .http import _settings, write_whole
 from .images import ImagesLike, image_inputs, progress, read_image
 
@@ -244,8 +244,8 @@ def codebook(
                     str(first["question"]),
                     [str(c) for c in g["category"]],
                     defs,
-                    str(first.get("level") or "nominal") if "level" in g else "nominal",
-                    str(inst) if inst not in (None, "") else None,
+                    said(first.get("level")) or "nominal" if "level" in g else "nominal",
+                    said(inst) or None,
                 )
             )
         return Codebook(out, title=title, version=version, examples=exs)
@@ -310,7 +310,7 @@ def coding_sheet(
     path = Path(file)
     path.parent.mkdir(parents=True, exist_ok=True)
     if path.suffix.lower() in (".xlsx", ".xls"):
-        sheet.to_excel(path, index=False)
+        excel_ready(sheet).to_excel(path, index=False)
     else:
         sheet.to_csv(path, index=False, lineterminator="\n")
     book.save(path.with_name(path.stem + "_codebook.csv"))
@@ -837,6 +837,23 @@ def _run_coder(
                         "cached": from_cache,
                     }
                 )
+    if not rows:
+        return pd.DataFrame(
+            columns=[
+                "unit_id",
+                "coder",
+                "variable",
+                "value",
+                "run",
+                "rationale",
+                "status",
+                "model_reported",
+                "codebook",
+                "prompt_id",
+                "coded_at",
+                "cached",
+            ]
+        )
     return pd.DataFrame(rows)
 
 
@@ -929,7 +946,7 @@ def _text_units(
     units: list[tuple[str, str, bytes | None]] = []
     for r in table.to_dict("records"):
         facts = [f"{c}: {r[c]}" for c in context if c != text and isinstance(r.get(c), str) and r[c].strip()]
-        body = str(r.get(text) or "")[:max_chars]
+        body = said(r.get(text))[:max_chars]
         prompt = base + ("\n\n" + "\n".join(facts) if facts else "") + "\n\nText:\n" + body
         units.append((str(r["unit_id"]), prompt, None))
     return units
@@ -1068,6 +1085,8 @@ def stability(codes: pd.DataFrame, *, coder: str | None = None) -> pd.DataFrame:
                 "alpha": round(krippendorff_alpha(wide), 3),
             }
         )
+    if not rows:
+        return pd.DataFrame(columns=["coder", "variable", "runs", "units", "unanimous", "alpha"])
     return pd.DataFrame(rows)
 
 
@@ -1244,6 +1263,21 @@ def reliability(
                 "kappa": round(float(np.nanmean(kappas)), 3) if np.isfinite(kappas).any() else np.nan,
                 "reading": reading if np.isfinite(alpha) else None,
             }
+        )
+    if not rows:
+        return pd.DataFrame(
+            columns=[
+                "variable",
+                "level",
+                "coders",
+                "units",
+                "agreement",
+                "alpha",
+                "alpha_low",
+                "alpha_high",
+                "kappa",
+                "reading",
+            ]
         )
     return pd.DataFrame(rows)
 

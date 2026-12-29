@@ -27,6 +27,7 @@ from typing import Any
 import pandas as pd
 
 from ._core.coding import Codebook, coding_sheet, evaluate, read_codes, reliability
+from ._core.columns import said
 from ._version import __version__
 
 __all__ = ["claims_as_codes", "code_corpus", "observatory", "open_dataset", "rule_accuracy", "validation_kit"]
@@ -120,6 +121,7 @@ def _indicators(codes: pd.DataFrame, keys: Sequence[str]) -> pd.DataFrame:
             "transparency": g["transparency"].mean().round(3),
             "pct_replication": g["replication_any"].mean(),
             "pct_open_science": codes[["open_data", "open_code", "preregistration"]]
+            .eq(True)
             .fillna(False)
             .astype(bool)
             .any(axis=1)
@@ -178,7 +180,7 @@ def observatory(
     news = load_news(folder)
     if since:
         when = pd.to_datetime(news["created_at"], utc=True, errors="coerce")
-        news = news[when >= pd.Timestamp(since, tz="UTC")].reset_index(drop=True)
+        news = news[when >= pd.to_datetime(since, utc=True)].reset_index(drop=True)
     codes = code_corpus(news)
     when = pd.to_datetime(codes["created_at"], utc=True, errors="coerce")
     codes["month"] = when.dt.strftime("%Y-%m")
@@ -311,7 +313,7 @@ def claims_as_codes(strengths: pd.DataFrame, *, coder: str = "rules") -> pd.Data
     for r in strengths.to_dict("records"):
         uid = str(r["unit_id"])
         values = {
-            "claim_level": str(r.get("claim_level") or "none"),
+            "claim_level": said(r.get("claim_level")) or "none",
             "advice": "yes" if r.get("advice") else "no",
             "animal_to_human": "yes"
             if r.get("animal_to_human")

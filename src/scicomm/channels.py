@@ -15,7 +15,6 @@
 from __future__ import annotations
 
 import re
-import xml.etree.ElementTree as ET
 from collections.abc import Iterable, Sequence
 from datetime import date, datetime
 from html import unescape
@@ -27,7 +26,7 @@ import pandas as pd
 
 from . import _net
 from ._core import http
-from .news import _child, _iso, _local, _strip, _text
+from .news import _child, _iso, _local, _strip, _text, _xml_root
 from .schema import conform, to_json, utc_now
 
 __all__ = [
@@ -62,7 +61,7 @@ def podcast_episodes(url: str, *, source: str | None = None, lang: str | None = 
     res = http.get(url, delay=1.0)
     if not res.ok:
         raise http.SourceError(f"Podcast feed not available ({res.status or res.error}): {url}")
-    root = ET.fromstring(res.body)
+    root = _xml_root(res.body)
     channel = _child(root, "channel")
     show = _text(_child(channel, "title")) or source or http.host_of(url)
     rows = []
@@ -147,7 +146,7 @@ def telegram_channel(
     url = f"https://t.me/s/{name}"
     rows: list[dict[str, Any]] = []
     seen: set[str] = set()
-    stop = pd.Timestamp(since, tz="UTC") if since is not None else None
+    stop = pd.to_datetime(since, utc=True) if since is not None else None
     while len(rows) < max_results:
         res = http.get(url, delay=2.0)
         if not res.ok:
@@ -220,7 +219,9 @@ def wikipedia_citations(
                 "format": "json",
             }
             try:
-                data = _net.get_json(f"https://{lang}.wikipedia.org/w/api.php", params, delay=0.5, cache=True)
+                data = _net.get_object(
+                    f"https://{lang}.wikipedia.org/w/api.php", params, delay=0.5, cache=True
+                )
             except http.SourceError:
                 continue
             for hit in (data.get("query") or {}).get("search") or []:
@@ -258,7 +259,7 @@ def wikipedia_pageviews(
             f"{lang}.wikipedia/all-access/user/{title}/daily/{start}/{end}"
         )
         try:
-            data = _net.get_json(url, delay=0.2, cache=True)
+            data = _net.get_object(url, delay=0.2, cache=True)
         except http.SourceError:
             views.append(None)
             continue

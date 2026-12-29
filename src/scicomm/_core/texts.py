@@ -89,7 +89,7 @@ def readability(
         x = [x]
     if isinstance(x, pd.DataFrame):
         ids = x["unit_id"].astype(str).tolist() if "unit_id" in x else [str(i) for i in range(len(x))]
-        texts = x[text].fillna("").astype(str).tolist()
+        texts = x[text].astype(object).fillna("").astype(str).tolist()
     else:
         texts = [str(t or "") for t in x]
         ids = [str(i + 1) for i in range(len(texts))]
@@ -151,7 +151,9 @@ def near_duplicates(
 
     """
     if isinstance(x, pd.DataFrame):
-        pairs_in = list(zip(x["unit_id"].astype(str), x[text].fillna("").astype(str), strict=True))
+        pairs_in = list(
+            zip(map(str, x["unit_id"]), x[text].astype(object).fillna("").astype(str), strict=True)
+        )
     else:
         pairs_in = [(str(i), str(t or "")) for i, t in x]
     sets: dict[str, set[str]] = {}

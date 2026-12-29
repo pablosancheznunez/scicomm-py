@@ -85,6 +85,8 @@ def compare(table: pd.DataFrame, measure: str, by: str, *, reference: str | None
     d = table[[by, measure]].copy()
     d[measure] = pd.to_numeric(d[measure], errors="coerce")
     sizes = d.groupby(by)[measure].count()
+    if sizes.empty:
+        raise ValueError(f"There are no groups to compare in {by!r}.")
     ref = reference if reference is not None else sizes.idxmax()
     base = d.loc[d[by] == ref, measure]
     rows = []
