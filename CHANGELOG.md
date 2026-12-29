@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.12.0 (2026-12-29)
 
 * No source asks for an account or a key any more. `bluesky_search()` works without signing in and
   gives 100 posts per search, the most Bluesky shows then; it warns if there were more.
