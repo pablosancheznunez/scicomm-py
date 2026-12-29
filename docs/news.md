@@ -17,7 +17,7 @@ mc = sc.read_posts("mediacloud.csv", preset="mediacloud")
 
 | Source | What it gives | Limits |
 | --- | --- | --- |
-| `news_feeds()`, `read_feed(url)` | Latest articles of each outlet | Only the latest items: collect daily to build a corpus |
+| `news_feeds()`, `read_feed(url)` | Latest articles of each outlet | Only the latest items; `gdelt_news()` reaches three months back |
 | `gdelt_news()` | News worldwide, 65 languages, last three months, no key | One request every five seconds; GDELT may refuse more |
 | `google_news()` | About 100 headlines per search, with their outlets | Addresses go through Google: no full texts |
 | `read_articles()` | Any list of addresses (archives, MyNews, Factiva, Nexis, Media Cloud) | Your access rights |
@@ -69,23 +69,22 @@ taken down. Run it weeks later, and after a study is retracted or fails to
 replicate, to see whether coverage followed. Each run is kept
 (`revisions-*.jsonl.gz`).
 
-## Building a corpus over months
+## Nothing is stored unless you ask
 
-Feeds only show their latest items. `collect_news()` adds, at each run, the
-articles not yet in a folder, with their texts, and logs what each outlet gave:
+scicomm asks the sources when you need them and keeps the answers in memory
+until Python closes: nothing is left on the computer or in any cloud. `gdelt_news()`
+searches the news of the last three months, so most questions need no
+collection of your own. For older news, use the outlet's archive or a press
+database.
+
+Only if a study needs its own copy, `collect_news()` adds to a folder you
+choose the articles not yet in it, with their texts:
 
 ```python
 new = sc.collect_news("corpus", country="ES", gdelt=['"publicado en la revista"'])
 corpus = sc.load_news("corpus")
 ```
 
-`examples/collect_news.py` runs it from a scheduler, once a day. On Windows:
-
-```powershell
-schtasks /Create /TN scicomm-news /SC DAILY /ST 08:00 /TR "python C:\path\collect_news.py C:\path\corpus"
-```
-
-and with cron: `0 8 * * * python /path/collect_news.py /path/corpus`.
 `collect_log.csv` shows, per run and outlet, the articles found and new: a
 feed that stops giving new articles has probably moved.
 

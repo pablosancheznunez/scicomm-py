@@ -17,7 +17,7 @@ module looks them up:
 
 OpenAlex is open; set your contact with ``configure(contact=...)`` (an email
 joins OpenAlex's polite pool) and, if you have one, an API key in
-``OPENALEX_API_KEY``. Responses are cached on disk.
+``OPENALEX_API_KEY``. Responses are kept in memory during the session.
 """
 
 from __future__ import annotations

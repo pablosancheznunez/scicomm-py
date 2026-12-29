@@ -53,8 +53,9 @@ redes sociales y en la web, con personas y con modelos de lenguaje.
 * **Observatorio**: indicadores mensuales, informe, conjunto de datos abierto
   y un kit de validación con codificadores humanos.
 * **Comparte y repite**: un informe HTML y un manifiesto del estudio.
-* **Construye un corpus** día a día (`collect_news()`, con el programador de
-  tareas) y **valida las reglas** con codificación humana
+* **No guarda nada** en el ordenador ni en la nube si no se pide: consulta las
+  fuentes cuando hacen falta.
+* **Valida las reglas** con codificación humana
   (`validation_sample()`, `rules_as_codes()` y `evaluate()`).
 * **Compara** cada post con el resumen del artículo que cita (fidelidad:
   causalidad exagerada, de ratones a humanos, consejos que el estudio no da).

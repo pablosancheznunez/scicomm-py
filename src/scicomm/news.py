@@ -628,8 +628,7 @@ def collect_news(
     ``news-<time>.jsonl.gz``; ``collect_log.csv`` records what each run found
     per outlet. Read the corpus with :func:`load_news`.
 
-    Run it from a scheduler (cron, Windows Task Scheduler) with
-    ``examples/collect_news.py``. The files hold full texts: keep them private.
+    The files hold full texts: keep them private.
 
     Returns
     -------

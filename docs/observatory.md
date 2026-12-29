@@ -1,6 +1,6 @@
 # Observatory, open dataset and validation
 
-## A standing observatory
+## An observatory of a corpus
 
 ```python
 tables = sc.observatory("corpus")  # a folder of collect_news()
@@ -10,11 +10,7 @@ Codes every piece of the corpus with every rule of scicomm (reproducibility,
 claims, health criteria, voices and gender, institutions) and writes, in
 `corpus/observatory/`: `codes.csv.gz` (one row per piece, no text),
 indicators by month, outlet and country, a self-contained `report.html` and a
-`manifest.json`. The example script rebuilds it after each daily collection:
-
-```
-python examples/collect_news.py corpus --report
-```
+`manifest.json`.
 
 ## An open dataset
 

@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.11.5 (unreleased)
+
+* Nothing is left on the computer unless you ask. Pages and records already read were kept in the
+  temporary folder (`scicomm-cache`), without limit; now they stay in memory and go when Python
+  closes. `configure(cache="folder")` keeps them between sessions. The old folder can be deleted.
+* The documentation no longer proposes a daily collection of news: scicomm asks the sources when
+  they are needed. `collect_news()` still works for studies that need their own copy.
+
 ## 0.11.4 (2026-12-29)
 
 * `claim_strength()` reads claims about dementia, heart attacks, strokes, blood pressure,

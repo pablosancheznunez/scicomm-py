@@ -3,8 +3,8 @@
 
 Every request identifies the package and, when given, the researcher's
 contact; requests to the same host are spaced; ``429`` and ``503`` responses
-are retried once after the delay the server asks for; responses can be cached
-on disk. Tests and offline work replace the transport with
+are retried once after the delay the server asks for; responses can be kept
+in memory, or in a folder if one is set. Tests and offline work replace the transport with
 :func:`use_transport`.
 """
 
@@ -17,6 +17,7 @@ import os
 import re
 import threading
 import time
+from collections import OrderedDict
 from collections.abc import Callable, Iterator, Mapping
 from dataclasses import dataclass, field
 from email.utils import parsedate_to_datetime
@@ -108,8 +109,9 @@ def configure(
         responsible harvesting of web pages require it. The environment
         variable ``SCICOMM_CONTACT`` is used when this is not set.
     cache
-        Folder for the disk cache of pages and records. By default nothing is
-        written to disk unless a function is asked to cache.
+        Folder where pages and records already read are kept for later
+        sessions. By default nothing is written to disk: they stay in memory
+        (up to 64 MB) and go when Python closes.
     timeout
         Seconds to wait for each response.
     workers
@@ -155,20 +157,11 @@ def user_agent(contact: str | None = None) -> str:
     return base + (f"; {who})" if who else ")")
 
 
-def cache_dir() -> Path:
-    """Return the folder used for cached responses.
-
-    It is the folder given to :func:`configure`, or ``scicomm-cache`` in
-    the system's temporary directory.
-    """
+def cache_dir() -> Path | None:
+    """Return the folder given to :func:`configure` for cached responses, or ``None``: kept in memory."""
     if _settings.cache is not None:
-        d = _settings.cache
-    else:
-        import tempfile
-
-        d = Path(tempfile.gettempdir()) / "scicomm-cache"
-    d.mkdir(parents=True, exist_ok=True)
-    return d
+        _settings.cache.mkdir(parents=True, exist_ok=True)
+    return _settings.cache
 
 
 @contextlib.contextmanager
@@ -268,9 +261,38 @@ def _retry_after(r: Response, default: float) -> float:
             return default
 
 
-def _cache_file(url: str) -> Path:
+_MEMORY_LIMIT = 64 * 1024 * 1024
+_memory: OrderedDict[str, bytes] = OrderedDict()
+
+
+def _cached(url: str) -> bytes | None:
+    """Return the stored answer of an address, from the cache folder if there is one or from memory."""
     key = hashlib.sha256(url.encode("utf-8")).hexdigest()[:24]
-    return cache_dir() / "http" / f"{key}.bin"
+    folder = cache_dir()
+    if folder is not None:
+        f = folder / "http" / f"{key}.bin"
+        return f.read_bytes() if f.exists() else None
+    with _lock:
+        if key in _memory:
+            _memory.move_to_end(key)
+        return _memory.get(key)
+
+
+def _store(url: str, body: bytes) -> None:
+    """Keep an answer; in memory, the ones unused for longest leave when the limit is reached."""
+    key = hashlib.sha256(url.encode("utf-8")).hexdigest()[:24]
+    folder = cache_dir()
+    if folder is not None:
+        f = folder / "http" / f"{key}.bin"
+        f.parent.mkdir(parents=True, exist_ok=True)
+        write_whole(f, body)
+        return
+    with _lock:
+        _memory[key] = body
+        _memory.move_to_end(key)
+        size = sum(map(len, _memory.values()))
+        while size > _MEMORY_LIMIT:
+            size -= len(_memory.popitem(last=False)[1])
 
 
 def get(
@@ -290,7 +312,8 @@ def get(
     delay
         Minimum seconds between two requests to the same host.
     cache
-        Read from and write to the disk cache (see :func:`cache_dir`).
+        Keep the answer and reuse it: in memory, or in the folder given to
+        :func:`configure`.
     headers
         Extra headers.
     contact
@@ -305,9 +328,9 @@ def get(
 
     """
     if cache:
-        f = _cache_file(url)
-        if f.exists():
-            return Response(url, 200, f.read_bytes(), {}, None, cached=True)
+        body = _cached(url)
+        if body is not None:
+            return Response(url, 200, body, {}, None, cached=True)
     h = {"User-Agent": user_agent(contact), "Accept-Encoding": "gzip, deflate"}
     if headers:
         h.update(headers)
@@ -325,9 +348,7 @@ def get(
     else:
         res = transport(url, h, _settings.timeout)
     if cache and res.ok:
-        f = _cache_file(url)
-        f.parent.mkdir(parents=True, exist_ok=True)
-        write_whole(f, res.body)
+        _store(url, res.body)
     return res
 
 
