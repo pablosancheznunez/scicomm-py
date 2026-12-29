@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.11.4 (unreleased)
+## 0.11.4 (2026-12-29)
 
 * `claim_strength()` reads claims about dementia, heart attacks, strokes, blood pressure,
   infections, depression and other health words in English, and "ictus", "infarto" or
