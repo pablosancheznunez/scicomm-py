@@ -1,9 +1,9 @@
 {
   "source": "contentcoding",
-  "commit": "b61fb8da8e2dfd3cdb758ffcb6dc1d73bd7edd13",
+  "commit": "934fa38134cc447bee1fe911c1ed5d6b8eea69f3",
   "files": {
     "src/scicomm/_core/coding.py": "e84ba95a7e9b22fda427e1a32d16c750cb53e0e843b100a75947e5c9b6569e4f",
-    "src/scicomm/_core/columns.py": "9f45e065701d47f35a3a104ffaea67000da6081e8805b207c2f8caf92f323060",
+    "src/scicomm/_core/columns.py": "b6b61819d9a568bf0a6bb4cc11ac793c45c035f6b3c5b540b76645896bb8d8f7",
     "src/scicomm/_core/dedup.py": "6331f61e53d14066caab8fd15bd865038666dfd8767acbca8b1d0afb69a68736",
     "src/scicomm/_core/embeddings.py": "19b60b7297a2b5347ff0bf1ce443257295cb1494581cde7044fd5feb567291e6",
     "src/scicomm/_core/http.py": "e777048a6c1d8df706340530093fbb5a9c38e3b79d8c0ea592b98552a811d8db",

@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.11.3 (2026-12-29)
+
+* Excel files and coding sheets are written also with pandas before 2.1; 0.11.2 failed there.
+
 ## 0.11.2 (2026-12-29)
 
 * Pages in Latin-1 are read with their accents.
