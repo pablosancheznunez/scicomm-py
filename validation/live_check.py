@@ -39,12 +39,20 @@ import scicomm as sc
 CONTACT = "https://github.com/pablosancheznunez/scicomm-py"
 DOI = "10.1038/s41586-020-2649-2"  # Harris et al. (2020), Array programming with NumPy
 WEEK_AGO = (date.today() - timedelta(days=7)).isoformat()
+YEAR_AGO = (date.today() - timedelta(days=365)).isoformat()
 
 Check = tuple[Callable[[], pd.DataFrame], tuple[str, ...]]
 
 
 def _feed(spec: dict[str, str], key: str) -> Check:
-    return (lambda: sc.read_feed(spec["url"], source=key, lang=spec["lang"]), ("url", "title"))
+    def read() -> pd.DataFrame:
+        t = sc.read_feed(spec["url"], source=key, lang=spec["lang"])
+        newest = str(t["created_at"].dropna().max())[:10]
+        if newest[:2] == "20" and newest < YEAR_AGO:  # it answers, but not with news
+            raise ValueError(f"nothing new since {newest}")
+        return t
+
+    return read, ("url", "title")
 
 
 CHECKS: dict[str, Check] = {
@@ -56,7 +64,7 @@ CHECKS: dict[str, Check] = {
     "youtube": (lambda: sc.youtube_search("science", max_results=5), ("url", "title", "created_at")),
     "gdelt": (lambda: sc.gdelt_news("vaccine", timespan="7d"), ("url", "title")),
     "google_news": (lambda: sc.google_news("ciencia"), ("url", "title")),
-    "eurekalert": (lambda: sc.eurekalert(WEEK_AGO), ("url", "title")),
+    "eurekalert": (lambda: sc.eurekalert(WEEK_AGO, max_results=5), ("url", "title")),
     "telegram": (lambda: sc.telegram_channel("durov", max_results=5), ("url", "text")),
     "crossref (retractions)": (lambda: sc.retraction_status([DOI]), ("retracted",)),
     "wikipedia (pageviews)": (

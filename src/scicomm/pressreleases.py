@@ -155,7 +155,8 @@ def release_details(html: str) -> dict[str, Any]:
         "article_date": _iso(_labelled(html, "Article Publication Date")),
         "doi": dois[0] if dois else None,
         "release_category": rep.get("release_category") or None,
-        "release_time": _iso(when + " -0500") if isinstance(when, str) and when else None,
+        # The page gives the hour from 1 to 12 without saying whether it is am or pm: only the day is sure.
+        "release_time": _iso(when[:10]) if isinstance(when, str) and when else None,
         "method": _labelled(html, "Method of Research"),
         "research_subject": _labelled(html, "Subject of Research"),
         "coi_statement": _labelled(html, "COI Statement"),
@@ -219,8 +220,9 @@ def eurekalert(
     -------
     pandas.DataFrame
         Post table rows (``kind`` ``press_release``; with ``details``,
-        ``author_handle`` the institution and ``created_at`` the release
-        time), plus ``institution``, ``journal``, ``article_title``,
+        ``author_handle`` the institution; ``created_at`` is the day of the
+        release, at midnight UTC, as EurekAlert does not give a clear hour),
+        plus ``institution``, ``journal``, ``article_title``,
         ``article_date``, ``doi``, ``release_category``, ``release_time``,
         ``subjects``, ``method``, ``research_subject`` and
         ``coi_statement``.

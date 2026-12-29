@@ -10,6 +10,13 @@
   were left out without notice.
 * When the daily budget of OpenAlex is spent, the error comes at once and says what to do. It
   used to wait up to five minutes.
+* `eurekalert()` gives the day of each release, no longer an hour. EurekAlert writes the hour
+  without saying whether it is morning or afternoon, and it was read in the wrong time zone, up to
+  seven hours away. Check delays in hours (`chain_mentions()`, `timeline()`) from its releases.
+* The feeds of CSIC and El Mundo point to their news; that of CSIC gave a list of old PDF files.
+  `update_catalogs()` brings both to earlier versions.
+* Images of 10, 12 or 14 bits saved in files of 16, as some scanners do, are no longer read as
+  almost black; `contact_sheet()` shows images of 16 bits and turns photographs upright.
 * The website has its own front page.
 
 ## 0.11.3 (2026-12-29)

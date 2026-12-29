@@ -56,8 +56,8 @@
     "kind": "newspaper"
   },
   "elmundo_ciencia": {
-    "name": "El Mundo: ciencia y salud",
-    "url": "https://www.elmundo.es/rss/ciencia-y-salud.xml",
+    "name": "El Mundo: ciencia",
+    "url": "https://www.elmundo.es/rss/ciencia.xml",
     "lang": "es",
     "country": "ES",
     "kind": "newspaper"

@@ -176,6 +176,8 @@ def contact_sheet(
     """
     from PIL import Image, ImageDraw
 
+    from ._core.images import open_rgb
+
     if isinstance(images, pd.DataFrame):
         found = images.dropna(subset=["file"])
         files = [str(f) for f in found["file"]]
@@ -188,9 +190,8 @@ def contact_sheet(
     cell_w = width // columns
     frames_ = []
     for f in files:
-        with Image.open(f) as opened:
-            rgb = opened.convert("RGB")
-            frames_.append(rgb.resize((cell_w, max(1, round(rgb.height * cell_w / rgb.width)))))
+        rgb = open_rgb(f)
+        frames_.append(rgb.resize((cell_w, max(1, round(rgb.height * cell_w / rgb.width)))))
     cell_h = max(im.height for im in frames_)
     rows = -(-len(frames_) // columns)
     sheet = Image.new("RGB", (cell_w * columns, cell_h * rows), "black")

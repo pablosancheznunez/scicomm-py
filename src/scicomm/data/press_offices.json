@@ -15,7 +15,7 @@
   },
   "csic": {
     "name": "CSIC: actualidad",
-    "url": "https://www.csic.es/es/rss.xml",
+    "url": "https://www.csic.es/es/noticias/rss.xml",
     "lang": "es",
     "country": "ES",
     "kind": "press_office"

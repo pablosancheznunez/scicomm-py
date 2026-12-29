@@ -71,7 +71,7 @@ def test_eurekalert_sitemap_pages_and_doi_by_title():
     assert r["kind"] == "press_release" and r["platform"] == "news"
     assert r["author_handle"] == "Universidad de Ejemplo" and r["journal"] == "The Lancet Example"
     assert r["release_category"] == "Peer-Reviewed Publication" and r["method"].startswith("Randomized")
-    assert r["article_date"] == "2026-12-09T00:00:00Z" and r["release_time"] == "2026-12-10T14:00:00Z"
+    assert r["article_date"] == "2026-12-09T00:00:00Z" and r["release_time"] == "2026-12-10T00:00:00Z"
     assert r["coi_statement"] == "The authors declare no competing interests."
     assert r["doi"] == "10.1016/example.2026.1"  # not on the page: found in Crossref by title and journal
     assert "preregistered" in r["text"] and "Vaccination" in r["subjects"]
