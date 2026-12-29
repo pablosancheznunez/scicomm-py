@@ -6,21 +6,49 @@
 [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25276703.svg)](https://doi.org/10.5281/zenodo.25276703)
 [![ORCID](https://img.shields.io/badge/ORCID-0000--0001--7845--9506-A6CE39?logo=orcid&logoColor=white)](https://orcid.org/0000-0001-7845-9506)
 
-**Science communication on social media and the web, studied with people and language models.**
+**What happens to a study once people start talking about it.**
+
+scicomm follows science from the press release to the news and the social
+networks. It is for people who study communication, and for press offices that
+want to know what became of their work. It gathers what was said, finds the
+study behind it and measures what changed on the way.
+
+```python
+import pandas as pd
+import scicomm as sc
+
+said = pd.DataFrame(
+    {
+        "unit_id": ["release", "headline", "post"],
+        "text": [
+            "In an observational study of older adults, drinking coffee was linked to a lower risk of dementia.",
+            "Coffee prevents dementia",
+            "Coffee cuts the risk of dementia. People should drink three cups a day.",
+        ],
+    }
+)
+sc.claim_strength(said)[["unit_id", "claim_level", "advice"]]
+```
+
+| unit_id | claim_level | advice |
+| --- | --- | --- |
+| release | correlational | False |
+| headline | causal | False |
+| post | causal | True |
+
+The texts are invented; the readings are those of the package.
+
+**Without programming**: `uvx --from "scicomm[app]" scicomm app` opens the same
+analyses in the browser, in English or Spanish.
+
+Posts and news can also be coded with codebooks, by people and by language
+models, with the reliability figures that a methods section needs. The rules and
+the models are measurements: check them against people before publishing.
 
 Author: Pablo Sánchez-Núñez ([ORCID 0000-0001-7845-9506](https://orcid.org/0000-0001-7845-9506)).
+There is an R package with the same name; it is a different project.
 
-This is the Python package `scicomm` (imported as `import scicomm`). It is not the R package of the same
-name, which assesses the
-fidelity and audience fit of versions of a finding; the two are independent.
-
-`scicomm` gathers posts about science from several platforms into one table,
-finds the research they point to, describes their text, images and videos,
-and codes them with codebooks, by people and by models, with the reliability
-and the evaluation of models against people that a methods section needs.
-The DOIs it finds in posts can be joined to bibliographic data (OpenAlex,
-Crossref) to ask who talks about which papers, how soon after publication,
-and whether those papers were later corrected or retracted.
+## What it does
 
 | Step | Functions |
 | --- | --- |

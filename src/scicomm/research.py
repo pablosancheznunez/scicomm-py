@@ -88,7 +88,21 @@ def _openalex(path: str, params: Mapping[str, Any]) -> Any:
     contact = http._settings.contact
     if contact and "@" in contact:
         p["mailto"] = contact
-    return _net.get_object(f"{OPENALEX}/{path}", p, delay=0.12, cache=True)
+    try:
+        return _net.get_object(f"{OPENALEX}/{path}", p, delay=0.12, cache=True)
+    except http.SourceError as e:
+        if "429" not in str(e):
+            raise
+        what = (
+            "the daily budget of your key is spent"
+            if key
+            else "the free daily budget, shared by everyone on your network, is spent. Get a free key at "
+            "https://openalex.org/settings/api and set OPENALEX_API_KEY"
+        )
+        raise http.SourceError(
+            f"OpenAlex refused the request (HTTP 429): {what}. The answers already received are kept: "
+            "run the same step again and it goes on from there."
+        ) from e
 
 
 def _any_of(values: Iterable[str]) -> str:

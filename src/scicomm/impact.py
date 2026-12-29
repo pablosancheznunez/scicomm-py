@@ -16,6 +16,7 @@
 
 from __future__ import annotations
 
+import warnings
 from collections.abc import Iterable
 
 import numpy as np
@@ -130,6 +131,7 @@ def citation_trajectory(dois: Iterable[str]) -> pd.DataFrame:
     """
     keys = list(dict.fromkeys(str(d).lower().strip() for d in dois if isinstance(d, str) and d.strip()))
     rows = []
+    missing, reason = 0, ""
     for i in range(0, len(keys), 50):
         chunk = keys[i : i + 50]
         try:
@@ -141,7 +143,12 @@ def citation_trajectory(dois: Iterable[str]) -> pd.DataFrame:
                     "select": "doi,publication_year,counts_by_year,cited_by_count",
                 },
             )
-        except http.SourceError:
+        except http.SourceError as e:
+            reason = str(e)
+            if "429" in reason:  # the daily budget is spent: the rest would fail too
+                missing += len(keys) - i
+                break
+            missing += len(chunk)
             continue
         for w in data.get("results") or []:
             doi = str(w.get("doi") or "").lower().removeprefix("https://doi.org/")
@@ -156,6 +163,11 @@ def citation_trajectory(dois: Iterable[str]) -> pd.DataFrame:
                         "years_since": (c.get("year") - py) if py and c.get("year") else None,
                     }
                 )
+    if missing:
+        warnings.warn(
+            f"The citations of {missing} works are missing because OpenAlex did not answer. {reason}",
+            stacklevel=2,
+        )
     out = pd.DataFrame(rows, columns=["doi", "publication_year", "year", "citations", "years_since"])
     return out.sort_values(["doi", "year"]).reset_index(drop=True)
 

@@ -82,8 +82,11 @@ _ABOUT = re.compile(
     r"\b(?:estudi\w*|investigaci\w*|investigador\w*|cientific\w*|ensayo\w*|trabajo publicado|publicad[oa]s? en|"
     r"revista|resultados|hallazgo\w*|datos|analisis|riesgo|enfermedad\w*|sintoma\w*|salud|cancer|tumor\w*|"
     r"demencia|alzheimer|diabetes|infecci\w*|virus|vacuna\w*|farmaco\w*|medicamento\w*|tratamiento\w*|terapia\w*|"
+    r"ictus|infartos?|depresion|ansiedad|hipertension|tension arterial|colesterol|cardiovascular\w*|"
     r"pacientes|mortalidad|muerte\w*|dieta|consumo|ejercicio|sueno|obesidad|corazon|cerebr\w*|celulas|genes?|"
     r"study|studies|research\w*|scientist\w*|trial\w*|findings?|results|data|risk|disease\w*|health|patients|"
+    r"dementia|infection\w*|virus(?:es)?|symptoms?|illness\w*|medicines?|medications?|obesity|depression|"
+    r"anxiety|strokes?|heart (?:attacks?|disease|failure)|blood pressure|cholesterol|tumou?rs?|"
     r"drug\w*|treatment\w*|therap\w*|vaccine\w*|mortality|deaths?|diet|exercise|sleep|brain|cells?|"
     r"estudi|recerca|risc|malaltia|estudo|pesquisa|risco|doenca|saude)\b"
 )

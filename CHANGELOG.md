@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.11.4 (unreleased)
+
+* `claim_strength()` reads claims about dementia, heart attacks, strokes, blood pressure,
+  infections, depression and other health words in English, and "ictus", "infarto" or
+  "hipertensión" in Spanish. "Coffee prevents dementia" was read as no claim. More pieces come
+  out as causal or hedged: check earlier results.
+* `citation_trajectory()` says how many works are missing when OpenAlex does not answer. They
+  were left out without notice.
+* When the daily budget of OpenAlex is spent, the error comes at once and says what to do. It
+  used to wait up to five minutes.
+* The website has its own front page.
+
 ## 0.11.3 (2026-12-29)
 
 * Excel files and coding sheets are written also with pandas before 2.1; 0.11.2 failed there.

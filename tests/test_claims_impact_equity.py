@@ -8,6 +8,7 @@ import json
 
 import numpy as np
 import pandas as pd
+import pytest
 
 import scicomm as sc
 from scicomm._core import http
@@ -361,3 +362,49 @@ def test_validation_kit_and_rule_accuracy(tmp_path):
     assert {"agreement", "accuracy"} <= set(acc) and (tmp_path / "kit" / "accuracy.json").exists()
     a = acc["accuracy"].set_index("variable")
     assert a.loc["claim_level", "accuracy"] == 1.0
+
+
+def test_a_spent_openalex_budget_is_explained_and_never_silent(monkeypatch):
+    refusal = http.Response("x", 429, b"", {}, "HTTP 429 (the source asks to wait 2 h 57 min)")
+    monkeypatch.delenv("OPENALEX_API_KEY", raising=False)
+    with http.use_transport({"https://api.openalex.org/": refusal}):
+        with pytest.warns(UserWarning, match="citations of 60 works are missing.*OPENALEX_API_KEY"):
+            t = sc.citation_trajectory([f"10.1/{i}" for i in range(60)])
+        assert t.empty
+        with pytest.raises(http.SourceError, match="shared by everyone on your network"):
+            sc.papers(["10.1/a"])
+        monkeypatch.setenv("OPENALEX_API_KEY", "secret-key")
+        with pytest.raises(http.SourceError, match="budget of your key is spent") as e:
+            sc.papers(["10.1/a"])
+    assert "secret-key" not in str(e.value)
+
+
+def test_long_waits_are_reported_at_once(monkeypatch):
+    calls, waits = [], []
+
+    def busy(url, headers, timeout):
+        calls.append(url)
+        return http.Response(url, 429, b"", {"Retry-After": "10617"})
+
+    monkeypatch.setattr(http, "_requests_transport", busy)
+    monkeypatch.setattr(http.time, "sleep", waits.append)
+    r = http.get("https://quota.example.org/a", delay=0)
+    assert len(calls) == 1 and not any(w > 1 for w in waits)
+    assert "2 h 57 min" in r.error
+
+
+@pytest.mark.parametrize(
+    ("headline", "level"),
+    [
+        ("Coffee prevents dementia", "causal"),
+        ("Coffee may prevent dementia", "hedged"),
+        ("Chocolate reduces blood pressure", "causal"),
+        ("Aspirin prevents heart attacks", "causal"),
+        ("La aspirina previene el ictus", "causal"),
+        ("Government prevents strike", "none"),
+        ("Minister cuts taxes", "none"),
+    ],
+)
+def test_health_headlines_count_in_both_languages(headline, level):
+    t = sc.claim_strength(pd.DataFrame({"unit_id": ["a"], "title": [headline], "text": [headline]}))
+    assert t["title_level"].iloc[0] == level

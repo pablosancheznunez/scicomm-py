@@ -1,12 +1,12 @@
 {
   "source": "contentcoding",
-  "commit": "45e5a67dbeb7ea345173c52c1eb35b02fabe43b6",
+  "commit": "f2b8dbaeb645ec1386b22cedc0e6c415e8e1808d",
   "files": {
     "src/scicomm/_core/coding.py": "032f571a64c3d6125b0490be50e3bdeedc1651e1057f5d06fc1830996d98f565",
     "src/scicomm/_core/columns.py": "956a6f65718f7a4a633377b082c2c09a67139694cf87227b47041725a5a703bd",
     "src/scicomm/_core/dedup.py": "6331f61e53d14066caab8fd15bd865038666dfd8767acbca8b1d0afb69a68736",
     "src/scicomm/_core/embeddings.py": "19b60b7297a2b5347ff0bf1ce443257295cb1494581cde7044fd5feb567291e6",
-    "src/scicomm/_core/http.py": "e777048a6c1d8df706340530093fbb5a9c38e3b79d8c0ea592b98552a811d8db",
+    "src/scicomm/_core/http.py": "3ef1da16b731b3e3e0a9cecf10332e3bb7b6227945fc1af8c95e422576fdaf46",
     "src/scicomm/_core/images.py": "689436ee4414720abd266471053b213731f5b2c06d67f232f6a4f125e8453097",
     "src/scicomm/_core/paper.py": "15a543ac14f6ef3d8cb473011909df6d1f7ea47b7c15e0d6a5d39c5d1d606e2f",
     "src/scicomm/_core/texts.py": "4e6f4d6d6348f283e84c4ff0d4f30767bc9d4fba040005e55f3839d6f03588b3",

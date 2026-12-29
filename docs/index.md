@@ -1,73 +1,59 @@
-# scicomm
+---
+hide: [navigation, toc]
+---
 
-**Science communication on social media and the web, studied with people and language models.**
+<div class="home" markdown="0">
+<div class="opening">
+<div>
+<h1>What happens to a study once people start talking about it</h1>
+<p class="lead">scicomm follows science from the press release to the news and the social networks. It is for people who study communication, and for press offices that want to know what became of their work. It gathers what was said, finds the study behind it and measures what changed on the way.</p>
+<p class="ways"><a class="main" href="studio/">Open the studio, without code</a> <a href="tutorial/">Follow the tutorial in Python</a></p>
+</div>
+<figure class="talk">
+<div class="said release"><p>In an observational study of older adults, drinking coffee was <u>linked to</u> a lower risk of dementia.</p><p class="reading">The press release says that two things go together.</p></div>
+<div class="said news"><p>Coffee <u>prevents</u> dementia</p><p class="reading">The headline turns it into a cause.</p></div>
+<div class="said post"><p>Coffee <u>cuts</u> the risk of dementia. People <u>should drink</u> three cups a day.</p><p class="reading">The post keeps the cause and adds advice.</p></div>
+<figcaption>Invented texts. The readings are those of <a href="claims/"><code>claim_strength()</code></a>, in English, Spanish, Catalan and Portuguese.</figcaption>
+</figure>
+</div>
 
-`scicomm` gathers posts about science from several platforms into one table,
-finds the research they point to, describes their text, images and videos,
-and codes them with codebooks, by people and by models, with the reliability
-and the evaluation of models against people that a methods section needs.
+<h2>Questions it helps to answer</h2>
+<ul class="asks">
+<li><a href="chain/">How much of the news is copied from the press release?</a></li>
+<li><a href="claims/">Who exaggerates: the release or the newspaper?</a></li>
+<li><a href="cited/">Which studies do people share, and were they retracted?</a></li>
+<li><a href="voices/">Who gets to speak: authors, independent experts, industry?</a></li>
+<li><a href="equity/">How many women are quoted, and from which countries?</a></li>
+<li><a href="coding/">Does a language model code as well as two people do?</a></li>
+</ul>
+</div>
 
-!!! note "Not the R package"
-    This is the Python package `scicomm`. The R package
-    `scicomm`, which assesses the
-    fidelity and audience fit of versions of a finding, is a different project.
-
-## Installation
+## Start
 
 ```bash
 pip install scicomm
-pip install "scicomm[models]"   # Claude
-pip install "scicomm[video]"    # frames and transcripts
-pip install "scicomm[app]"      # scicomm studio, the web interface: scicomm app
-pip install git+https://github.com/pablosancheznunez/scicomm-py   # development version
 ```
-
-## What it does
-
-| Step | Guide |
-| --- | --- |
-| A first study without keys | [Tutorial](tutorial.md) |
-| Collect posts from YouTube, Bluesky, Mastodon and research exports | [Collecting posts](collect.md) |
-| Collect news from newspapers, agencies, magazines and press releases (RSS, GDELT, Google News) | [News](news.md) |
-| What the cited research is, whether it was retracted, how fast it travelled | [The research posts cite](cited.md) |
-| Press releases (EurekAlert, press offices), which news cover them, how much they copy and what they lose | [From study to press release to news](chain.md) |
-| Who is quoted: authors, independent experts, industry, officials | [Who speaks](voices.md) |
-| Causal claims, advice, mice told as people, relative risks; health news criteria | [Exaggeration](claims.md) |
-| Retracted studies still in the news; attention and later citations | [Retractions and citations](impact.md) |
-| Gender of sources, institutions and regions, Spanish or foreign science, countries | [Equity](equity.md) |
-| A standing observatory, an open dataset and validation with people | [Observatory](observatory.md) |
-| Podcasts, Telegram channels and Wikipedia | [More channels](channels.md) |
-| A report to share and a manifest to repeat the study | [Report and manifest](report.md) |
-| Whether posts report the research faithfully | [Fidelity](fidelity.md) |
-| What communication says about replication and open science, and what the studies did | [Reproducibility](reproducibility.md) |
-| Style, certainty, claims worth checking and published fact-checks | [Style, claims and fact-checks](research.md) |
-| Embeddings, topics, semantic search, claim support, extraction | [Language processing](nlp.md) |
-| SINC, ERC, MSCA, Horizon Europe, CSIC: their accounts and the research they fund | [Institutions and funders](institutions.md) |
-| Code with codebooks, by people and by models; reliability and model evaluation | [Codebooks, people and models](coding.md) |
-| Draft codebooks, review queues, cost and cache | [Models as assistants](assistants.md) |
-| Images of posts, video frames and transcripts | [Images and video](media.md) |
-| Engagement, change over time and comparisons | [Engagement and comparisons](analysis.md) |
-| Terms, privacy and what the measures mean | [Responsible use](responsible.md) |
-| A ready-made study comparing models with human coders | [Validation study](validation.md) |
-
-## A first study
 
 ```python
-import pandas as pd
 import scicomm as sc
 
-sc.configure(contact="you@example.org")
-
-yt = sc.youtube_search("mRNA vaccine", published_after="2025-01-01", max_results=200)  # YOUTUBE_API_KEY
-sc.bluesky_login()  # BLUESKY_HANDLE, BLUESKY_APP_PASSWORD
-bs = sc.bluesky_search("mRNA", since="2025-01-01", max_results=500)
-posts = sc.combine(yt, bs)
-
-links = sc.science_links(posts)
-style = sc.text_features(posts)
-book = sc.codebooks.science_frames()
-local = sc.code_texts(posts, book, coder="qwen", ask=sc.openai_asker("qwen2.5:14b", base_url=sc.OLLAMA))
+news = sc.news_feeds(["sinc", "smc_es"])  # no keys needed
+sc.claim_strength(news)  # how strongly each piece claims
+sc.science_links(news)  # the studies they point to
+sc.report(news, "report.html")
 ```
+
+YouTube and Bluesky searches need a free account of theirs: see [collecting posts](collect.md).
+Files exported from TikTok, Meta, X, Reddit or Media Cloud can be read too.
+
+The rules find words, not meaning. Before publishing, [check them against people](observatory.md)
+and read about [responsible use](responsible.md).
+
+It also works with [AI assistants](mcp.md). Hay una [guía en español](es.md).
+
+!!! note "Not the R package"
+    There is an R package with the same name, which assesses how well versions of a finding fit
+    their audience. It is a different project.
 
 ## Citation
 
