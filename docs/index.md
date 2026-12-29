@@ -43,7 +43,7 @@ sc.science_links(news)  # the studies they point to
 sc.report(news, "report.html")
 ```
 
-YouTube and Bluesky searches need a free account of theirs: see [collecting posts](collect.md).
+No source needs an account or a key: see [collecting posts](collect.md).
 Files exported from TikTok, Meta, X, Reddit or Media Cloud can be read too.
 
 The rules find words, not meaning. Before publishing, [check them against people](observatory.md)

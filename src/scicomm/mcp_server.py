@@ -7,12 +7,10 @@ Desktop or Claude Code::
     {"mcpServers": {"scicomm": {"command": "scicomm", "args": ["mcp"]}}}
 
 The server keeps one set of posts in memory. The assistant gathers it (the
-example, Bluesky, Mastodon, YouTube, the news or exported files), asks one of
+example, the news, Mastodon, Bluesky or exported files), asks one of
 the ready questions of the studio, and saves the answer as a results pack.
 Every step is recorded as Python code, so what the assistant did can be
-checked and run again without it. Keys and passwords are read from the
-environment (``BLUESKY_HANDLE``, ``BLUESKY_APP_PASSWORD``, ``YOUTUBE_API_KEY``),
-never passed through the conversation.
+checked and run again without it.
 
 The tools are plain methods of :class:`Assistant`, usable and testable
 without the MCP library.
@@ -37,7 +35,7 @@ __all__ = ["Assistant", "build_server", "main"]
 INSTRUCTIONS = (
     "scicomm studies science communication on social media and in the news: reach, claims and "
     "exaggeration, links to research, voices and reproducibility. Gather posts first (load_example, "
-    "search_bluesky, mastodon_hashtag, search_youtube, search_news or read_files), then call questions "
+    "search_news, mastodon_hashtag, search_bluesky or read_files), then call questions "
     "and answer. Every step is recorded as Python code (script). Rule-based measures are approximations: "
     "say so when you report them, and cite the package with the reference in the methods text."
 )
@@ -78,13 +76,11 @@ class Assistant:
         """Load the example: 360 invented posts about five real studies, on five platforms."""
         return self._load(sc.example_posts(), "Invented example", ["posts = sc.example_posts()"])
 
-    def search_bluesky(self, query: str, max_results: int = 500) -> str:
-        """Search Bluesky posts (signs in with BLUESKY_HANDLE and BLUESKY_APP_PASSWORD from the environment)."""
-        sc.bluesky_login()
+    def search_bluesky(self, query: str, max_results: int = 100) -> str:
+        """Search Bluesky posts: the latest 100 at most (no key)."""
         posts = sc.bluesky_search(query, max_results=int(max_results))
-        code = ["sc.bluesky_login()  # BLUESKY_HANDLE, BLUESKY_APP_PASSWORD",
-                f"posts = sc.bluesky_search({query!r}, max_results={int(max_results)})"]  # fmt: skip
-        return self._load(posts, f"Bluesky: {query}", code)
+        call = f"sc.bluesky_search({query!r}, max_results={int(max_results)})"
+        return self._load(posts, f"Bluesky: {query}", [f"posts = {call}"])
 
     def bluesky_thread(self, link: str) -> str:
         """Gather a Bluesky post and all its replies, from its bsky.app link."""
@@ -99,17 +95,6 @@ class Assistant:
         posts = sc.mastodon_hashtag(tag, instance=instance, max_results=int(max_results))
         call = f"sc.mastodon_hashtag({tag!r}, instance={instance!r}, max_results={int(max_results)})"
         return self._load(posts, f"Mastodon #{tag}", [f"posts = {call}"])
-
-    def search_youtube(self, query: str, max_results: int = 200, with_comments: bool = False) -> str:
-        """Search YouTube videos (YOUTUBE_API_KEY from the environment), optionally with their comments."""
-        posts = sc.youtube_search(query, max_results=int(max_results))
-        code = [f"posts = sc.youtube_search({query!r}, max_results={int(max_results)})  # YOUTUBE_API_KEY"]
-        if with_comments and len(posts):
-            comments = sc.youtube_comments(posts["post_id"].dropna().tolist(), max_per_video=100)
-            posts = sc.combine(posts, comments)
-            code += ["comments = sc.youtube_comments(posts['post_id'].dropna().tolist(), max_per_video=100)",
-                     "posts = sc.combine(posts, comments)"]  # fmt: skip
-        return self._load(posts, f"YouTube: {query}", code)
 
     def search_news(self, query: str, language: str = "en", country: str = "US") -> str:
         """Search recent news headlines through Google News (no key)."""
@@ -198,7 +183,7 @@ class Assistant:
         return script(self.code, title=f"Analysis made with scicomm {__version__} through MCP")
 
 
-TOOLS = ("load_example", "search_bluesky", "bluesky_thread", "mastodon_hashtag", "search_youtube", "search_news",
+TOOLS = ("load_example", "search_bluesky", "bluesky_thread", "mastodon_hashtag", "search_news",
          "read_files", "summary", "questions", "answer_question", "save_answer", "methods", "script")  # fmt: skip
 
 

@@ -1,16 +1,12 @@
-"""Posts from platforms, in one table.
+"""Posts from platforms, in one table, without accounts or keys.
 
-* **YouTube**: the YouTube Data API v3 (needs a free API key from Google
-  Cloud, in ``YOUTUBE_API_KEY`` or ``api_key=``): searches, videos, channels
-  and comments.
-* **Bluesky**: the public AT Protocol interface. Author feeds and threads are
-  open; search may need a session (``bluesky_login()`` with an app password).
-* **Mastodon**: any instance's public interface. Hashtag timelines and
-  account posts are open; full-text search needs an access token of an
-  account on that instance (``MASTODON_TOKEN``).
-* **Exports**: TikTok's Research API, Meta's Content Library (Instagram,
-  Facebook), X, Reddit or any CSV or JSON, mapped onto the same columns
-  with :func:`read_posts`. These platforms give research access by
+* **Bluesky**: the public AT Protocol interface: accounts, threads, and the
+  latest or top 100 posts of a search.
+* **Mastodon**: any instance's public interface: hashtag timelines and
+  account posts.
+* **Exports**: YouTube, TikTok's Research API, Meta's Content Library
+  (Instagram, Facebook), X, Reddit or any CSV or JSON, mapped onto the same columns
+  with :func:`read_posts`. Most of these platforms give research access by
   application only; scicomm reads what they let you export.
 
 Every function returns the table of :mod:`scicomm.schema`. Respect each
@@ -22,10 +18,9 @@ from __future__ import annotations
 
 import contextlib
 import json
-import os
 import re
 import warnings
-from collections.abc import Iterable, Mapping, Sequence
+from collections.abc import Mapping, Sequence
 from html.parser import HTMLParser
 from pathlib import Path
 from typing import Any
@@ -39,21 +34,16 @@ from .schema import conform, to_json, utc_now
 __all__ = [
     "PRESETS",
     "bluesky_author",
-    "bluesky_login",
     "bluesky_search",
     "bluesky_thread",
     "mastodon_account",
     "mastodon_hashtag",
-    "mastodon_search",
     "read_posts",
-    "youtube_comments",
-    "youtube_search",
-    "youtube_videos",
 ]
 
-YOUTUBE = "https://www.googleapis.com/youtube/v3"
 BSKY_PUBLIC = "https://public.api.bsky.app/xrpc"
-BSKY_PDS = "https://bsky.social/xrpc"
+BSKY_SEARCH = "https://api.bsky.app/xrpc"  # the public address refuses searches
+BSKY_MAX = 100  # further pages of a search need an account
 
 _HASHTAG = re.compile(r"(?<![\w#])#(\w{2,})", re.UNICODE)
 _URL = re.compile(r"https?://[^\s<>\"')\]]+")
@@ -74,263 +64,11 @@ def urls(text: Any) -> list[str]:
     return [u.rstrip(".,;:!?") for u in _URL.findall(text)]
 
 
-# YouTube ------------------------------------------------------------------------------------
-
-
-def _key(api_key: str | None) -> str:
-    key = api_key or os.environ.get("YOUTUBE_API_KEY")
-    if not key:
-        raise ValueError("The YouTube Data API needs a key: api_key= or the YOUTUBE_API_KEY variable.")
-    return key
-
-
-def _iso_duration(v: Any) -> float | None:
-    m = re.fullmatch(r"P(?:(\d+)D)?T?(?:(\d+)H)?(?:(\d+)M)?(?:(\d+)S)?", str(v or ""))
-    if not m or not any(m.groups()):
-        return None
-    d, h, mi, s = (int(x or 0) for x in m.groups())
-    return float(((d * 24 + h) * 60 + mi) * 60 + s)
-
-
-def _yt_video_row(item: Mapping[str, Any], query: str | None) -> dict[str, Any]:
-    sn = item.get("snippet") or {}
-    st = item.get("statistics") or {}
-    vid = item["id"] if isinstance(item.get("id"), str) else (item.get("id") or {}).get("videoId")
-    desc = sn.get("description")
-    thumbs = sn.get("thumbnails") or {}
-    thumb = next((thumbs[k]["url"] for k in ("maxres", "high", "medium", "default") if k in thumbs), None)
-    return {
-        "platform": "youtube",
-        "post_id": vid,
-        "url": f"https://www.youtube.com/watch?v={vid}",
-        "author_id": sn.get("channelId"),
-        "author_handle": sn.get("channelTitle"),
-        "author_name": sn.get("channelTitle"),
-        "created_at": sn.get("publishedAt"),
-        "title": sn.get("title"),
-        "text": desc,
-        "lang": sn.get("defaultAudioLanguage") or sn.get("defaultLanguage"),
-        "kind": "video",
-        "views": st.get("viewCount"),
-        "likes": st.get("likeCount"),
-        "replies": st.get("commentCount"),
-        "duration_s": _iso_duration((item.get("contentDetails") or {}).get("duration")),
-        "media_urls": thumb,
-        "links": " ".join(urls(desc)) or None,
-        "hashtags": hashtags(f"{sn.get('title') or ''} {desc or ''}"),
-        "query": query,
-        "retrieved_at": utc_now(),
-        "source_record": to_json(item),
-    }
-
-
-def youtube_videos(
-    ids: Iterable[str], *, api_key: str | None = None, query: str | None = None
-) -> pd.DataFrame:
-    """Details and statistics of YouTube videos, by id (50 per request)."""
-    key = _key(api_key)
-    ids = list(dict.fromkeys(ids))
-    rows = []
-    for i in range(0, len(ids), 50):
-        data = _net.get_object(
-            f"{YOUTUBE}/videos",
-            {"part": "snippet,statistics,contentDetails", "id": ",".join(ids[i : i + 50]), "key": key},
-            delay=0.2,
-        )
-        rows += [_yt_video_row(it, query) for it in data.get("items", [])]
-    return conform(rows)
-
-
-def youtube_search(
-    query: str,
-    *,
-    max_results: int = 200,
-    published_after: str | None = None,
-    published_before: str | None = None,
-    language: str | None = None,
-    region: str | None = None,
-    order: str = "relevance",
-    api_key: str | None = None,
-    details: bool = True,
-) -> pd.DataFrame:
-    """Search YouTube videos.
-
-    Parameters
-    ----------
-    query
-        Search terms, with YouTube's operators (``"climate change" -hoax``).
-    max_results
-        At most this many videos (YouTube stops at about 500 per query).
-    published_after, published_before
-        Dates as ``YYYY-MM-DD`` or ISO 8601.
-    language, region
-        ``relevanceLanguage`` (``"es"``) and ``regionCode`` (``"ES"``).
-    order
-        ``relevance``, ``date``, ``viewCount`` or ``rating``.
-    api_key
-        YouTube Data API key; by default ``YOUTUBE_API_KEY``. A search costs
-        100 units of the daily quota of 10,000.
-    details
-        Also fetch statistics and duration (one more request per 50 videos).
-
-    Notes
-    -----
-    Search results depend on YouTube's ranking and change over time: save
-    ``retrieved_at`` and the query with the data, and describe the search as
-    a sample, not a census.
-
-    """
-    key = _key(api_key)
-
-    def stamp(v: str | None) -> str | None:
-        return None if v is None else (v if "T" in v else f"{v}T00:00:00Z")
-
-    found: list[dict[str, Any]] = []
-    token = None
-    while len(found) < max_results:
-        data = _net.get_object(
-            f"{YOUTUBE}/search",
-            {
-                "part": "snippet",
-                "type": "video",
-                "q": query,
-                "maxResults": min(50, max_results - len(found)),
-                "pageToken": token,
-                "order": order,
-                "publishedAfter": stamp(published_after),
-                "publishedBefore": stamp(published_before),
-                "relevanceLanguage": language,
-                "regionCode": region,
-                "key": key,
-            },
-            delay=0.2,
-        )
-        found += data.get("items", [])
-        token = data.get("nextPageToken")
-        if not token or not data.get("items"):
-            break
-    if details and found:
-        return youtube_videos([it["id"]["videoId"] for it in found], api_key=key, query=query)
-    return conform([_yt_video_row(it, query) for it in found])
-
-
-def youtube_comments(
-    video_ids: Iterable[str],
-    *,
-    max_per_video: int = 500,
-    order: str = "relevance",
-    api_key: str | None = None,
-) -> pd.DataFrame:
-    """Top-level comments of YouTube videos (``kind="comment"``, ``parent_id`` the video).
-
-    ``video_ids`` are ids or links (``watch?v=``, ``youtu.be/``, ``shorts/``).
-    A warning says which videos gave no comments, or only some, because YouTube
-    refused: comments turned off, or the daily quota used up.
-    """
-    key = _key(api_key)
-    rows = []
-    refused: list[str] = []
-    for vid in (youtube_id(v) for v in video_ids):
-        token, n = None, 0
-        while n < max_per_video:
-            try:
-                data = _net.get_object(
-                    f"{YOUTUBE}/commentThreads",
-                    {
-                        "part": "snippet",
-                        "videoId": vid,
-                        "maxResults": min(100, max_per_video - n),
-                        "pageToken": token,
-                        "order": order,
-                        "textFormat": "plainText",
-                        "key": key,
-                    },
-                    delay=0.2,
-                )
-            except http.SourceError:  # comments turned off, or no quota left
-                refused.append(vid)
-                break
-            for it in data.get("items", []):
-                top = (it.get("snippet") or {}).get("topLevelComment") or {}
-                sn = top.get("snippet") or {}
-                rows.append(
-                    {
-                        "platform": "youtube",
-                        "post_id": top.get("id"),
-                        "url": f"https://www.youtube.com/watch?v={vid}&lc={top.get('id')}",
-                        "author_id": (sn.get("authorChannelId") or {}).get("value"),
-                        "author_handle": sn.get("authorDisplayName"),
-                        "author_name": sn.get("authorDisplayName"),
-                        "created_at": sn.get("publishedAt"),
-                        "text": sn.get("textDisplay"),
-                        "kind": "comment",
-                        "parent_id": f"youtube:{vid}",
-                        "likes": sn.get("likeCount"),
-                        "replies": (it.get("snippet") or {}).get("totalReplyCount"),
-                        "hashtags": hashtags(sn.get("textDisplay")),
-                        "links": " ".join(urls(sn.get("textDisplay"))) or None,
-                        "retrieved_at": utc_now(),
-                        "source_record": to_json(it),
-                    }
-                )
-                n += 1
-            token = data.get("nextPageToken")
-            if not token:
-                break
-    if refused:
-        warnings.warn(
-            f"YouTube refused the comments of {len(refused)} video(s), which are missing or incomplete "
-            f"(comments turned off, or the daily quota used up): {', '.join(refused[:10])}",
-            stacklevel=2,
-        )
-    return conform(rows)
-
-
 # Bluesky ------------------------------------------------------------------------------------
 
-_SESSION: dict[str, str] = {}
 
-
-def bluesky_login(handle: str | None = None, app_password: str | None = None) -> None:
-    """Open a Bluesky session, needed by search.
-
-    Use an *app password* (Settings > Privacy and security > App passwords),
-    never the account password. By default they are read from
-    ``BLUESKY_HANDLE`` and ``BLUESKY_APP_PASSWORD``. The token is kept in
-    memory only.
-    """
-    handle = handle or os.environ.get("BLUESKY_HANDLE")
-    pw = app_password or os.environ.get("BLUESKY_APP_PASSWORD")
-    if not handle or not pw:
-        raise ValueError("bluesky_login() needs a handle and an app password.")
-    data = http.post_json(
-        f"{BSKY_PDS}/com.atproto.server.createSession",
-        {"identifier": handle, "password": pw},
-        headers={"User-Agent": _net.user_agent()},
-    )
-    if not isinstance(data, dict) or not data.get("accessJwt"):
-        raise http.SourceError("Bluesky did not open the session.")
-    _SESSION.clear()
-    _SESSION["token"] = data["accessJwt"]
-
-
-def _bsky(method: str, params: Mapping[str, Any]) -> Any:
-    if "token" in _SESSION:
-        return _net.get_object(
-            f"{BSKY_PDS}/{method}",
-            params,
-            headers={"Authorization": f"Bearer {_SESSION['token']}"},
-            delay=0.5,
-        )
-    try:
-        return _net.get_object(f"{BSKY_PUBLIC}/{method}", params, delay=0.5)
-    except http.SourceError as e:
-        if "HTTP 403" in str(e) or "HTTP 401" in str(e):
-            raise http.SourceError(
-                f"Bluesky refused {method} without a session: call scicomm.bluesky_login() "
-                "with an app password first."
-            ) from e
-        raise
+def _bsky(method: str, params: Mapping[str, Any], base: str = BSKY_PUBLIC) -> Any:
+    return _net.get_object(f"{base}/{method}", params, delay=0.5)
 
 
 def _bsky_row(post: Mapping[str, Any], query: str | None, kind: str | None = None) -> dict[str, Any]:
@@ -561,50 +299,24 @@ def mastodon_account(
     )
 
 
-def mastodon_search(
-    query: str, *, instance: str = "mastodon.social", token: str | None = None, max_results: int = 40
-) -> pd.DataFrame:
-    """Full-text search of posts on a Mastodon instance; needs an access token of an account there.
-
-    Create the token in the instance's settings (Development, scope ``read``)
-    and keep it in ``MASTODON_TOKEN``. Instances index only posts that opted
-    in to search, so this is a small sample: prefer :func:`mastodon_hashtag`
-    for most studies.
-    """
-    tok = token or os.environ.get("MASTODON_TOKEN")
-    if not tok:
-        raise ValueError("Mastodon search needs an access token: token= or MASTODON_TOKEN.")
-    return _masto_pages(
-        instance,
-        "/api/v2/search",
-        {"q": query, "type": "statuses"},
-        query,
-        max_results,
-        None,
-        tok,
-        "statuses",
-    )
-
-
 def bluesky_search(
     query: str,
     *,
-    max_results: int = 500,
+    max_results: int = BSKY_MAX,
     since: str | None = None,
     until: str | None = None,
     lang: str | None = None,
     sort: str = "latest",
 ) -> pd.DataFrame:
-    """Search Bluesky posts (``app.bsky.feed.searchPosts``).
-
-    Call :func:`bluesky_login` first if the public interface refuses search.
+    """Search Bluesky posts (``app.bsky.feed.searchPosts``): 100 at most, without an account.
 
     Parameters
     ----------
     query
         Search terms (Lucene-like syntax; ``"mRNA" lang:es``...).
     max_results
-        At most this many posts.
+        At most this many posts. Bluesky gives 100 per search to those who
+        have not signed in; asking for more warns and returns those.
     since, until
         Dates or ISO 8601 times.
     lang
@@ -613,31 +325,30 @@ def bluesky_search(
         ``latest`` or ``top``.
 
     """
-    rows: list[dict[str, Any]] = []
-    cursor = None
-    while len(rows) < max_results:
-        data = _bsky(
-            "app.bsky.feed.searchPosts",
-            {
-                "q": query,
-                "limit": min(100, max_results - len(rows)),
-                "cursor": cursor,
-                "since": since if since is None or "T" in since else f"{since}T00:00:00Z",
-                "until": until if until is None or "T" in until else f"{until}T00:00:00Z",
-                "lang": lang,
-                "sort": sort,
-            },
+    data = _bsky(
+        "app.bsky.feed.searchPosts",
+        {
+            "q": query,
+            "limit": min(BSKY_MAX, max_results),
+            "since": since if since is None or "T" in since else f"{since}T00:00:00Z",
+            "until": until if until is None or "T" in until else f"{until}T00:00:00Z",
+            "lang": lang,
+            "sort": sort,
+        },
+        BSKY_SEARCH,
+    )
+    posts = data.get("posts", [])
+    if max_results > BSKY_MAX and data.get("cursor"):
+        warnings.warn(
+            f"Bluesky gives {BSKY_MAX} posts per search without an account: there are more posts about "
+            f"{query!r} than these.",
+            stacklevel=2,
         )
-        posts = data.get("posts", [])
-        rows += [_bsky_row(p, query) for p in posts]
-        cursor = data.get("cursor")
-        if not cursor or not posts:
-            break
-    return conform(rows)
+    return conform([_bsky_row(p, query) for p in posts])
 
 
 def bluesky_author(actor: str, *, max_results: int = 500, include_reposts: bool = False) -> pd.DataFrame:
-    """Posts of a Bluesky account (handle or DID), newest first; open without a session."""
+    """Posts of a Bluesky account (handle or DID), newest first."""
     rows: list[dict[str, Any]] = []
     cursor = None
     while len(rows) < max_results:
@@ -655,13 +366,6 @@ def bluesky_author(actor: str, *, max_results: int = 500, include_reposts: bool 
         if not cursor or not feed:
             break
     return conform(rows)
-
-
-def youtube_id(video: str) -> str:
-    """Return the id of a YouTube video from its id or any of its links."""
-    video = video.strip()
-    m = re.search(r"(?:v=|youtu\.be/|shorts/|embed/|live/)([\w-]{11})", video)
-    return m.group(1) if m else video
 
 
 def bluesky_uri(post: str) -> str:

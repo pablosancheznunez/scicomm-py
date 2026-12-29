@@ -339,65 +339,6 @@ def own_spreadsheet(add: bool) -> None:
     st.rerun()
 
 
-KEY_STEPS = {
-    "bluesky": (
-        (
-            "Cómo conseguir una contraseña de aplicación de Bluesky (2 minutos)",
-            "How to get a Bluesky app password (2 minutes)",
-        ),
-        (
-            "1. Entra en https://bsky.app con tu cuenta (crea una si no la tienes: es gratis).\n"
-            "2. Abre **Ajustes → Privacidad y seguridad → Contraseñas de aplicación**.\n"
-            "3. Pulsa **Añadir contraseña de aplicación**, llámala *scicomm* y cópiala (tiene la forma "
-            "`xxxx-xxxx-xxxx-xxxx`).\n"
-            "4. Pégala abajo junto a tu usuario (por ejemplo `nombre.bsky.social`).\n\n"
-            "Nunca uses la contraseña de tu cuenta. La contraseña de aplicación solo vive en esta sesión, no se "
-            "escribe en el código y puedes borrarla en el mismo sitio cuando acabes. Para el código descargado, "
-            "guárdala en las variables de entorno `BLUESKY_HANDLE` y `BLUESKY_APP_PASSWORD`.",
-            "1. Sign in at https://bsky.app (create an account if you have none: it is free).\n"
-            "2. Open **Settings → Privacy and security → App passwords**.\n"
-            "3. Click **Add App Password**, name it *scicomm* and copy it (it looks like "
-            "`xxxx-xxxx-xxxx-xxxx`).\n"
-            "4. Paste it below with your handle (for example `name.bsky.social`).\n\n"
-            "Never use your account password. The app password only lives in this session, is not written into "
-            "the code, and you can delete it in the same place when you are done. For the downloaded code, keep it "
-            "in the environment variables `BLUESKY_HANDLE` and `BLUESKY_APP_PASSWORD`.",
-        ),
-    ),
-    "youtube": (
-        (
-            "Cómo conseguir una clave gratuita de la API de YouTube (5 minutos)",
-            "How to get a free YouTube API key (5 minutes)",
-        ),
-        (
-            "1. Entra en https://console.cloud.google.com con una cuenta de Google.\n"
-            "2. Arriba, en el selector de proyectos, pulsa **Proyecto nuevo**, llámalo *scicomm* y créalo.\n"
-            "3. En **APIs y servicios → Biblioteca**, busca **YouTube Data API v3** y pulsa **Habilitar**.\n"
-            "4. En **APIs y servicios → Credenciales**, pulsa **Crear credenciales → Clave de API** y cópiala.\n"
-            "5. (Recomendado) Edita la clave y restríngela a *YouTube Data API v3*.\n\n"
-            "No hace falta tarjeta. La cuota gratuita es de 10.000 unidades al día: una búsqueda cuesta 100 y "
-            "cada página de 100 comentarios, 1. La clave no se escribe en el código: para el código descargado, "
-            "guárdala en la variable de entorno `YOUTUBE_API_KEY`.",
-            "1. Go to https://console.cloud.google.com with a Google account.\n"
-            "2. In the project picker at the top, click **New project**, name it *scicomm* and create it.\n"
-            "3. In **APIs & Services → Library**, find **YouTube Data API v3** and click **Enable**.\n"
-            "4. In **APIs & Services → Credentials**, click **Create credentials → API key** and copy it.\n"
-            "5. (Recommended) Edit the key and restrict it to *YouTube Data API v3*.\n\n"
-            "No card is needed. The free quota is 10,000 units a day: a search costs 100 and each page of 100 "
-            "comments, 1. The key is not written into the code: for the downloaded code, keep it in the "
-            "environment variable `YOUTUBE_API_KEY`.",
-        ),
-    ),
-}
-
-
-def key_help(platform: str) -> None:
-    """Step-by-step instructions to get the key or password a platform asks for."""
-    title, steps = KEY_STEPS[platform]
-    with st.expander(T(*title)):
-        st.markdown(T(*steps))
-
-
 def page_gather() -> None:
     """Load posts from the example, a platform, the news, a file or a project."""
     st.header(T("Reunir publicaciones", "Gather posts"))
@@ -411,16 +352,15 @@ def page_gather() -> None:
     )
     options = [
         T("Ejemplo para practicar", "Example to practise"),
+        T("Noticias", "News"),
         "Mastodon",
         "Bluesky",
-        "YouTube",
-        T("Noticias", "News"),
         T("Archivo exportado", "Exported file"),
         T("Abrir un proyecto", "Open a project"),
     ]
     source = options.index(st.radio(T("Origen", "Source"), options, horizontal=True) or options[0])
     add = False
-    if S.posts is not None and source not in (0, 6):
+    if S.posts is not None and source not in (0, 5):
         add = st.checkbox(T("Añadir a las que ya tengo", "Add to the posts I have"))
 
     if source == 0:
@@ -442,148 +382,6 @@ def page_gather() -> None:
             st.rerun()
 
     elif source == 1:
-        with st.form("mastodon"):
-            tag = st.text_input(T("Etiqueta", "Hashtag"), placeholder="vacunas")
-            c1, c2 = st.columns(2)
-            instance = c1.text_input(T("Servidor", "Server"), "mastodon.social")
-            limit = c2.number_input(T("Máximo", "Maximum"), 20, 5000, 400, step=100)
-            go = st.form_submit_button(T("Reunir", "Gather"), type="primary")
-        if go:
-            if not tag.strip():
-                st.error(T("Escribe una etiqueta.", "Give a hashtag."))
-                return
-            call = f"sc.mastodon_hashtag({tag.strip()!r}, instance={instance!r}, max_results={int(limit)})"
-            with st.spinner("Mastodon…"):
-                try:
-                    posts = sc.mastodon_hashtag(tag.strip(), instance=instance, max_results=int(limit))
-                except Exception as e:
-                    fail("Mastodon", e, source=True)
-            load(posts, f"Mastodon #{tag.strip().lstrip('#')}", [f"posts = {call}"], add=add)
-            st.rerun()
-
-    elif source == 2:
-        key_help("bluesky")
-        modes = {
-            T("Búsqueda", "Search"): "search",
-            T("Una cuenta", "One account"): "author",
-            T("Un hilo y sus respuestas", "A thread and its replies"): "thread",
-        }
-        mode = modes[
-            st.radio(T("Qué reunir", "What to gather"), list(modes), horizontal=True) or next(iter(modes))
-        ]
-        with st.form("bluesky"):
-            hint = {"search": "vaccine OR vacuna", "author": "name.bsky.social",
-                    "thread": "https://bsky.app/profile/…/post/…"}[mode]  # fmt: skip
-            label = {"search": T("Búsqueda", "Search"), "author": T("Cuenta", "Account"),
-                     "thread": T("Enlace de la publicación", "Link to the post")}[mode]  # fmt: skip
-            query = st.text_input(label, placeholder=hint)
-            c1, c2, c3 = st.columns(3)
-            handle = c1.text_input(T("Usuario", "Handle"), placeholder="name.bsky.social")
-            password = c2.text_input(T("Contraseña de aplicación", "App password"), type="password")
-            limit = c3.number_input(T("Máximo", "Maximum"), 25, 10000, 500, step=100)
-            go = st.form_submit_button(T("Reunir", "Gather"), type="primary")
-        if go:
-            q = query.strip()
-            if not q:
-                st.error(
-                    T("Escribe una búsqueda, una cuenta o un enlace.", "Give a search, an account or a link.")
-                )
-                return
-            if mode == "search":
-                call = f"sc.bluesky_search({q!r}, max_results={int(limit)})"
-            elif mode == "author":
-                call = f"sc.bluesky_author({q.lstrip('@')!r}, max_results={int(limit)})"
-            else:
-                call = f"sc.bluesky_thread({q!r})"
-            with st.spinner("Bluesky…"):
-                try:
-                    if handle or password or mode == "search":
-                        sc.bluesky_login(handle or None, password or None)
-                    if mode == "search":
-                        posts = sc.bluesky_search(q, max_results=int(limit))
-                    elif mode == "author":
-                        posts = sc.bluesky_author(q.lstrip("@"), max_results=int(limit))
-                    else:
-                        posts = sc.bluesky_thread(q)
-                except Exception as e:
-                    fail("Bluesky", e, source=True)
-            code = [f"posts = {call}"]
-            if handle or password or mode == "search":
-                code.insert(0, "sc.bluesky_login()  # reads BLUESKY_HANDLE and BLUESKY_APP_PASSWORD")
-            load(posts, f"Bluesky: {q}", code, add=add)
-            st.rerun()
-
-    elif source == 3:
-        key_help("youtube")
-        comments = st.radio(
-            T("Qué reunir", "What to gather"),
-            [
-                T("Vídeos de una búsqueda", "Videos from a search"),
-                T("Comentarios de vídeos", "Comments on videos"),
-            ],
-            horizontal=True,
-        ) == T("Comentarios de vídeos", "Comments on videos")
-        if comments:
-            with st.form("youtube_comments"):
-                links = st.text_area(
-                    T(
-                        "Enlaces o identificadores de vídeos, uno por línea",
-                        "Video links or ids, one per line",
-                    ),
-                    placeholder="https://www.youtube.com/watch?v=…",
-                )
-                c1, c2 = st.columns(2)
-                key = c1.text_input(T("Clave de la API de YouTube", "YouTube API key"), type="password")
-                per = c2.number_input(T("Máximo por vídeo", "Maximum per video"), 20, 5000, 500, step=100)
-                go = st.form_submit_button(T("Reunir", "Gather"), type="primary")
-            if go:
-                ids = [sc.youtube_id(v) for v in links.splitlines() if v.strip()]
-                if not ids:
-                    st.error(T("Pega al menos un enlace.", "Paste at least one link."))
-                    return
-                with st.spinner("YouTube…"):
-                    try:
-                        posts = sc.youtube_comments(ids, max_per_video=int(per), api_key=key or None)
-                    except Exception as e:
-                        fail("YouTube", e, source=True)
-                code = [f"posts = sc.youtube_comments({ids!r}, max_per_video={int(per)})  # YOUTUBE_API_KEY"]
-                load(
-                    posts,
-                    T(f"Comentarios de {len(ids)} vídeos", f"Comments on {len(ids)} videos"),
-                    code,
-                    add=add,
-                )
-                st.rerun()
-            return
-        with st.form("youtube"):
-            query = st.text_input(T("Búsqueda", "Search"), placeholder="vacunas ARNm")
-            c1, c2 = st.columns(2)
-            key = c1.text_input(
-                T("Clave de la API de YouTube", "YouTube API key"),
-                type="password",
-                help=T(
-                    "Gratis en Google Cloud Console. No se escribe en el código.",
-                    "Free from Google Cloud Console. It is not written into the code.",
-                ),
-            )
-            limit = c2.number_input(T("Máximo de vídeos", "Maximum videos"), 10, 2000, 200, step=50)
-            go = st.form_submit_button(T("Reunir", "Gather"), type="primary")
-        if go:
-            if not query.strip():
-                st.error(T("Escribe una búsqueda.", "Give a search."))
-                return
-            with st.spinner("YouTube…"):
-                try:
-                    posts = sc.youtube_search(query.strip(), max_results=int(limit), api_key=key or None)
-                except Exception as e:
-                    fail("YouTube", e, source=True)
-            code = [
-                f"posts = sc.youtube_search({query.strip()!r}, max_results={int(limit)})  # YOUTUBE_API_KEY"
-            ]
-            load(posts, f"YouTube: {query.strip()}", code, add=add)
-            st.rerun()
-
-    elif source == 4:
         with st.form("news"):
             query = st.text_input(T("Búsqueda", "Search"), placeholder="vacuna")
             engine = st.radio(
@@ -625,7 +423,80 @@ def page_gather() -> None:
             load(posts, T("Noticias: ", "News: ") + q, [f"posts = {call}"], add=add)
             st.rerun()
 
-    elif source == 5:
+    elif source == 2:
+        with st.form("mastodon"):
+            tag = st.text_input(T("Etiqueta", "Hashtag"), placeholder="vacunas")
+            c1, c2 = st.columns(2)
+            instance = c1.text_input(T("Servidor", "Server"), "mastodon.social")
+            limit = c2.number_input(T("Máximo", "Maximum"), 20, 5000, 400, step=100)
+            go = st.form_submit_button(T("Reunir", "Gather"), type="primary")
+        if go:
+            if not tag.strip():
+                st.error(T("Escribe una etiqueta.", "Give a hashtag."))
+                return
+            call = f"sc.mastodon_hashtag({tag.strip()!r}, instance={instance!r}, max_results={int(limit)})"
+            with st.spinner("Mastodon…"):
+                try:
+                    posts = sc.mastodon_hashtag(tag.strip(), instance=instance, max_results=int(limit))
+                except Exception as e:
+                    fail("Mastodon", e, source=True)
+            load(posts, f"Mastodon #{tag.strip().lstrip('#')}", [f"posts = {call}"], add=add)
+            st.rerun()
+
+    elif source == 3:
+        modes = {
+            T("Búsqueda", "Search"): "search",
+            T("Una cuenta", "One account"): "author",
+            T("Un hilo y sus respuestas", "A thread and its replies"): "thread",
+        }
+        mode = modes[
+            st.radio(T("Qué reunir", "What to gather"), list(modes), horizontal=True) or next(iter(modes))
+        ]
+        with st.form("bluesky"):
+            hint = {"search": "vaccine OR vacuna", "author": "name.bsky.social",
+                    "thread": "https://bsky.app/profile/…/post/…"}[mode]  # fmt: skip
+            label = {"search": T("Búsqueda", "Search"), "author": T("Cuenta", "Account"),
+                     "thread": T("Enlace de la publicación", "Link to the post")}[mode]  # fmt: skip
+            query = st.text_input(label, placeholder=hint)
+            limit = 100
+            if mode == "search":
+                st.caption(
+                    T(
+                        "Bluesky da como mucho las 100 publicaciones más recientes de cada búsqueda.",
+                        "Bluesky gives at most the latest 100 posts of each search.",
+                    )
+                )
+            elif mode == "author":
+                limit = st.number_input(T("Máximo", "Maximum"), 25, 10000, 500, step=100)
+            go = st.form_submit_button(T("Reunir", "Gather"), type="primary")
+        if go:
+            q = query.strip()
+            if not q:
+                st.error(
+                    T("Escribe una búsqueda, una cuenta o un enlace.", "Give a search, an account or a link.")
+                )
+                return
+            if mode == "search":
+                call = f"sc.bluesky_search({q!r}, max_results={int(limit)})"
+            elif mode == "author":
+                call = f"sc.bluesky_author({q.lstrip('@')!r}, max_results={int(limit)})"
+            else:
+                call = f"sc.bluesky_thread({q!r})"
+            with st.spinner("Bluesky…"):
+                try:
+                    if mode == "search":
+                        posts = sc.bluesky_search(q, max_results=int(limit))
+                    elif mode == "author":
+                        posts = sc.bluesky_author(q.lstrip("@"), max_results=int(limit))
+                    else:
+                        posts = sc.bluesky_thread(q)
+                except Exception as e:
+                    fail("Bluesky", e, source=True)
+            code = [f"posts = {call}"]
+            load(posts, f"Bluesky: {q}", code, add=add)
+            st.rerun()
+
+    elif source == 4:
         kinds = [
             T("Exportación de una plataforma", "Export from a platform"),
             T("Mi propia hoja de cálculo", "My own spreadsheet"),
@@ -1262,8 +1133,8 @@ def page_code() -> None:
 
 SUGGESTED = sc.suggested_models()
 PROVIDERS = {
+    T("Ollama (local, sin clave)", "Ollama (local, no key)"): ("ollama", SUGGESTED.get("ollama", "")),
     "Claude (Anthropic)": ("anthropic", sc.default_model()),
-    "Ollama (local)": ("ollama", SUGGESTED.get("ollama", "")),
     T("Otro servidor compatible con OpenAI", "Other OpenAI-compatible server"): (
         "openai",
         SUGGESTED.get("openai", ""),

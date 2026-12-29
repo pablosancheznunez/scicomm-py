@@ -19,18 +19,15 @@ In Claude Desktop, add it to `claude_desktop_config.json`:
 
 In Claude Code: `claude mcp add scicomm -- scicomm mcp`.
 
-Keys and passwords never pass through the conversation: the server reads
-`BLUESKY_HANDLE`, `BLUESKY_APP_PASSWORD` and `YOUTUBE_API_KEY` from the
-environment, as the package does.
+No source needs an account or a key.
 
 ## Tools
 
 | Tool | What it does |
 |---|---|
 | `load_example` | Loads the 360 invented example posts |
-| `search_bluesky`, `bluesky_thread` | A Bluesky search, or a thread with its replies |
+| `search_bluesky`, `bluesky_thread` | A Bluesky search (100 posts at most), or a thread with its replies |
 | `mastodon_hashtag` | A hashtag on a Mastodon server |
-| `search_youtube` | YouTube videos, optionally with their comments |
 | `search_news` | Recent headlines from Google News |
 | `read_files` | Exported posts (TikTok, Meta, X, Reddit, Media Cloud...) |
 | `summary` | How many posts, platforms, dates, busiest accounts |

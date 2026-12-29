@@ -1,5 +1,15 @@
 # Changelog
 
+## Unreleased
+
+* No source asks for an account or a key any more. `bluesky_search()` works without signing in and
+  gives 100 posts per search, the most Bluesky shows then; it warns if there were more.
+* Removed, because they only work with a key: `youtube_search()`, `youtube_videos()`,
+  `youtube_comments()`, `youtube_id()`, `bluesky_login()`, `mastodon_search()`, `fact_checks()` and
+  `match_claims()`. Tables of YouTube videos or comments can still be read with
+  `read_posts(..., platform="youtube")`. Studies that need these functions can stay on 0.11.5.
+* scicomm studio puts the news first, and models that run on your computer before those with a key.
+
 ## 0.11.5 (2026-12-29)
 
 * Nothing is left on the computer unless you ask. Pages and records already read were kept in the

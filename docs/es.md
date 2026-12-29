@@ -8,7 +8,7 @@ redes sociales y en la web, con personas y con modelos de lenguaje.
   publicaciones, leerlas, medirlas, preparar hojas de codificación, calcular el
   acuerdo y exportar a Excel, un informe HTML, un proyecto y el código Python de
   cada paso ([más](studio.md)).
-* **Recoge** publicaciones de YouTube y Bluesky, y lee las exportaciones de
+* **Recoge** noticias y publicaciones de Bluesky y Mastodon, sin claves, y lee las exportaciones de
   TikTok Research API, Meta Content Library, X y Reddit, en una misma tabla.
 * **Enlaza** cada publicación con la investigación que cita (DOI, arXiv,
   PubMed, revistas, preprints, universidades).
@@ -73,8 +73,10 @@ pip install scicomm
 ```python
 import scicomm as sc
 
-sc.bluesky_login()
-posts = sc.bluesky_search("vacunas", lang="es", since="2025-01-01", max_results=500)
+# ninguna fuente pide cuenta ni clave
+posts = sc.combine(
+    sc.google_news("vacunas", lang="es", country="ES"), sc.bluesky_search("vacunas", lang="es")
+)
 estilo = sc.text_features(posts, lang="es")
 afirmaciones = sc.claims(posts, lang="es")
 ```

@@ -52,7 +52,7 @@ There is an R package with the same name; it is a different project.
 
 | Step | Functions |
 | --- | --- |
-| **Collect** | `youtube_search()`, `youtube_videos()`, `youtube_comments()`; `bluesky_search()`, `bluesky_author()`, `bluesky_thread()`; `mastodon_hashtag()`, `mastodon_account()`, `mastodon_search()`; `read_posts()` for exports of TikTok, Meta, X, Reddit, Media Cloud (`PRESETS`); `expand_links()` for short links; `combine()` |
+| **Collect** | `bluesky_search()`, `bluesky_author()`, `bluesky_thread()`; `mastodon_hashtag()`, `mastodon_account()`; `read_posts()` for exports of TikTok, Meta, X, Reddit, Media Cloud (`PRESETS`); `expand_links()` for short links; `combine()` |
 | **News** | `news_feeds()` (newspapers, agencies, magazines, press releases: `FEEDS`), `gdelt_news()`, `google_news()`, `read_articles()`, `article_text()`, `outlets()`; `collect_news()` builds a corpus day by day |
 | **Protect** | `pseudonymise()`: stable pseudonyms for accounts and mentions, public institutions kept |
 | **The research cited** | `science_links()`; `cited_research()` (OpenAlex: journal, field, open access, citations, funders and awards; Crossref: retractions and corrections; days from publication to post); `diffusion()` |
@@ -67,7 +67,7 @@ There is an R package with the same name; it is a different project.
 | **Observatory and validation** | `observatory()`, `open_dataset()`, `validation_kit()`, `rule_accuracy()` |
 | **Report** | `report()` (HTML to share), `manifest()` (what someone needs to repeat the study) |
 | **Reproducibility** | `reproducibility_mentions()` (replication, preregistration, open data and code, open access, preprints, design, sample, limitations, uncertainty...), `study_practices()` (what the study did: PubMed Central full text, OpenAlex), `replications()`, `reproducibility_gap()`, `codebooks.reproducibility()`; `validation_sample()` and `rules_as_codes()` to validate the rules against people |
-| **Language** | `text_features()`, `claims()`, `fact_checks()`, `match_claims()`; embeddings (`st_encoder()`, `ollama_encoder()`, `tfidf_encoder()`), `topics()`, `semantic_search()`, `claim_support()`, `extract()` |
+| **Language** | `text_features()`, `claims()`; embeddings (`st_encoder()`, `ollama_encoder()`, `tfidf_encoder()`), `topics()`, `semantic_search()`, `claim_support()`, `extract()` |
 | **Institutions** | `institution_posts()` (SINC, ERC, Horizon Europe, CSIC, ISCIII, SMC España), `funded_works()` and `funded_by()` (ERC, MSCA, AEI, with CORDIS projects), `codebooks.institutional()` |
 | **Code** | Codebooks for frames, science frames, check-worthy claims, communicators, purpose, sentiment, stance, fidelity, institutional posts and visual science; `code_texts()`, `code_images()`, `code_video()` with Claude or local models, in English or Spanish, with worked examples, a cache and `estimate()`; `coding_sheet()` for people |
 | **Evaluate** | `reliability()`, `evaluate()`, `stability()`, `compare_coders()`; `review_queue()`; `suggest_codebook()` for drafts |
@@ -90,9 +90,9 @@ pip install git+https://github.com/pablosancheznunez/scicomm-py   # development 
 `scicomm app` opens **scicomm studio** in the browser, in English with Spanish
 (installers to double-click for [Windows](https://github.com/pablosancheznunez/scicomm-py/releases/latest/download/install-scicomm-windows.bat) and
 [macOS](https://github.com/pablosancheznunez/scicomm-py/releases/latest/download/install-scicomm-mac.command); in one line:
-`uvx --from "scicomm[app]" scicomm app`): gather posts (Mastodon, Bluesky
-searches, accounts and threads, YouTube videos and comments, news, exported
-files, your own spreadsheet), read them, answer ready research questions in one
+`uvx --from "scicomm[app]" scicomm app`): gather posts (news, Mastodon,
+Bluesky searches, accounts and threads, exported files, your own
+spreadsheet), read them, answer ready research questions in one
 click, build a codebook and code posts in the browser with several people,
 measure agreement, code with a language model and compare it with people, and
 export a **Word draft of the paper** with APA tables and figures, Excel
@@ -102,7 +102,7 @@ of every step.
 `scicomm mcp` serves the same questions to Claude and other AI assistants
 through the Model Context Protocol.
 
-## Example: how is mRNA research framed on YouTube and Bluesky?
+## Example: how is mRNA research framed in the news and on Bluesky?
 
 ```python
 import pandas as pd
@@ -110,10 +110,9 @@ import scicomm as sc
 
 sc.configure(contact="you@example.org")
 
-yt = sc.youtube_search("mRNA vaccine", published_after="2025-01-01", max_results=200)  # YOUTUBE_API_KEY
-sc.bluesky_login()  # BLUESKY_HANDLE and BLUESKY_APP_PASSWORD
-bs = sc.bluesky_search("mRNA", since="2025-01-01", max_results=500)
-posts = sc.combine(yt, bs)
+news = sc.google_news("mRNA vaccine")  # no source needs an account or a key
+bs = sc.bluesky_search("mRNA vaccine", lang="en")
+posts = sc.combine(news, bs)
 
 links = sc.science_links(posts)  # which posts cite research, and which papers
 style = sc.text_features(posts)  # certainty, readability, numbers...

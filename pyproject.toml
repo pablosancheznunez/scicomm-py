@@ -12,7 +12,7 @@ license-files = ["LICENSE"]
 requires-python = ">=3.10"
 authors = [{ name = "Pablo Sánchez-Núñez", email = "psancheznunez@outlook.com" }]
 keywords = [
-  "science communication", "social media", "YouTube", "Bluesky", "TikTok", "framing",
+  "science communication", "social media", "Bluesky", "TikTok", "framing",
   "misinformation", "content analysis", "LLM evaluation", "altmetrics", "science journalism",
   "press releases", "reproducibility", "open science", "health news",
 ]

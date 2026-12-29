@@ -22,7 +22,6 @@ license: MIT
 keywords:
   - science communication
   - social media
-  - YouTube
   - Bluesky
   - framing
   - misinformation
@@ -31,8 +30,8 @@ keywords:
   - LLM evaluation
   - Python
 abstract: >-
-  A Python package that gathers posts about science from YouTube, Bluesky and
-  the research exports of TikTok, Meta, X and Reddit into one table; finds the
+  A Python package that gathers posts about science from the news, Bluesky,
+  Mastodon and the research exports of TikTok, Meta, X and Reddit into one table; finds the
   research each post points to; measures style, certainty and claims worth
   checking in English and Spanish; codes texts and images with ready-made
   codebooks by people and by language models, local or remote; and reports

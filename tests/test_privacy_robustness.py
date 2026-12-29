@@ -1,11 +1,9 @@
 """Pseudonyms that hide every trace of an account, and sources that refuse part of the data."""
 
 import pandas as pd
-import pytest
 
 import scicomm as sc
-from scicomm import research, sources
-from scicomm._core import http
+from scicomm import research
 from scicomm.schema import conform, pseudonymise_results
 
 POSTS = conform([
@@ -41,15 +39,6 @@ def test_result_tables_take_the_same_pseudonyms():
     out = pseudonymise_results(tables, POSTS, salt="s", keep=["who.int"])
     code = sc.pseudonymise(POSTS, salt="s").loc[0, "author_handle"]
     assert out["by_account"]["author_handle"].tolist() == [code, "who.int"] and out["note"] == "text"
-
-
-def test_refused_comments_are_reported(monkeypatch):
-    def refuse(*args, **kwargs):
-        raise http.SourceError("HTTP 403")
-
-    monkeypatch.setattr(sources._net, "get_json", refuse)
-    with pytest.warns(UserWarning, match="abcdefghijk"):
-        assert sc.youtube_comments(["abcdefghijk"], api_key="k").empty
 
 
 def test_a_doi_with_a_comma_is_quoted():

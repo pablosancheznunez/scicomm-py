@@ -12,9 +12,6 @@ Run it by hand with
 
     python validation/live_check.py [REPORT.md [STATE.json]]
 
-YouTube is checked only when YOUTUBE_API_KEY is set, and Bluesky (whose search
-needs a session) only when BLUESKY_HANDLE and BLUESKY_APP_PASSWORD are set.
-
 A source that fails is asked again a minute later. STATE.json keeps the names
 that failed, and the script exits with 1 only when a source fails in two
 checks in a row, so a site that is down for a day opens no issue.
@@ -23,7 +20,6 @@ checks in a row, so a site that is down for a day opens no issue.
 from __future__ import annotations
 
 import json
-import os
 import sys
 import time
 import traceback
@@ -57,11 +53,10 @@ def _feed(spec: dict[str, str], key: str) -> Check:
 
 CHECKS: dict[str, Check] = {
     "bluesky": (
-        lambda: (sc.bluesky_login(), sc.bluesky_search("science", max_results=5))[1],
+        lambda: sc.bluesky_search("science", max_results=5),
         ("url", "text", "created_at"),
     ),
     "mastodon": (lambda: sc.mastodon_hashtag("science", max_results=5), ("url", "text", "created_at")),
-    "youtube": (lambda: sc.youtube_search("science", max_results=5), ("url", "title", "created_at")),
     "gdelt": (lambda: sc.gdelt_news("vaccine", timespan="7d"), ("url", "title")),
     "google_news": (lambda: sc.google_news("ciencia"), ("url", "title")),
     "eurekalert": (lambda: sc.eurekalert(WEEK_AGO, max_results=5), ("url", "title")),
@@ -76,14 +71,11 @@ CHECKS.update({f"feed: {k}": _feed(v, k) for k, v in sc.FEEDS.items()})
 CHECKS.update({f"press office: {k}": _feed(v, k) for k, v in sc.PRESS_OFFICES.items()})
 
 BAD = ("broken", "changed")
-KEYS = {"youtube": ("YOUTUBE_API_KEY",), "bluesky": ("BLUESKY_APP_PASSWORD",)}
 
 
 def ask(name: str) -> dict[str, object]:
     """Ask one source and return its row of the report."""
     fn, fields = CHECKS[name]
-    if name in KEYS and not any(os.environ.get(k) for k in KEYS[name]):
-        return {"source": name, "status": "skipped", "rows": 0, "seconds": 0, "problem": "no API key"}
     start = time.monotonic()
     try:
         with warnings.catch_warnings():

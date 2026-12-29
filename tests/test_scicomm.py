@@ -6,51 +6,6 @@ import pytest
 import scicomm as sc
 from scicomm._core import http
 
-YT_SEARCH = {
-    "items": [{"id": {"videoId": "v1"}, "snippet": {"title": "a"}}, {"id": {"videoId": "v2"}, "snippet": {}}],
-}
-YT_VIDEOS = {
-    "items": [
-        {
-            "id": "v1",
-            "snippet": {
-                "channelId": "c1",
-                "channelTitle": "Science Lab",
-                "publishedAt": "2025-03-01T10:00:00Z",
-                "title": "mRNA explained #science",
-                "description": "Paper: https://doi.org/10.1038/s41586-020-2008-3. More at https://www.uc3m.es/x",
-                "thumbnails": {"high": {"url": "https://i.ytimg.com/v1.jpg"}},
-                "defaultAudioLanguage": "en",
-            },
-            "statistics": {"viewCount": "1000", "likeCount": "50", "commentCount": "5"},
-            "contentDetails": {"duration": "PT1H2M3S"},
-        },
-        {"id": "v2", "snippet": {"title": "b"}, "statistics": {}, "contentDetails": {"duration": "PT45S"}},
-    ]
-}
-
-
-def test_youtube_search_and_videos():
-    with http.use_transport(
-        {
-            "https://www.googleapis.com/youtube/v3/search?": YT_SEARCH,
-            "https://www.googleapis.com/youtube/v3/videos?": YT_VIDEOS,
-        }
-    ):
-        out = sc.youtube_search("mrna", api_key="K", max_results=10)
-    assert list(out.columns) == list(sc.COLUMNS)
-    r = out.iloc[0]
-    assert r["unit_id"] == "youtube:v1" and r["views"] == 1000 and r["duration_s"] == 3723
-    assert r["hashtags"] == "science" and "doi.org" in r["links"]
-    assert out.iloc[1]["duration_s"] == 45
-    assert r["query"] == "mrna"
-
-
-def test_youtube_needs_key(monkeypatch):
-    monkeypatch.delenv("YOUTUBE_API_KEY", raising=False)
-    with pytest.raises(ValueError):
-        sc.youtube_search("x")
-
 
 def _bsky_post(i, text, reply=None, handle="ana.bsky.social"):
     rec = {"text": text, "createdAt": f"2025-0{i}-01T00:00:00Z", "langs": ["es"]}
@@ -67,16 +22,19 @@ def _bsky_post(i, text, reply=None, handle="ana.bsky.social"):
     }
 
 
-def test_bluesky_search_pages_and_thread():
-    page1 = {"posts": [_bsky_post(1, "Nuevo estudio #vacunas arXiv:2401.01234")], "cursor": "c2"}
-    page2 = {"posts": [_bsky_post(2, "Respuesta", reply="at://x/1")]}
-    with http.use_transport(
-        {
-            "https://public.api.bsky.app/xrpc/app.bsky.feed.searchPosts?q=vacunas&limit=100&sort=latest": page1,
-            "https://public.api.bsky.app/xrpc/app.bsky.feed.searchPosts?q=vacunas&limit=99&cursor=c2": page2,
-        }
-    ):
-        out = sc.bluesky_search("vacunas", max_results=100)
+def test_bluesky_search_and_thread():
+    found = {
+        "posts": [
+            _bsky_post(1, "Nuevo estudio #vacunas arXiv:2401.01234"),
+            _bsky_post(2, "Respuesta", reply="at://x/1"),
+        ],
+        "cursor": "c2",
+    }
+    address = "https://api.bsky.app/xrpc/app.bsky.feed.searchPosts?q=vacunas&limit=100&sort=latest"
+    with http.use_transport({address: found}):
+        out = sc.bluesky_search("vacunas")
+        with pytest.warns(UserWarning, match="100 posts per search"):
+            assert len(sc.bluesky_search("vacunas", max_results=500)) == 2
     assert len(out) == 2
     assert out.loc[0, "url"] == "https://bsky.app/profile/ana.bsky.social/post/r1"
     assert out.loc[0, "media_urls"] == "https://cdn/1.jpg" and out.loc[0, "lang"] == "es"
@@ -87,21 +45,28 @@ def test_bluesky_search_pages_and_thread():
     assert t["text"].tolist() == ["root", "child"]
 
 
-def test_bluesky_login_uses_session():
-    with http.use_transport(
-        {
-            "https://bsky.social/xrpc/com.atproto.server.createSession": {"accessJwt": "TOKEN"},
-            "https://bsky.social/xrpc/app.bsky.feed.getAuthorFeed?": {
-                "feed": [
-                    {"post": _bsky_post(1, "a")},
-                    {"post": _bsky_post(2, "b"), "reason": {"$type": "x#reasonRepost"}},
-                ]
-            },
-        }
-    ):
-        sc.bluesky_login("ana.bsky.social", "app-pass")
+def test_bluesky_author_without_reposts():
+    feed = {
+        "feed": [
+            {"post": _bsky_post(1, "a")},
+            {"post": _bsky_post(2, "b"), "reason": {"$type": "x#reasonRepost"}},
+        ]
+    }
+    with http.use_transport({"https://public.api.bsky.app/xrpc/app.bsky.feed.getAuthorFeed?": feed}):
         out = sc.bluesky_author("ana.bsky.social")
     assert out["text"].tolist() == ["a"]
+
+
+def test_no_source_asks_for_a_key():
+    import inspect
+
+    asking = {"api_key", "token", "app_password"}
+    sources = (sc.sources, sc.news, sc.pressreleases, sc.channels)
+    for module in sources:
+        for name in module.__all__:
+            fn = getattr(module, name)
+            if inspect.isfunction(fn):
+                assert not asking & set(inspect.signature(fn).parameters), name
 
 
 def test_read_posts_tiktok_preset(tmp_path):
@@ -246,13 +211,3 @@ def test_frames_from_video(tmp_path):
     assert len(out) == 5
     scenes = sc.frames(path, tmp_path / "g", every=0.5, scene_threshold=20)
     assert len(scenes) == 2
-
-
-def test_bluesky_search_refused_without_session():
-    from scicomm._core.http import Response
-
-    with (
-        http.use_transport({"https://public.api.bsky.app/xrpc/": Response("u", 403)}),
-        pytest.raises(http.SourceError, match="bluesky_login"),
-    ):
-        sc.bluesky_search("x", max_results=5)

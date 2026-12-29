@@ -5,7 +5,7 @@ people. `validation/study.py` in the repository runs the whole study in five
 steps and writes the tables a methods section needs.
 
 ```bash
-# 1. Collect posts (Bluesky search needs an app password; YouTube a key; accounts are open)
+# 1. Collect posts from Bluesky (100 per search) and its accounts, without a key
 python validation/study.py collect --query "vacunas" --query "vaccine" --since 2025-01-01 \
                                    --account agenciasinc.es
 # 2. Draw a sample, stratified by platform

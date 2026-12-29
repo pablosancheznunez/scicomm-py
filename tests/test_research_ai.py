@@ -167,24 +167,6 @@ def test_mastodon_html_and_hashtag_paging():
     assert row["text"] == "Read https://doi.org/10.1234/x\n\nby @a #sci"
     assert row["links"] == "https://doi.org/10.1234/x" and row["author_handle"] == "bob@fediscience.org"
     assert sc.science_links(t).loc[0, "dois"] == "10.1234/x"
-    with pytest.raises(ValueError, match="token"):
-        sc.mastodon_search("vaccine", token=None)
-
-
-def test_mastodon_search_with_token(monkeypatch):
-    monkeypatch.setenv("MASTODON_TOKEN", "T")
-    seen = {}
-
-    def fetch(url, headers, timeout):
-        seen["auth"] = headers.get("Authorization")
-        body = {"statuses": [{"id": "9", "content": "<p>mRNA</p>", "account": {"acct": "x@y.org"}}]}
-        return http.Response(url, 200, json.dumps(body).encode(), {})
-
-    with http.use_transport(fetch):
-        t = sc.mastodon_search("mRNA")
-    assert (
-        seen["auth"] == "Bearer T" and t.loc[0, "text"] == "mRNA" and t.loc[0, "author_handle"] == "x@y.org"
-    )
 
 
 def test_bluesky_author_from_recorded_response():
@@ -193,44 +175,6 @@ def test_bluesky_author_from_recorded_response():
     assert len(t) == 3 and (t["author_handle"] == "newscientist.com").all()
     assert t["links"].str.contains("newscientist.com").all()
     assert sc.science_links(t)["link_kinds"].notna().all()
-
-
-# Fact-checks ------------------------------------------------------------------------------
-
-
-def test_fact_checks_and_match_claims(monkeypatch):
-    body = {
-        "claims": [
-            {
-                "text": "Vaccines cause autism",
-                "claimant": "Someone",
-                "claimDate": "2021-01-01T00:00:00Z",
-                "claimReview": [
-                    {
-                        "publisher": {"name": "Maldita", "site": "maldita.es"},
-                        "url": "https://maldita.es/x",
-                        "title": "No, las vacunas no causan autismo",
-                        "textualRating": "Falso",
-                        "languageCode": "es",
-                    }
-                ],
-            }
-        ]
-    }
-    with pytest.raises(ValueError, match="API key"):
-        sc.fact_checks("vacunas")
-    monkeypatch.setenv("FACTCHECK_API_KEY", "K")
-    with http.use_transport({"https://factchecktools.googleapis.com/v1alpha1/claims:search?query=": body}):
-        f = sc.fact_checks("vacunas autismo", language="es")
-        claims = pd.DataFrame(
-            {
-                "unit_id": ["p:1", "p:2"],
-                "sentence": ["Un estudio prueba que las vacunas causan autismo #ciencia", "Sí"],
-            }
-        )
-        m = sc.match_claims(claims, language="es")
-    assert f.loc[0, "rating"] == "Falso" and f.loc[0, "publisher_site"] == "maldita.es"
-    assert m["unit_id"].tolist() == ["p:1"] and m.loc[0, "review_url"] == "https://maldita.es/x"
 
 
 # Video -------------------------------------------------------------------------------------

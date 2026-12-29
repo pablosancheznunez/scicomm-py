@@ -45,16 +45,6 @@ METHODS: dict[str, tuple[str, str, tuple[str, ...]]] = {
         "Reply threads were collected from Bluesky.",
         (),
     ),
-    "youtube_search": (
-        "Los vídeos se recogieron con la API de datos de YouTube (v3) y la búsqueda que figura en el código.",
-        "Videos were collected with the YouTube Data API (v3) with the query given in the code.",
-        (),
-    ),
-    "youtube_comments": (
-        "Se recogieron los comentarios de los vídeos con la API de datos de YouTube (v3).",
-        "Video comments were collected with the YouTube Data API (v3).",
-        (),
-    ),
     "mastodon_hashtag": (
         "Las publicaciones se recogieron de Mastodon con su API pública.",
         "Posts were collected from Mastodon through its public API.",

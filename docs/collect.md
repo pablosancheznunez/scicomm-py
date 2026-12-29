@@ -6,50 +6,39 @@ likes, shares, replies, quotes), media, links, hashtags, the query that found
 it, when it was retrieved and the platform's original record
 (`source_record`). `sc.combine()` joins tables and drops repeated posts.
 
-## YouTube
+No source needs an account or a key.
 
-The [YouTube Data API v3](https://developers.google.com/youtube/v3) needs a
-free key: create a project in Google Cloud Console, enable *YouTube Data API
-v3* and create an API key under *Credentials*. Keep it in an environment
-variable rather than in your scripts:
-
-```powershell
-[Environment]::SetEnvironmentVariable("YOUTUBE_API_KEY", "<your key>", "User")
-```
+## News and press releases
 
 ```python
-videos = sc.youtube_search(
-    "cambio climático", language="es", region="ES", published_after="2025-01-01", max_results=300
-)
-comments = sc.youtube_comments(videos["post_id"].head(20), max_per_video=200)
+news = sc.news_feeds(["sinc", "guardian_science"])  # feeds of outlets and agencies
+world = sc.gdelt_news("vaccine", timespan="7d")
+heads = sc.google_news("vacunas", lang="es", country="ES")
 ```
 
-A search costs 100 units of the daily quota of 10,000; details cost 1 unit per
-50 videos. Searches are ranked by YouTube and change over time: they are
-samples, not censuses.
+See [News](news.md) for every feed, and the press releases of EurekAlert and
+press offices.
 
 ## Bluesky
 
-Author feeds and threads are open; search needs a session with an *app
-password* (Settings → Privacy and security → App passwords), never your
-account password:
-
 ```python
-sc.bluesky_login()  # BLUESKY_HANDLE and BLUESKY_APP_PASSWORD
-posts = sc.bluesky_search("vacunas", lang="es", since="2025-01-01", max_results=1000)
-feed = sc.bluesky_author("agenciasinc.es")  # no session needed
+posts = sc.bluesky_search("vacunas", lang="es", since="2025-01-01")
+feed = sc.bluesky_author("agenciasinc.es", max_results=1000)
 thread = sc.bluesky_thread(posts.loc[0, "post_id"])
 ```
 
+A search gives 100 posts at most, the latest or, with `sort="top"`, the most
+popular: that is what Bluesky shows to those who have not signed in. They are
+a sample, not a census. Accounts and threads have no such limit.
+
 ## Mastodon
 
-Hashtag timelines and account posts are open; each instance only knows the
+Each instance only knows the
 posts that reached it, so record the instance you used.
 
 ```python
 tag = sc.mastodon_hashtag("science", instance="fediscience.org", since="2025-01-01")
 acct = sc.mastodon_account("ec_euclid", instance="mastodon.social")
-found = sc.mastodon_search("vacunas", instance="mastodon.social")  # needs MASTODON_TOKEN
 ```
 
 ## Short links
@@ -64,6 +53,7 @@ TikTok (Research API), Meta (Content Library: Instagram and Facebook), X and
 Reddit give research access by application. Export what they let you, then:
 
 ```python
+videos = sc.read_posts("videos.csv", platform="youtube", columns={"video": "post_id", "date": "created_at"})
 tiktok = sc.read_posts("tiktok_export.json", preset="tiktok", query="#ciencia")
 insta = sc.read_posts("content_library.csv", preset="meta_instagram")
 other = sc.read_posts("posts.csv", platform="web", columns={"body": "text", "date": "created_at"})

@@ -47,9 +47,6 @@ def test_recipe_skips_what_the_data_lack() -> None:
 
 
 def test_links_to_ids() -> None:
-    for link in ("https://www.youtube.com/watch?v=dQw4w9WgXcQ&t=3", "https://youtu.be/dQw4w9WgXcQ",
-                 "https://www.youtube.com/shorts/dQw4w9WgXcQ", "dQw4w9WgXcQ"):  # fmt: skip
-        assert sc.youtube_id(link) == "dQw4w9WgXcQ"
     did = "https://bsky.app/profile/did:plc:abc/post/3kx"
     assert sc.bluesky_uri(did) == "at://did:plc:abc/app.bsky.feed.post/3kx"
     assert sc.bluesky_uri("at://did:plc:abc/app.bsky.feed.post/3kx").endswith("/3kx")

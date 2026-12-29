@@ -65,7 +65,6 @@ from .exaggeration import (
     overclaiming,
 )
 from .examples import example_posts
-from .factcheck import fact_checks, match_claims
 from .fidelity import code_fidelity, fidelity_pairs
 from .impact import after_retraction, attention_and_citations, citation_trajectory, retraction_status
 from .institutions import INSTITUTIONS, funded_by, funded_works, institution_posts
@@ -134,18 +133,12 @@ from .schema import COLUMNS, combine, conform, pseudonymise
 from .sources import (
     PRESETS,
     bluesky_author,
-    bluesky_login,
     bluesky_search,
     bluesky_thread,
     bluesky_uri,
     mastodon_account,
     mastodon_hashtag,
-    mastodon_search,
     read_posts,
-    youtube_comments,
-    youtube_id,
-    youtube_search,
-    youtube_videos,
 )
 from .text import LEXICONS, claims, text_features
 from .voices import VOICE_KINDS, quotes, voices
@@ -177,7 +170,6 @@ __all__ = [
     "attention_and_citations",
     "availability",
     "bluesky_author",
-    "bluesky_login",
     "bluesky_search",
     "bluesky_thread",
     "bluesky_uri",
@@ -224,7 +216,6 @@ __all__ = [
     "expand_links",
     "extract",
     "extract_dois",
-    "fact_checks",
     "features",
     "feed_origin",
     "fidelity_pairs",
@@ -244,8 +235,6 @@ __all__ = [
     "manifest",
     "mastodon_account",
     "mastodon_hashtag",
-    "mastodon_search",
-    "match_claims",
     "media_table",
     "named_institutions",
     "near_duplicates",
@@ -310,8 +299,4 @@ __all__ = [
     "voices",
     "wikipedia_citations",
     "wikipedia_pageviews",
-    "youtube_comments",
-    "youtube_id",
-    "youtube_search",
-    "youtube_videos",
 ]

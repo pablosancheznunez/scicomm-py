@@ -68,7 +68,6 @@ def test_answers_without_the_expected_shape(body):
             lambda: sc.papers(["10.1/x"]),
             lambda: sc.bluesky_author("a.b"),
             lambda: sc.mastodon_account("a"),
-            lambda: sc.youtube_videos(["x"], api_key="k"),
         ):
             with pytest.raises(http.SourceError, match="expected"):
                 call()

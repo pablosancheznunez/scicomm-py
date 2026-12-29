@@ -56,9 +56,7 @@ def _log(step: str, **info: object) -> None:
 
 
 def collect(a: argparse.Namespace) -> None:
-    """Collect posts from Bluesky (and YouTube if a key is set) for each query."""
-    import os
-
+    """Collect posts from Bluesky for each query and account."""
     tables = []
 
     def take(label: str, fetch: Callable[[], pd.DataFrame]) -> None:
@@ -70,29 +68,15 @@ def collect(a: argparse.Namespace) -> None:
         print(f"{label}: {len(t)} posts")
         tables.append(t)
 
-    if os.environ.get("BLUESKY_HANDLE") and os.environ.get("BLUESKY_APP_PASSWORD"):
-        take("Bluesky login", lambda: (sc.bluesky_login(), pd.DataFrame())[1])
-        for q in a.query:
-            take(
-                f"Bluesky search {q!r}",
-                lambda q=q: sc.bluesky_search(q, since=a.since, lang=a.lang, max_results=a.max),
-            )
-    elif a.query:
-        print("Bluesky search: no BLUESKY_HANDLE / BLUESKY_APP_PASSWORD, skipped.")
+    for q in a.query:
+        take(
+            f"Bluesky search {q!r}",
+            lambda q=q: sc.bluesky_search(q, since=a.since, lang=a.lang, max_results=a.max),
+        )
     for actor in a.account or []:
         take(f"Bluesky account {actor}", lambda actor=actor: sc.bluesky_author(actor, max_results=a.max))
-    if os.environ.get("YOUTUBE_API_KEY") and a.query:
-        for q in a.query:
-            take(
-                f"YouTube {q!r}",
-                lambda q=q: sc.youtube_search(
-                    q, published_after=a.since, language=a.lang, max_results=min(a.max, 300)
-                ),
-            )
-    elif a.query:
-        print("YouTube: no YOUTUBE_API_KEY, skipped.")
     if not tables:
-        sys.exit("Nothing collected: set credentials or give --account.")
+        sys.exit("Nothing collected: give --query or --account.")
     posts = sc.combine(*tables)
     posts = posts[posts["text"].fillna("").str.len() >= a.min_chars]
     WORK.mkdir(parents=True, exist_ok=True)

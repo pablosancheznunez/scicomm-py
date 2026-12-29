@@ -8,7 +8,7 @@
 
 ::: scicomm.sources
     options:
-      members: [youtube_search, youtube_videos, youtube_comments, bluesky_login, bluesky_search, bluesky_author, bluesky_thread, mastodon_hashtag, mastodon_account, mastodon_search, read_posts, PRESETS]
+      members: [bluesky_search, bluesky_author, bluesky_thread, mastodon_hashtag, mastodon_account, read_posts, PRESETS]
 
 ## News
 
@@ -106,15 +106,11 @@
     options:
       members: [INSTITUTIONS, institution_posts, funded_works, funded_by]
 
-## Style, claims and fact-checks
+## Style and claims
 
 ::: scicomm.text
     options:
       members: [text_features, claims, LEXICONS]
-
-::: scicomm.factcheck
-    options:
-      members: [fact_checks, match_claims]
 
 ## Language processing
 

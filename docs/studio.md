@@ -29,21 +29,17 @@ line.
 
 ## 1. Gather
 
+No source needs an account or a key.
+
 * **Example to practise**: 360 invented posts about five real studies, on
   YouTube, Bluesky, Mastodon, TikTok and the news
   ([`example_posts()`](reference.md)). No account wrote them; use them to
   learn, not as data.
-* **Mastodon**: a hashtag on any server, without an account.
-* **Bluesky**: a search, one account, or a thread and all its replies (paste
-  the bsky.app link). Searching asks for an *app password*, never the account
-  password; *How to get a Bluesky app password* walks you through it. The password stays in the session and is not written into the
-  code, which reads `BLUESKY_HANDLE` and `BLUESKY_APP_PASSWORD` instead.
-* **YouTube**: the videos of a search, or the comments on videos (paste their
-  links), with a free YouTube Data API key (not written into the code either;
-  the script reads `YOUTUBE_API_KEY`). *How to get a free YouTube API key*
-  gives the five steps in Google Cloud Console and the daily quota.
 * **News**: Google News (about 100 recent headlines) or GDELT (world news of
   the last three months).
+* **Mastodon**: a hashtag on any server.
+* **Bluesky**: a search (its latest 100 posts), one account, or a thread and
+  all its replies (paste the bsky.app link).
 * **Exported file**: exports of TikTok's Research API, Meta's Content Library,
   X, Reddit or Media Cloud, or a table saved by scicomm.
 * **My own spreadsheet**: any table of posts (Excel or CSV, any separator or
