@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.11.5 (unreleased)
+## 0.11.5 (2026-12-29)
 
 * Nothing is left on the computer unless you ask. Pages and records already read were kept in the
   temporary folder (`scicomm-cache`), without limit; now they stay in memory and go when Python
