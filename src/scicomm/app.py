@@ -21,6 +21,7 @@ import streamlit as st
 
 import scicomm as sc
 from scicomm import codebooks
+from scicomm._core.columns import read_spreadsheet
 from scicomm.schema import pseudonymise_results
 from scicomm.studio import charts
 from scicomm.studio.exports import (
@@ -276,7 +277,7 @@ with st.sidebar:
 
 def own_spreadsheet(add: bool) -> None:
     """Read someone's own table of posts, with the columns they name."""
-    from scicomm._core.columns import read_spreadsheet, template
+    from scicomm._core.columns import template
     from scicomm.studio.roles import ROLES
 
     st.caption(
@@ -1233,10 +1234,10 @@ def page_code() -> None:
     if filled or here_codes["coder"].nunique() >= 2:
         sheets = [here_codes] if len(here_codes) else []
         for f in filled or []:
-            sheet = pd.read_excel(f) if f.name.endswith(".xlsx") else pd.read_csv(f)
-            if not sheet.get("coder", pd.Series(dtype=str)).astype(str).str.strip().any():
-                sheet["coder"] = Path(f.name).stem
-            sheets.append(sheet)
+            try:
+                sheets.append(sc.read_codes(read_spreadsheet(f.getvalue(), f.name), coder=Path(f.name).stem))
+            except ValueError as e:
+                fail(T("Hojas", "Sheets"), e)
         try:
             codes = sc.read_codes(sheets, book=book)
             agree = sc.reliability(codes, book=book)

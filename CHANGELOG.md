@@ -3,6 +3,13 @@
 ## 0.11.3 (2026-12-29)
 
 * Excel files and coding sheets are written also with pandas before 2.1; 0.11.2 failed there.
+* It needs pandas 2.0 or later: with 1.5, `cited_research()` did not read the dates and never
+  found posts published after the retraction.
+* Codebooks saved by Excel, as a workbook or with semicolons, and tables in UTF-16 are read;
+  a file that is not a codebook, a coding sheet or a table is said to be so.
+* The studio reads coding sheets that Excel in Spanish saved, keeps the categories "None" and
+  "NA", and does not stop with a sheet that it cannot read.
+* Word drafts work when whole numbers have gaps.
 
 ## 0.11.2 (2026-12-29)
 

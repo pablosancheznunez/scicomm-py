@@ -150,3 +150,24 @@ def test_tables_without_rows_keep_their_columns():
     assert "design_type" in none and none.empty
     codes = sc.code_texts(posts.head(0), book, ask=lambda *a: {})
     assert "alpha" in sc.reliability(codes) and "alpha" in sc.stability(codes)
+
+
+def test_codebooks_and_codes_saved_by_excel(tmp_path):
+    rows = pd.DataFrame({"variable": "v", "question": "?", "category": ["sí", "NA"], "definition": None})
+    rows.to_csv(tmp_path / "b.csv", sep=";", index=False, encoding="cp1252")
+    rows.to_excel(tmp_path / "b.xlsx", index=False)
+    for name in ("b.csv", "b.xlsx"):
+        assert sc.codebook(tmp_path / name)["v"].categories == ["sí", "NA"]
+    (tmp_path / "c.csv").write_text("unit_id;v\n1;NA\n", "utf-16")
+    codes = sc.read_codes(tmp_path / "c.csv")
+    assert codes[["unit_id", "value"]].values.tolist() == [["1", "NA"]]
+
+
+@pytest.mark.parametrize(
+    "name, text", [("a.csv", ""), ("a.xlsx", "x"), ("a.json", "[1]"), ("a.csv", "x\n1\n")]
+)
+def test_files_of_another_kind_are_said_to_be_so(tmp_path, name, text):
+    (tmp_path / name).write_text(text)
+    for read in (sc.codebook, sc.read_codes):
+        with pytest.raises(ValueError, match=r"cannot be read|is not|need"):
+            read(tmp_path / name)
