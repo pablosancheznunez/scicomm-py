@@ -168,6 +168,6 @@ def test_codebooks_and_codes_saved_by_excel(tmp_path):
 )
 def test_files_of_another_kind_are_said_to_be_so(tmp_path, name, text):
     (tmp_path / name).write_text(text)
-    for read in (sc.codebook, sc.read_codes):
-        with pytest.raises(ValueError, match=r"cannot be read|is not|need"):
+    for read in (sc.codebook, sc.read_codes, *([sc.read_posts] if name == "a.json" else [])):
+        with pytest.raises(ValueError, match=r"cannot be read|is not|need|does not hold"):
             read(tmp_path / name)

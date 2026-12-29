@@ -813,7 +813,10 @@ def _read_any(path: Path) -> pd.DataFrame:
                 if isinstance(data.get(k), list):
                     data = data[k]
                     break
-        return _flat(data if isinstance(data, list) else [data])
+        rows = data if isinstance(data, list) else [data]
+        if not all(isinstance(r, Mapping) for r in rows):
+            raise ValueError(f"{path.name} does not hold a list of posts")
+        return _flat(rows)
     if suf in (".xlsx", ".xls"):
         return pd.read_excel(path)
     if suf == ".parquet":
